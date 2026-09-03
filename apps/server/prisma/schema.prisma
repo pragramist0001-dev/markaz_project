@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Content {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  uz        String
+  ru        String?
+  en        String?
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id        Int      @id @default(autoincrement())
+  name            String
+  duration        String
+  price           String
+  iconName        String   @default("Monitor")
+  color           String   @default("#76C043")
+  students        String   @default("0+")
+  description     String   @default("")
+  category        String   @default("Dasturlash")
+  fullDescription String   @default("")
+  features        String   @default("[]")      // JSON: ["Real loyihalar", "Sertifikat"]
+  requirements    String   @default("[]")      // JSON: ["Kompyuter", "Asosiy matematika"]
+  image           String?
+  isNewCourse     Boolean  @default(false)
+  isNewGroup      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Mentor {
+  id        Int      @id @default(autoincrement())
+  name          String
+  role          String
+  tag           String
+  experience    String
+  students      String
+  image         String?
+  colorGradient String
+  fullDesc      String   @default("")
+  skills        String   @default("[]")   // JSON array string: ["React","Node.js"]
+  courses       String   @default("[]")   // JSON array string: ["Frontend","Backend"]
+  rating        String   @default("5.0")
+  github        String?
+  instagram     String?
+  telegram      String?
+  email         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String
+  text      String
+  rating    Int      @default(5)
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  course    String
+  createdAt DateTime @default(now())
+  status    String   @default("Yangi") // Yangi, Ko'rildi, Bekor qilindi
+}
