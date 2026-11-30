@@ -86,6 +86,7 @@ jobs:
         with:
           image-ref: markaz-server:ci-${{ github.sha }}
           severity: "CRITICAL,HIGH"
+          format: "table"
           ignore-unfixed: true
           exit-code: "1"
 
@@ -113,10 +114,11 @@ jobs:
           tags: markaz-web:ci-${{ github.sha }}
 
       - name: Scan Frontend container image with Trivy
-        uses: aquasecurity/trivy-action@v0.29.0
+        uses: aquasecurity/trivy-action@0.29.0
         with:
           image-ref: markaz-web:ci-${{ github.sha }}
           severity: "CRITICAL,HIGH"
+          format: "table"
           ignore-unfixed: true
           exit-code: "1"
 
