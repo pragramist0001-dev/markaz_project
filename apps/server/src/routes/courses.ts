@@ -16,8 +16,10 @@ router.get('/', async (req: any, res: any) => {
 
 // Get course by ID
 router.get('/:id', async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid course ID' });
   try {
-    const course = await prisma.course.findUnique({ where: { id: Number(req.params.id) } });
+    const course = await prisma.course.findUnique({ where: { id } });
     if (!course) return res.status(404).json({ error: 'Course not found' });
     res.json(course);
   } catch (error) {
@@ -28,7 +30,7 @@ router.get('/:id', async (req: any, res: any) => {
 // Create course
 router.post('/', authenticateAdmin, async (req: any, res: any) => {
   try {
-    const { name, duration, price, iconName, color, students, description, category, fullDescription, features, requirements, image, isNewCourse, isNewGroup } = req.body;
+    const { name, duration, price, iconName, color, students, description, category, format, fullDescription, features, requirements, image, isNewCourse, isNewGroup } = req.body;
     const course = await prisma.course.create({
       data: {
         name: String(name || ''),
@@ -39,6 +41,7 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
         students: String(students || '0+'),
         description: String(description || ''),
         category: String(category || 'Dasturlash'),
+        format: String(format || 'Offline / Online'),
         fullDescription: String(fullDescription || ''),
         features: typeof features === 'string' ? features : JSON.stringify(features || []),
         requirements: typeof requirements === 'string' ? requirements : JSON.stringify(requirements || []),
@@ -55,10 +58,12 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
 
 // Update course
 router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid course ID' });
   try {
-    const { name, duration, price, iconName, color, students, description, category, fullDescription, features, requirements, image, isNewCourse, isNewGroup } = req.body;
+    const { name, duration, price, iconName, color, students, description, category, format, fullDescription, features, requirements, image, isNewCourse, isNewGroup } = req.body;
     const course = await prisma.course.update({
-      where: { id: Number(req.params.id) },
+      where: { id },
       data: {
         name: String(name || ''),
         duration: String(duration || ''),
@@ -68,6 +73,7 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
         students: String(students || '0+'),
         description: String(description || ''),
         category: String(category || 'Dasturlash'),
+        format: String(format || 'Offline / Online'),
         fullDescription: String(fullDescription || ''),
         features: typeof features === 'string' ? features : JSON.stringify(features || []),
         requirements: typeof requirements === 'string' ? requirements : JSON.stringify(requirements || []),
@@ -78,16 +84,20 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
     });
     res.json(course);
   } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Course not found' });
     res.status(500).json({ error: 'Failed to update course', detail: error.message });
   }
 });
 
 // Delete course
 router.delete('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid course ID' });
   try {
-    await prisma.course.delete({ where: { id: Number(req.params.id) } });
+    await prisma.course.delete({ where: { id } });
     res.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Course not found' });
     res.status(500).json({ error: 'Failed to delete course' });
   }
 });

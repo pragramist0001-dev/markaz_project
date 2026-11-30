@@ -1,5 +1,33 @@
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
+const globalForPrisma = globalThis as unknown as {
+  prisma?: PrismaClient;
+  sqliteConfigured?: boolean;
+};
+
+const prisma =
+  globalForPrisma.prisma ||
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
+
+/**
+ * Configures SQLite pragmas (WAL + busy timeout + foreign keys) for production concurrency.
+ */
+export async function initDatabase(): Promise<void> {
+  if (globalForPrisma.sqliteConfigured) return;
+  const dbUrl = process.env.DATABASE_URL || '';
+  if (dbUrl.startsWith('file:')) {
+    await prisma.$queryRawUnsafe('PRAGMA journal_mode = WAL;');
+    await prisma.$queryRawUnsafe('PRAGMA synchronous = NORMAL;');
+    await prisma.$queryRawUnsafe('PRAGMA busy_timeout = 5000;');
+    await prisma.$queryRawUnsafe('PRAGMA foreign_keys = ON;');
+  }
+  globalForPrisma.sqliteConfigured = true;
+}
 
 export default prisma;

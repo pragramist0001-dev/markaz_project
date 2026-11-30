@@ -1,44 +1,59 @@
 import { Router } from "express";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../db";
 import { authenticateAdmin } from "../middleware/auth";
+import { createRateLimiter, escapeHtml } from "../middleware/security";
 
 const router = Router();
-const prisma = new PrismaClient();
-
-const TELEGRAM_BOT_TOKEN = "8800307644:AAG8_jEGLZLaYvJm2OnyqUjMwkUpjb07dq8";
+const leadSubmitLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 15,
+  message: "Juda ko'p ariza yuborildi. Biroz kutib qayta urining.",
+});
 
 // --- PUBLIC ---
 // POST /api/leads - Create a new lead from the website contact form
-router.post("/", async (req, res) => {
+router.post("/", leadSubmitLimiter, async (req, res) => {
   try {
     const { name, phone, course } = req.body;
-    
-    if (!name || !phone) {
+
+    if (!name || !String(name).trim() || !phone || !String(phone).trim()) {
       return res.status(400).json({ error: "Ism va telefon raqami majburiy" });
     }
 
+    const cleanName = String(name).trim().slice(0, 120);
+    const cleanPhone = String(phone).trim().slice(0, 40);
+    const cleanCourse = String(course || "Noma'lum").trim().slice(0, 120);
+
     const lead = await prisma.lead.create({
-      data: { name, phone, course: course || "Noma'lum" }
+      data: { name: cleanName, phone: cleanPhone, course: cleanCourse },
     });
 
-    // Send to Telegram
+    // Send to Telegram using admin DB settings or env config
     try {
-      const chatId = "6687531628";
-      
-      if (chatId) {
-        const message = `🔔 <b>Saytdan yangi mijoz!</b>\n\n👤 Ism: ${name}\n📞 Tel: ${phone}\n📚 Yo'nalish: ${course || "Kiritilmagan"}`;
-        
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      const tgSettings = await prisma.siteSettings.findMany({
+        where: { key: { in: ["tg_bot_token", "tg_chat_id"] } },
+      });
+      const tgMap: Record<string, string> = {};
+      for (const s of tgSettings) {
+        if (s.value?.trim()) tgMap[s.key] = s.value.trim();
+      }
+      const botToken = tgMap.tg_bot_token || process.env.TG_BOT_TOKEN || "";
+      const chatId = tgMap.tg_chat_id || process.env.TG_CHAT_ID || "";
+
+      if (botToken && chatId && process.env.NODE_ENV !== "test") {
+        const message = `🔔 <b>Saytdan yangi mijoz!</b>\n\n👤 Ism: ${escapeHtml(
+          cleanName
+        )}\n📞 Tel: ${escapeHtml(cleanPhone)}\n📚 Yo'nalish: ${escapeHtml(cleanCourse)}`;
+
+        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: chatId,
             text: message,
-            parse_mode: "HTML"
-          })
+            parse_mode: "HTML",
+          }),
         });
-      } else {
-        console.warn("Telegram Chat ID is not configured. Could not send telegram message.");
       }
     } catch (tgError) {
       console.error("Failed to send telegram message:", tgError);
@@ -65,27 +80,30 @@ router.get("/", authenticateAdmin, async (req, res) => {
 
 // PUT /api/leads/:id - Update lead status
 router.put("/:id", authenticateAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid lead ID" });
   try {
-    const id = parseInt(req.params.id as string);
     const { status } = req.body;
-    
     const lead = await prisma.lead.update({
       where: { id },
-      data: { status }
+      data: { status: String(status || "Ko'rildi") },
     });
     res.json(lead);
   } catch (error: any) {
+    if (error?.code === "P2025") return res.status(404).json({ error: "Lead not found" });
     res.status(500).json({ error: error.message });
   }
 });
 
 // DELETE /api/leads/:id
 router.delete("/:id", authenticateAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid lead ID" });
   try {
-    const id = parseInt(req.params.id as string);
     await prisma.lead.delete({ where: { id } });
     res.json({ success: true });
   } catch (error: any) {
+    if (error?.code === "P2025") return res.status(404).json({ error: "Lead not found" });
     res.status(500).json({ error: error.message });
   }
 });

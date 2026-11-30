@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from './security';
 
 // To extend Request type
 declare global {
@@ -19,7 +20,11 @@ export const authenticateAdmin = (req: Request, res: Response, next: NextFunctio
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
+    if (decoded?.portalUserId) {
+      res.status(403).json({ error: 'Forbidden: Admin access required' });
+      return;
+    }
     req.user = decoded;
     next();
   } catch (error) {

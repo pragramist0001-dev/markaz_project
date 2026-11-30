@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: it-center
+  labels:
+    app.kubernetes.io/name: it-center-platform

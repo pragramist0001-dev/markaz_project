@@ -1,0 +1,327 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Briefcase,
+  ArrowLeft,
+  User,
+  Building2,
+  LogOut,
+  Menu,
+  X,
+  Moon,
+  Sun,
+  Globe,
+} from "lucide-react";
+import {
+  clearPortalSession,
+  getPortalToken,
+  portalFetch,
+} from "@/lib/portalApi";
+import { useLanguage } from "@/context/LanguageContext";
+import { JOBS_TEXT } from "@/lib/jobsI18n";
+
+interface JobsHeaderProps {
+  activeTab?: "vacancies" | "developers";
+  onSelectTab?: (tab: "vacancies" | "developers") => void;
+}
+
+export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { lang, setLang } = useLanguage();
+  const jt = JOBS_TEXT[lang] || JOBS_TEXT.uz;
+
+  const [user, setUser] = useState<any>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  const handleTabNav = (tab: "vacancies" | "developers") => {
+    setMobileOpen(false);
+    if (onSelectTab && pathname === "/jobs") {
+      onSelectTab(tab);
+    } else {
+      router.push(`/jobs?tab=${tab}#portal-catalog`);
+    }
+  };
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("app_theme");
+    if (savedTheme === "dark") {
+      document.documentElement.classList.add("dark");
+      setIsDark(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const token = getPortalToken();
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    portalFetch("/api/jobs-portal/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user) setUser(d.user);
+      })
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    if (nextDark) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("app_theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("app_theme", "light");
+    }
+  };
+
+  const handleLogout = () => {
+    clearPortalSession();
+    setUser(null);
+    router.push("/jobs");
+  };
+
+  const cabinetHref =
+    user?.role === "employer" ? "/jobs/employer" : "/jobs/developer";
+
+  return (
+    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
+      <div className="container mx-auto px-4 lg:px-8 h-18 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 lg:gap-6">
+          <Link href="/jobs" className="flex items-center gap-2.5 shrink-0">
+            <div className="size-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+              <Briefcase className="size-5" />
+            </div>
+            <div>
+              <span className="font-black text-lg tracking-tight text-foreground block leading-none">
+                Tech<span className="text-primary">Jobs</span>
+              </span>
+              <span className="text-[11px] text-muted-foreground font-medium">
+                {jt.brandSub}
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden lg:flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleTabNav("vacancies")}
+              className={`px-3.5 py-2 rounded-lg text-sm font-bold transition-colors ${
+                pathname === "/jobs" && activeTab === "vacancies"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              }`}
+            >
+              {jt.navFindJob}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTabNav("developers")}
+              className={`px-3.5 py-2 rounded-lg text-sm font-bold transition-colors ${
+                pathname === "/jobs" && activeTab === "developers"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              }`}
+            >
+              {jt.navFindTalent}
+            </button>
+            <Link
+              href="/"
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="size-3.5" /> {jt.navBackToCenter}
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Language Switcher */}
+          <div className="relative group hidden sm:block">
+            <button
+              type="button"
+              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-border hover:bg-secondary transition-colors text-foreground uppercase"
+            >
+              <Globe className="size-4 text-primary" />
+              <span>{lang}</span>
+            </button>
+            <div className="absolute right-0 top-full mt-1.5 bg-card border border-border rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all w-32 overflow-hidden z-50">
+              {[
+                { code: "uz" as const, label: "O'zbekcha" },
+                { code: "ru" as const, label: "Русский" },
+                { code: "en" as const, label: "English" },
+              ].map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => setLang(l.code)}
+                  className={`w-full text-left px-3.5 py-2 text-xs font-bold hover:bg-secondary transition-colors ${
+                    lang === l.code ? "text-primary bg-primary/5" : "text-foreground"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Dark/Light Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Mavzuni almashtirish"
+            className="p-2.5 rounded-xl border border-border hover:bg-secondary transition-colors text-foreground"
+          >
+            {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
+
+          {/* Desktop Auth */}
+          <div className="hidden md:flex items-center gap-2">
+            {user ? (
+              <>
+                <Link
+                  href={cabinetHref}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors"
+                >
+                  {user.role === "employer" ? (
+                    <Building2 className="size-4" />
+                  ) : (
+                    <User className="size-4" />
+                  )}
+                  <span>
+                    {jt.cabinet}: {user.fullName?.split(" ")[0]}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="p-2.5 rounded-xl border border-border text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors"
+                  title={jt.logout}
+                >
+                  <LogOut className="size-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/jobs/auth?mode=login"
+                  className="px-3.5 py-2 rounded-xl text-sm font-bold text-foreground hover:bg-secondary transition-colors"
+                >
+                  {jt.login}
+                </Link>
+                <Link
+                  href="/jobs/auth?mode=register"
+                  className="px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors"
+                >
+                  {jt.register}
+                </Link>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="lg:hidden p-2 rounded-xl border border-border text-foreground"
+            aria-label="Menyu"
+          >
+            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-border bg-background p-4 space-y-2">
+          <button
+            type="button"
+            onClick={() => handleTabNav("vacancies")}
+            className={`w-full text-left block px-4 py-2.5 rounded-xl text-sm font-bold ${
+              pathname === "/jobs" && activeTab === "vacancies"
+                ? "bg-primary/10 text-primary"
+                : "bg-secondary/60 text-foreground"
+            }`}
+          >
+            {jt.navFindJob}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabNav("developers")}
+            className={`w-full text-left block px-4 py-2.5 rounded-xl text-sm font-bold ${
+              pathname === "/jobs" && activeTab === "developers"
+                ? "bg-primary/10 text-primary"
+                : "bg-secondary/60 text-foreground"
+            }`}
+          >
+            {jt.navFindTalent}
+          </button>
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-muted-foreground"
+          >
+            ← {jt.navBackToCenter}
+          </Link>
+
+          <div className="flex items-center gap-1.5 pt-2">
+            {(["uz", "ru", "en"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => setLang(l)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase ${
+                  lang === l ? "bg-primary text-white" : "bg-secondary text-muted-foreground"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+
+          {user ? (
+            <div className="flex gap-2 pt-2 border-t border-border">
+              <Link
+                href={cabinetHref}
+                onClick={() => setMobileOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white text-sm font-bold"
+              >
+                {jt.cabinet}
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  handleLogout();
+                }}
+                className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-500 text-sm font-bold"
+              >
+                {jt.logout}
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2 pt-2 border-t border-border">
+              <Link
+                href="/jobs/auth?mode=login"
+                onClick={() => setMobileOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl border border-border text-sm font-bold"
+              >
+                {jt.login}
+              </Link>
+              <Link
+                href="/jobs/auth?mode=register"
+                onClick={() => setMobileOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white text-sm font-bold"
+              >
+                {jt.register}
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}

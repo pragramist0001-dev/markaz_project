@@ -36,4 +36,26 @@ router.put('/:key', authenticateAdmin, async (req: any, res: any) => {
   }
 });
 
+// Bulk update or create content (Admin only)
+router.post('/bulk', authenticateAdmin, async (req: any, res: any) => {
+  const { items } = req.body; // { key: { uz, ru, en }, ... }
+  if (!items || typeof items !== 'object') {
+    return res.status(400).json({ error: 'Invalid content payload' });
+  }
+  try {
+    const results = await Promise.all(
+      Object.entries(items).map(([key, val]: [string, any]) =>
+        prisma.content.upsert({
+          where: { key },
+          update: { uz: String(val?.uz || ''), ru: String(val?.ru || ''), en: String(val?.en || '') },
+          create: { key, uz: String(val?.uz || ''), ru: String(val?.ru || ''), en: String(val?.en || '') },
+        })
+      )
+    );
+    res.json(results);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to save content' });
+  }
+});
+
 export default router;

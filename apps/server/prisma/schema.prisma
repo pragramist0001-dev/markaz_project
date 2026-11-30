@@ -36,6 +36,7 @@ model Course {
   students        String   @default("0+")
   description     String   @default("")
   category        String   @default("Dasturlash")
+  format          String   @default("Offline / Online")
   fullDescription String   @default("")
   features        String   @default("[]")      // JSON: ["Real loyihalar", "Sertifikat"]
   requirements    String   @default("[]")      // JSON: ["Kompyuter", "Asosiy matematika"]
@@ -92,4 +93,124 @@ model Lead {
   course    String
   createdAt DateTime @default(now())
   status    String   @default("Yangi") // Yangi, Ko'rildi, Bekor qilindi
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model BlogPost {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  excerpt     String   @default("")
+  content     String   @default("")
+  category    String   @default("Tadbirlar")
+  image       String?
+  author      String   @default("IT Center Jamoasi")
+  readTime    String   @default("4 daqiqa")
+  eventDate   String?
+  isFeatured  Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  views       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, isFeatured, createdAt])
+}
+
+model PortalUser {
+  id               Int               @id @default(autoincrement())
+  email            String            @unique
+  password         String
+  role             String            // "developer" | "employer"
+  fullName         String
+  phone            String            @default("")
+  avatar           String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  developerProfile DeveloperProfile?
+  employerProfile  EmployerProfile?
+}
+
+model DeveloperProfile {
+  id             Int              @id @default(autoincrement())
+  userId         Int              @unique
+  user           PortalUser       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String           @default("")
+  level          String           @default("Junior")
+  format         String           @default("Offline / Online")
+  city           String           @default("Termiz")
+  expectedSalary String           @default("")
+  isGraduate     Boolean          @default(false)
+  graduateCourse String           @default("")
+  bio            String           @default("")
+  skills         String           @default("[]")
+  experience     String           @default("[]")
+  education      String           @default("[]")
+  projects       String           @default("[]")
+  languages      String           @default("[]")
+  github         String           @default("")
+  linkedin       String           @default("")
+  telegram       String           @default("")
+  portfolioUrl   String           @default("")
+  isOpenToWork   Boolean          @default(true)
+  updatedAt      DateTime         @updatedAt
+  applications   JobApplication[]
+
+  @@index([isOpenToWork, isGraduate])
+}
+
+model EmployerProfile {
+  id          Int          @id @default(autoincrement())
+  userId      Int          @unique
+  user        PortalUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName String
+  industry    String       @default("IT & Texnologiya")
+  companySize String       @default("10-50 xodim")
+  city        String       @default("Termiz")
+  website     String       @default("")
+  telegram    String       @default("")
+  description String       @default("")
+  logo        String?
+  isVerified  Boolean      @default(true)
+  updatedAt   DateTime     @updatedAt
+  jobs        JobVacancy[]
+}
+
+model JobVacancy {
+  id           Int              @id @default(autoincrement())
+  employerId   Int
+  employer     EmployerProfile  @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  title        String
+  category     String           @default("Frontend")
+  level        String           @default("Junior")
+  workFormat   String           @default("Offline")
+  city         String           @default("Termiz")
+  salary       String           @default("Kelishiladi")
+  description  String           @default("")
+  requirements String           @default("[]")
+  benefits     String           @default("[]")
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  applications JobApplication[]
+
+  @@index([isActive, category, level])
+  @@index([employerId])
+}
+
+model JobApplication {
+  id           Int              @id @default(autoincrement())
+  jobId        Int
+  job          JobVacancy       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  developerId  Int
+  developer    DeveloperProfile @relation(fields: [developerId], references: [id], onDelete: Cascade)
+  coverNote    String           @default("")
+  employerNote String           @default("")
+  status       String           @default("Yangi")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([jobId, developerId])
+  @@index([status, createdAt])
 }

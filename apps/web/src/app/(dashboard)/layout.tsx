@@ -7,10 +7,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Sidebar */}
       <aside className="w-64 bg-background border-r flex flex-col shrink-0">
         <div className="h-16 flex items-center px-6 border-b shrink-0">
-          <Link className="flex items-center gap-2 font-bold text-lg" href="/">
-             <div className="size-8 rounded-lg bg-primary flex items-center justify-center">
-               <span className="text-primary-foreground font-bold">IT</span>
-             </div>
+          <Link className="flex items-center gap-2.5 font-bold text-lg" href="/">
+             <img src="/logo.jpg" alt="IT Center Surxondaryo" className="h-9 w-auto rounded-lg object-contain border border-border/50" />
              <span>Dashboard</span>
           </Link>
         </div>

@@ -1,24 +1,127 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
+import prisma from '../db';
+import { authenticateAdmin } from '../middleware/auth';
+import { createRateLimiter, getJwtSecret } from '../middleware/security';
 
 const router = Router();
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: 'Juda ko\'p kirish urinishi. 15 daqiqadan keyin qayta urining.',
+});
 
-router.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  
-  // Hardcoded for now. Can be replaced with DB check later.
-  if (username === 'admin' && password === 'admin123') {
-    const token = jwt.sign({ username }, process.env.JWT_SECRET || 'secret', { expiresIn: '1d' });
-    res.json({ token });
-  } else {
-    res.status(401).json({ error: 'Invalid credentials' });
+async function ensureDefaultAdmin() {
+  const count = await prisma.admin.count();
+  if (count === 0) {
+    const initUser = process.env.ADMIN_INIT_USERNAME?.trim() || 'admin';
+    const initPass = process.env.ADMIN_INIT_PASSWORD?.trim() || 'admin123';
+    const hashedPassword = await bcrypt.hash(initPass, 10);
+    await prisma.admin.create({
+      data: { username: initUser, password: hashedPassword },
+    });
+  }
+}
+
+router.post('/login', loginLimiter, async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password) {
+      res.status(400).json({ error: 'Login va parolni kiriting' });
+      return;
+    }
+
+    await ensureDefaultAdmin();
+
+    const admin = await prisma.admin.findUnique({
+      where: { username: String(username) },
+    });
+
+    if (!admin) {
+      res.status(401).json({ error: 'Invalid credentials' });
+      return;
+    }
+
+    const isMatch = admin.password.startsWith('$2')
+      ? await bcrypt.compare(String(password), admin.password)
+      : admin.password === String(password);
+
+    if (!isMatch) {
+      res.status(401).json({ error: 'Invalid credentials' });
+      return;
+    }
+
+    const token = jwt.sign(
+      { id: admin.id, username: admin.username },
+      getJwtSecret(),
+      { expiresIn: '7d' }
+    );
+    res.json({ token, username: admin.username });
+  } catch (error) {
+    res.status(500).json({ error: 'Login failed' });
   }
 });
 
-import { authenticateAdmin } from '../middleware/auth';
-
 router.get('/me', authenticateAdmin, (req, res) => {
   res.json({ user: req.user });
+});
+
+router.put('/credentials', authenticateAdmin, async (req, res) => {
+  try {
+    const { currentPassword, newUsername, newPassword } = req.body;
+    await ensureDefaultAdmin();
+
+    const currentUsername = req.user?.username || 'admin';
+    const admin = await prisma.admin.findUnique({
+      where: { username: currentUsername },
+    });
+
+    if (!admin) {
+      res.status(404).json({ error: 'Admin topilmadi' });
+      return;
+    }
+
+    const valid = admin.password.startsWith('$2')
+      ? await bcrypt.compare(String(currentPassword || ''), admin.password)
+      : admin.password === String(currentPassword || '');
+
+    if (!valid) {
+      res.status(400).json({ error: 'Joriy parol noto\'g\'ri' });
+      return;
+    }
+
+    const updateData: { username?: string; password?: string } = {};
+    if (newUsername && String(newUsername).trim()) {
+      updateData.username = String(newUsername).trim();
+    }
+    if (newPassword && String(newPassword).trim().length >= 6) {
+      updateData.password = await bcrypt.hash(String(newPassword).trim(), 10);
+    } else if (newPassword && String(newPassword).trim().length > 0) {
+      res.status(400).json({ error: 'Yangi parol kamida 6 ta belgidan iborat bo\'lishi kerak' });
+      return;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      res.status(400).json({ error: 'O\'zgartirish uchun yangi ma\'lumot kiriting' });
+      return;
+    }
+
+    const updated = await prisma.admin.update({
+      where: { id: admin.id },
+      data: updateData,
+    });
+
+    const token = jwt.sign(
+      { id: updated.id, username: updated.username },
+      getJwtSecret(),
+      { expiresIn: '7d' }
+    );
+
+    res.json({ success: true, username: updated.username, token });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Parolni yangilashda xatolik' });
+  }
 });
 
 export default router;

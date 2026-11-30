@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-deployment
+  namespace: it-center
+  labels:
+    app: itcenter-server
+spec:
+  replicas: 1
+  # Recreate prevents multi-pod SQLite write lock collisions; switch to RollingUpdate if migrating to PostgreSQL
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: itcenter-server
+  template:
+    metadata:
+      labels:
+        app: itcenter-server
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: server
+          image: ghcr.io/OWNER/markaz-server:latest
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: itcenter-config
+            - secretRef:
+                name: itcenter-secrets
+          volumeMounts:
+            - name: db-storage
+              mountPath: /app/data
+            - name: uploads-storage
+              mountPath: /app/uploads
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+      volumes:
+        - name: db-storage
+          persistentVolumeClaim:
+            claimName: itcenter-db-pvc
+        - name: uploads-storage
+          persistentVolumeClaim:
+            claimName: itcenter-uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-service
+  namespace: it-center
+spec:
+  type: ClusterIP
+  selector:
+    app: itcenter-server
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000

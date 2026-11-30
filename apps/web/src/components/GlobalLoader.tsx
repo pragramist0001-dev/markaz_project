@@ -1,48 +1,114 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useSiteData } from "@/context/SiteContext";
 
 export function GlobalLoader() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isLoading, setIsLoading] = useState(true); // Initial load true
+  const { getSetting, getSettingImage } = useSiteData();
+  const [phase, setPhase] = useState<"entering" | "opening" | "done">("entering");
+
+  const isAdmin = pathname?.startsWith("/admin");
+  const logoSrc = getSettingImage("site_logo", "/logo.jpg");
+  const siteName = getSetting("site_name") || "IT Center Surxondaryo";
 
   useEffect(() => {
-    // Show loader on route change
-    setIsLoading(true);
-    
-    // Hide loader after a short delay to make it visible
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800); // 800ms delay to make sure they see the beautiful loader
+    if (isAdmin) {
+      setPhase("done");
+      return;
+    }
 
-    return () => clearTimeout(timer);
-  }, [pathname, searchParams]);
+    // Lock body scroll briefly while splash is active
+    document.body.style.overflow = "hidden";
 
-  if (!isLoading) return null;
+    const openTimer = setTimeout(() => {
+      setPhase("opening");
+      document.body.style.overflow = "";
+    }, 900);
+
+    const doneTimer = setTimeout(() => {
+      setPhase("done");
+    }, 1450);
+
+    return () => {
+      clearTimeout(openTimer);
+      clearTimeout(doneTimer);
+      document.body.style.overflow = "";
+    };
+  }, [isAdmin]);
+
+  if (isAdmin || phase === "done") return null;
+
+  const isOpening = phase === "opening";
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background">
-      <div className="relative flex flex-col items-center justify-center gap-8">
-        <div className="relative">
-          {/* Glow effect behind logo */}
-          <div className="absolute inset-0 bg-primary/30 blur-2xl rounded-full animate-pulse" />
-          {/* Logo */}
-          <img 
-            src="/Logo.jpg" 
-            alt="IT Center Surxondaryo" 
-            className="relative h-20 md:h-24 w-auto rounded-2xl animate-pulse border border-border/50" 
-          />
+    <div
+      aria-hidden="true"
+      className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden ${
+        isOpening ? "pointer-events-none" : ""
+      }`}
+    >
+      {/* Top & bottom curtains that open smoothly away from the centered logo */}
+      <div
+        className={`absolute inset-x-0 top-0 h-1/2 bg-background transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          isOpening ? "-translate-y-full" : "translate-y-0"
+        }`}
+      />
+      <div
+        className={`absolute inset-x-0 bottom-0 h-1/2 bg-background transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          isOpening ? "translate-y-full" : "translate-y-0"
+        }`}
+      />
+
+      {/* Center Logo Stage */}
+      <div
+        className={`relative z-10 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isOpening ? "scale-110 opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        <div className="relative size-32 sm:size-36 flex items-center justify-center animate-loader-logo">
+          {/* Thin animated SVG ring */}
+          <svg
+            className="absolute inset-0 size-full"
+            viewBox="0 0 100 100"
+            fill="none"
+          >
+            <circle
+              cx="50"
+              cy="50"
+              r="45"
+              className="stroke-border"
+              strokeWidth="2"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r="45"
+              className="stroke-primary animate-loader-ring"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Logo inside ring */}
+          <div className="size-22 sm:size-24 rounded-2xl overflow-hidden bg-white shadow-sm border border-border/60 flex items-center justify-center p-1.5">
+            <img
+              src={logoSrc}
+              alt="IT Center Surxondaryo"
+              className="w-full h-full object-contain rounded-xl"
+            />
+          </div>
         </div>
-        
-        {/* Spinner and Text */}
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="size-10 text-primary animate-spin" />
-          <p className="text-primary text-sm font-bold tracking-widest uppercase animate-pulse">
-            Yuklanmoqda...
-          </p>
+
+        {/* Brand name & subtle progress bar */}
+        <div className="mt-6 flex flex-col items-center gap-2.5">
+          <span className="text-xs font-extrabold tracking-[0.22em] text-foreground uppercase">
+            {siteName}
+          </span>
+          <div className="w-36 h-[3px] rounded-full bg-secondary overflow-hidden">
+            <div className="h-full w-full bg-primary rounded-full animate-loader-bar" />
+          </div>
         </div>
       </div>
     </div>

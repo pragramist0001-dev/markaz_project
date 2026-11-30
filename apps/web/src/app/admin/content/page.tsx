@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Save, Loader2, Search } from "lucide-react";
+import { Save, Loader2, Search, CheckCircle2, AlertCircle } from "lucide-react";
+import { API_BASE_URL, adminFetch } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 const READABLE_NAMES: Record<string, string> = {
   nav_home: "Menyu: Bosh sahifa",
@@ -77,140 +79,245 @@ const READABLE_NAMES: Record<string, string> = {
   footer_col_3: "Footer: 3-ustun nomi",
   footer_rights: "Footer: Barcha huquqlar himoyalangan",
   footer_privacy: "Footer: Maxfiylik siyosati",
-  footer_terms: "Footer: Foydalanish shartlari"
+  footer_terms: "Footer: Foydalanish shartlari",
 };
 
+const CONTENT_CATEGORIES = [
+  { id: "all", label: "Barchasi" },
+  { id: "nav", label: "Menyu & Tugma", prefixes: ["nav_", "cta_", "lang_"] },
+  { id: "hero", label: "Hero & Statistika", prefixes: ["hero_", "stat_", "feat_"] },
+  { id: "about", label: "Markaz haqida", prefixes: ["about_"] },
+  { id: "course", label: "Kurslar", prefixes: ["course_"] },
+  { id: "mentor", label: "Mentorlar", prefixes: ["mentor_", "testi_"] },
+  { id: "contact", label: "Aloqa & Forma", prefixes: ["map_", "contact_", "form_"] },
+  { id: "footer", label: "Footer", prefixes: ["footer_"] },
+];
+
 export default function AdminContent() {
+  const { refreshContent } = useLanguage();
   const [content, setContent] = useState<Record<string, Record<string, string>>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  const [savingAll, setSavingAll] = useState(false);
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [search, setSearch] = useState("");
-
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const [activeCat, setActiveCat] = useState("all");
 
   useEffect(() => {
     fetchContent();
   }, []);
 
+  const showStatus = (type: "success" | "error", text: string) => {
+    setStatusMsg({ type, text });
+    setTimeout(() => setStatusMsg(null), 4000);
+  };
+
   const fetchContent = async () => {
     try {
-      const res = await fetch(`${baseUrl}/api/content`);
+      const res = await fetch(`${API_BASE_URL}/api/content`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setContent(data);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      showStatus("error", "Matnlarni yuklashda xatolik");
     } finally {
       setLoading(false);
     }
   };
 
   const handleChange = (key: string, lang: string, val: string) => {
-    setContent(prev => ({
+    setContent((prev) => ({
       ...prev,
       [key]: {
         ...prev[key],
-        [lang]: val
-      }
+        [lang]: val,
+      },
     }));
   };
 
   const handleSave = async (key: string) => {
     setSaving(key);
-    const token = localStorage.getItem('admin_token');
-    
     try {
-      await fetch(`${baseUrl}/api/content/${key}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(content[key])
+      const res = await adminFetch(`/api/content/${key}`, {
+        method: "PUT",
+        body: JSON.stringify(content[key]),
       });
-    } catch (error) {
-      alert("Xatolik yuz berdi");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Saqlashda xatolik");
+      }
+      await refreshContent();
+      setSavedKey(key);
+      setTimeout(() => setSavedKey(null), 2000);
+    } catch (error: any) {
+      showStatus("error", error.message || "Xatolik yuz berdi");
     } finally {
       setSaving(null);
     }
   };
 
-  const filteredKeys = Object.keys(content).filter(key => {
+  const handleSaveAll = async () => {
+    setSavingAll(true);
+    try {
+      const res = await adminFetch("/api/content/bulk", {
+        method: "POST",
+        body: JSON.stringify({ items: content }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Saqlashda xatolik");
+      }
+      await refreshContent();
+      showStatus("success", "Barcha matnlar muvaffaqiyatli saqlandi!");
+    } catch (err: any) {
+      showStatus("error", err.message || "Saqlashda xatolik yuz berdi");
+    } finally {
+      setSavingAll(false);
+    }
+  };
+
+  const catObj = CONTENT_CATEGORIES.find((c) => c.id === activeCat);
+  const filteredKeys = Object.keys(content).filter((key) => {
+    const matchCat =
+      activeCat === "all" ||
+      (catObj?.prefixes && catObj.prefixes.some((p) => key.startsWith(p)));
     const readable = (READABLE_NAMES[key] || key).toLowerCase();
     const raw = key.toLowerCase();
     const s = search.toLowerCase();
-    return readable.includes(s) || raw.includes(s);
+    return matchCat && (readable.includes(s) || raw.includes(s));
   });
 
   if (loading) {
-    return <div className="text-gray-500 p-8 flex items-center gap-2"><Loader2 className="animate-spin size-5" /> Yuklanmoqda...</div>;
+    return (
+      <div className="text-gray-500 p-8 flex items-center gap-2">
+        <Loader2 className="animate-spin size-5 text-primary" /> Yuklanmoqda...
+      </div>
+    );
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-8">
+    <div className="max-w-6xl">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-black text-gray-900">Matnlar (Content)</h1>
-          <p className="text-gray-500 mt-1">Saytdagi barcha matnlarni shu yerdan o'zgartirishingiz mumkin.</p>
+          <h1 className="text-3xl font-black text-gray-900">Matnlar (3 tilda)</h1>
+          <p className="text-gray-500 mt-1">
+            Saytdagi barcha matnlarni bo&apos;limlar bo&apos;yicha tahrirlang.
+          </p>
         </div>
+        <button
+          onClick={handleSaveAll}
+          disabled={savingAll}
+          className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-3 rounded-xl font-bold shadow-lg shadow-primary/25 transition-all disabled:opacity-50 shrink-0"
+        >
+          {savingAll ? <Loader2 className="size-5 animate-spin" /> : <Save className="size-5" />}
+          Hammasini saqlash
+        </button>
+      </div>
+
+      {statusMsg && (
+        <div
+          className={`mb-6 p-4 rounded-xl border flex items-center gap-3 font-semibold text-sm ${
+            statusMsg.type === "success"
+              ? "bg-green-50 border-green-200 text-green-700"
+              : "bg-red-50 border-red-200 text-red-700"
+          }`}
+        >
+          {statusMsg.type === "success" ? (
+            <CheckCircle2 className="size-5 shrink-0" />
+          ) : (
+            <AlertCircle className="size-5 shrink-0" />
+          )}
+          {statusMsg.text}
+        </div>
+      )}
+
+      {/* Category tabs */}
+      <div className="flex flex-wrap gap-2 mb-5">
+        {CONTENT_CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setActiveCat(c.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              activeCat === c.id
+                ? "bg-primary text-white"
+                : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 border-b border-gray-100 bg-gray-50 flex items-center">
           <Search className="size-5 text-gray-400 mr-2" />
-          <input 
-            type="text" 
-            placeholder="Qidirish (masalan: Sarlavha, Footer, Tugma...)" 
-            className="bg-transparent border-none focus:outline-none w-full"
+          <input
+            type="text"
+            placeholder="Qidirish (masalan: Sarlavha, Footer, Tugma...)"
+            className="bg-transparent border-none focus:outline-none w-full text-sm"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        
+
         <div className="divide-y divide-gray-100">
-          {filteredKeys.map(key => (
+          {filteredKeys.map((key) => (
             <div key={key} className="p-6">
               <div className="flex justify-between items-center mb-4">
                 <div>
-                  <h3 className="font-bold text-lg text-gray-900">{READABLE_NAMES[key] || key}</h3>
+                  <h3 className="font-bold text-lg text-gray-900">
+                    {READABLE_NAMES[key] || key}
+                  </h3>
                   <p className="text-xs text-gray-400 mt-1 uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded-md inline-block border border-gray-200">
-                    Sistemadagi nomi: {key}
+                    Kalit: {key}
                   </p>
                 </div>
-                <button 
+                <button
                   onClick={() => handleSave(key)}
                   disabled={saving === key}
-                  className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-bold transition-colors disabled:opacity-50 shrink-0"
+                  className={`flex items-center gap-2 text-white px-4 py-2 rounded-lg font-bold transition-colors disabled:opacity-50 shrink-0 ${
+                    savedKey === key ? "bg-emerald-600" : "bg-green-500 hover:bg-green-600"
+                  }`}
                 >
-                  {saving === key ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                  Saqlash
+                  {saving === key ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : savedKey === key ? (
+                    <CheckCircle2 className="size-4" />
+                  ) : (
+                    <Save className="size-4" />
+                  )}
+                  {savedKey === key ? "Saqlandi!" : "Saqlash"}
                 </button>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">O'zbekcha</label>
-                  <textarea 
-                    value={content[key].uz || ""} 
-                    onChange={(e) => handleChange(key, 'uz', e.target.value)}
-                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none"
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">
+                    O&apos;zbekcha
+                  </label>
+                  <textarea
+                    value={content[key].uz || ""}
+                    onChange={(e) => handleChange(key, "uz", e.target.value)}
+                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Русский</label>
-                  <textarea 
-                    value={content[key].ru || ""} 
-                    onChange={(e) => handleChange(key, 'ru', e.target.value)}
-                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none"
+                  <textarea
+                    value={content[key].ru || ""}
+                    onChange={(e) => handleChange(key, "ru", e.target.value)}
+                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">English</label>
-                  <textarea 
-                    value={content[key].en || ""} 
-                    onChange={(e) => handleChange(key, 'en', e.target.value)}
-                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none"
+                  <textarea
+                    value={content[key].en || ""}
+                    onChange={(e) => handleChange(key, "en", e.target.value)}
+                    className="w-full border border-gray-200 rounded-lg p-3 h-24 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
                   />
                 </div>
               </div>

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Users, Award, Briefcase, Code2, GraduationCap, Globe, Mail, Phone, CheckCircle2, Star, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
+import { API_BASE_URL, resolveImageUrl } from "@/lib/api";
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" className="size-5" fill="currentColor">
@@ -25,15 +26,17 @@ export default function MentorProfilePage() {
   const id = params?.id as string;
   const [mentor, setMentor] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     if (!id) return;
-    fetch(`${baseUrl}/api/mentors/${id}`)
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { setMentor(d); setLoading(false); })
+    fetch(`${API_BASE_URL}/api/mentors/${id}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        setMentor(d);
+        setLoading(false);
+      })
       .catch(() => setLoading(false));
-  }, [id, baseUrl]);
+  }, [id]);
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
@@ -80,7 +83,7 @@ export default function MentorProfilePage() {
                 <div className="absolute -inset-1.5 bg-gradient-to-br from-primary to-emerald-400 rounded-2xl blur-sm opacity-40" />
                 <div className="relative size-48 md:size-56 rounded-2xl overflow-hidden shadow-xl border-2 border-primary/20">
                   {mentor.image ? (
-                    <img src={mentor.image} alt={mentor.name} className="w-full h-full object-cover" />
+                    <img src={resolveImageUrl(mentor.image)} alt={mentor.name} className="w-full h-full object-cover object-top" />
                   ) : (
                     <div className={`w-full h-full bg-gradient-to-br ${mentor.colorGradient} flex items-center justify-center`}>
                       <span className="text-white font-black text-7xl">{mentor.name[0]}</span>

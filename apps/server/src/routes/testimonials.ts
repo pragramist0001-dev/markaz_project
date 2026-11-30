@@ -29,24 +29,30 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
 
 // Update testimonial
 router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid testimonial ID' });
   try {
     const { name, role, text, rating, avatar } = req.body;
     const testimonial = await prisma.testimonial.update({
-      where: { id: Number(req.params.id) },
+      where: { id },
       data: { name: String(name), role: String(role), text: String(text), rating: Number(rating) || 5, avatar: avatar || null }
     });
     res.json(testimonial);
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Testimonial not found' });
     res.status(500).json({ error: 'Failed to update testimonial' });
   }
 });
 
 // Delete testimonial
 router.delete('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid testimonial ID' });
   try {
-    await prisma.testimonial.delete({ where: { id: Number(req.params.id) } });
+    await prisma.testimonial.delete({ where: { id } });
     res.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Testimonial not found' });
     res.status(500).json({ error: 'Failed to delete testimonial' });
   }
 });

@@ -124,9 +124,25 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
   }
   html {
     @apply font-sans;
+    overflow-x: clip;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary,
+  input[type="button"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 
@@ -145,4 +161,51 @@
 @keyframes scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(calc(-100% / 3)); }
+}
+
+@keyframes loader-logo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes loader-ring-draw {
+  0% {
+    stroke-dashoffset: 283;
+    transform: rotate(-90deg);
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes loader-bar-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-loader-logo {
+  animation: loader-logo-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-loader-ring {
+  stroke-dasharray: 283;
+  stroke-dashoffset: 283;
+  transform-origin: center;
+  animation: loader-ring-draw 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-loader-bar {
+  transform-origin: left;
+  animation: loader-bar-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

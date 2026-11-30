@@ -16,8 +16,10 @@ router.get('/', async (req: any, res: any) => {
 
 // Get mentor by ID
 router.get('/:id', async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid mentor ID' });
   try {
-    const mentor = await prisma.mentor.findUnique({ where: { id: Number(req.params.id) } });
+    const mentor = await prisma.mentor.findUnique({ where: { id } });
     if (!mentor) return res.status(404).json({ error: 'Mentor not found' });
     res.json(mentor);
   } catch (error) {
@@ -56,10 +58,12 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
 
 // Update mentor
 router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid mentor ID' });
   try {
     const { name, role, tag, experience, students, image, colorGradient, fullDesc, skills, courses, rating, github, instagram, telegram, email } = req.body;
     const mentor = await prisma.mentor.update({
-      where: { id: Number(req.params.id) },
+      where: { id },
       data: {
         name: String(name || ''),
         role: String(role || ''),
@@ -80,16 +84,20 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
     });
     res.json(mentor);
   } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Mentor not found' });
     res.status(500).json({ error: 'Failed to update mentor', detail: error.message });
   }
 });
 
 // Delete mentor
 router.delete('/:id', authenticateAdmin, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid mentor ID' });
   try {
-    await prisma.mentor.delete({ where: { id: Number(req.params.id) } });
+    await prisma.mentor.delete({ where: { id } });
     res.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Mentor not found' });
     res.status(500).json({ error: 'Failed to delete mentor' });
   }
 });

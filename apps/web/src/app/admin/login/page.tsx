@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, User, Eye, EyeOff } from "lucide-react";
+import { Lock, User, Eye, EyeOff, Terminal, ShieldCheck, ArrowRight } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
+import { MatrixRain } from "@/components/MatrixRain";
 
 export default function AdminLogin() {
   const [username, setUsername] = useState("");
@@ -12,27 +14,39 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  useEffect(() => {
+    const token = localStorage.getItem("admin_token");
+    if (!token) return;
+    fetch(`${API_BASE_URL}/api/admin/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then((res) => {
+        if (res.ok) router.replace("/admin");
+      })
+      .catch(() => {});
+  }, [router]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-      const res = await fetch(`${baseUrl}/api/admin/login`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.token) {
         localStorage.setItem("admin_token", data.token);
         router.push("/admin");
       } else {
         setError("Noto'g'ri login yoki parol!");
       }
-    } catch (err) {
+    } catch {
       setError("Server bilan ulanishda xatolik. Server ishlab turganligini tekshiring.");
     } finally {
       setLoading(false);
@@ -40,34 +54,70 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 px-4">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center size-16 bg-primary/10 rounded-2xl mb-4 text-primary">
-            <Lock className="size-8" />
+    <div className="min-h-screen relative flex items-center justify-center bg-[#020806] px-4 py-10 overflow-hidden">
+      {/* Green Matrix Hacker Falling Code Background */}
+      <MatrixRain />
+
+      {/* Subtle radial vignette for crisp form readability */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(2,8,6,0.42)_0%,rgba(2,8,6,0.82)_100%)] pointer-events-none"
+      />
+
+      {/* Login Form Card */}
+      <div className="relative z-10 max-w-md w-full bg-[#06110c]/88 backdrop-blur-xl rounded-2xl shadow-[0_0_50px_rgba(34,197,94,0.18)] p-8 border border-emerald-500/30 text-emerald-50">
+        {/* Top Terminal Bar */}
+        <div className="flex items-center justify-between pb-5 mb-6 border-b border-emerald-500/20">
+          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400">
+            <Terminal className="size-4" />
+            <span>root@itcenter:~/admin</span>
           </div>
-          <h1 className="text-3xl font-black text-gray-900">Admin Panel</h1>
-          <p className="text-gray-500 mt-2">Boshqaruv paneliga kirish uchun ma'lumotlarni kiriting</p>
+          <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
+            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            SECURE
+          </div>
+        </div>
+
+        <div className="text-center mb-7">
+          <div className="inline-flex items-center justify-center mb-4 p-1.5 rounded-2xl bg-white/95 shadow-md border border-emerald-400/30">
+            <img
+              src="/logo.jpg"
+              alt="IT Center Surxondaryo"
+              className="h-14 w-auto rounded-xl object-contain"
+            />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Admin Panel
+          </h1>
+          <p className="text-emerald-200/70 mt-1.5 text-sm">
+            Boshqaruv tizimiga kirish uchun ma&apos;lumotlarni kiriting
+          </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-sm font-semibold border border-red-100 text-center">
+          <div className="bg-red-500/15 text-red-300 p-3.5 rounded-xl mb-5 text-sm font-semibold border border-red-500/30 text-center">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label htmlFor="username" className="block text-sm font-bold text-gray-700 mb-2">Login</label>
+            <label
+              htmlFor="username"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-emerald-300/90 mb-2"
+            >
+              Login
+            </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
-                <User className="size-5" />
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-emerald-400/70">
+                <User className="size-4.5" />
               </div>
               <input
                 id="username"
                 type="text"
                 required
-                className="w-full h-12 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all font-medium"
+                autoComplete="username"
+                className="w-full h-12 pl-11 pr-4 bg-[#030b07]/90 border border-emerald-500/30 text-white placeholder:text-emerald-200/30 rounded-xl focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all font-mono text-sm"
                 placeholder="admin"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -76,16 +126,22 @@ export default function AdminLogin() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-bold text-gray-700 mb-2">Parol</label>
+            <label
+              htmlFor="password"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-emerald-300/90 mb-2"
+            >
+              Parol
+            </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
-                <Lock className="size-5" />
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-emerald-400/70">
+                <Lock className="size-4.5" />
               </div>
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 required
-                className="w-full h-12 pl-12 pr-12 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all font-medium"
+                autoComplete="current-password"
+                className="w-full h-12 pl-11 pr-12 bg-[#030b07]/90 border border-emerald-500/30 text-white placeholder:text-emerald-200/30 rounded-xl focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all font-mono text-sm"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -93,10 +149,10 @@ export default function AdminLogin() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-700 transition-colors"
+                className="absolute inset-y-0 right-0 pr-4 flex items-center text-emerald-400/70 hover:text-emerald-300 transition-colors"
                 aria-label={showPassword ? "Parolni yashirish" : "Parolni ko'rsatish"}
               >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
               </button>
             </div>
           </div>
@@ -104,19 +160,28 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold text-lg shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full h-12 mt-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl font-black text-base shadow-[0_0_25px_rgba(34,197,94,0.35)] transition-all disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {loading ? (
               <span className="inline-flex items-center gap-2">
                 <svg className="animate-spin size-5" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Kirilmoqda...
+                Tekshirilmoqda...
               </span>
-            ) : "Tizimga kirish"}
+            ) : (
+              <>
+                Tizimga kirish <ArrowRight className="size-4.5" />
+              </>
+            )}
           </button>
         </form>
+
+        <div className="mt-6 pt-4 border-t border-emerald-500/15 flex items-center justify-center gap-2 text-[11px] font-mono text-emerald-300/60">
+          <ShieldCheck className="size-3.5 text-emerald-400" />
+          <span>JWT himoyalangan ulanish</span>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { API_BASE_URL } from '@/lib/api';
 
 type Language = 'uz' | 'ru' | 'en';
 
@@ -8,6 +9,7 @@ interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (key: string) => string;
+  refreshContent: () => Promise<void>;
 }
 
 const translations = {
@@ -285,27 +287,29 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [dynamicTranslations, setDynamicTranslations] = useState<Record<string, Record<Language, string>>>({});
 
+  const refreshContent = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/content`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setDynamicTranslations(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch dynamic content', error);
+    }
+  }, []);
+
   useEffect(() => {
     const saved = localStorage.getItem('app_lang') as Language;
     if (saved && (saved === 'uz' || saved === 'ru' || saved === 'en')) {
       setLang(saved);
     }
     setMounted(true);
-
-    // Fetch dynamic content from API
-    const fetchContent = async () => {
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/content`);
-        if (res.ok) {
-          const data = await res.json();
-          setDynamicTranslations(data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch dynamic content', error);
-      }
-    };
-    fetchContent();
-  }, []);
+    refreshContent();
+    const onFocus = () => refreshContent();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshContent]);
 
   const handleSetLang = (newLang: Language) => {
     setLang(newLang);
@@ -323,7 +327,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   if (!mounted) {
     return (
-      <LanguageContext.Provider value={{ lang: 'uz', setLang: handleSetLang, t: (key) => {
+      <LanguageContext.Provider value={{ lang: 'uz', setLang: handleSetLang, refreshContent, t: (key) => {
         // @ts-ignore
         return translations['uz'][key] || key;
       }}}>
@@ -333,7 +337,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang: handleSetLang, t }}>
+    <LanguageContext.Provider value={{ lang, setLang: handleSetLang, refreshContent, t }}>
       {children}
     </LanguageContext.Provider>
   );
