@@ -59,7 +59,7 @@ export function Footer() {
     markaz: [
       { label: t("nav_courses"), href: "/courses" },
       { label: "Blog va Tadbirlar", href: "/blog" },
-      { label: "TechJobs (Ish & Rezyume)", href: "/jobs" },
+      { label: "Study Jobs (Iş & Rezyume)", href: "/jobs" },
       { label: t("nav_about"), href: "/about" },
       { label: t("nav_mentors"), href: "/mentors" },
       { label: t("nav_contact"), href: "/contact" },
@@ -67,7 +67,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-slate-950 text-slate-100 relative overflow-hidden border-t border-white/10">
+    <footer className="bg-[#081A45] dark:bg-[#050811] text-slate-100 relative overflow-hidden border-t border-white/10">
       {/* Subtle floating icons */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.03] overflow-hidden">
         <Code className="absolute top-[15%] left-[10%] size-24" />

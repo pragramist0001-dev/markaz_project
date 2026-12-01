@@ -18,8 +18,8 @@ import {
 import {
   clearPortalSession,
   getPortalToken,
-  portalFetch,
 } from "@/lib/portalApi";
+import { API_BASE_URL } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
 import { JOBS_TEXT } from "@/lib/jobsI18n";
 
@@ -61,8 +61,18 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
       setUser(null);
       return;
     }
-    portalFetch("/api/jobs-portal/me")
-      .then((r) => (r.ok ? r.json() : null))
+    fetch(`${API_BASE_URL}/api/jobs-portal/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then((r) => {
+        if (r.status === 401) {
+          clearPortalSession();
+          setUser(null);
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((d) => {
         if (d?.user) setUser(d.user);
       })
@@ -94,18 +104,15 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4 lg:px-8 h-18 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4 lg:gap-6">
-          <Link href="/jobs" className="flex items-center gap-2.5 shrink-0">
-            <div className="size-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
-              <Briefcase className="size-5" />
-            </div>
-            <div>
-              <span className="font-black text-lg tracking-tight text-foreground block leading-none">
-                Tech<span className="text-primary">Jobs</span>
-              </span>
-              <span className="text-[11px] text-muted-foreground font-medium">
-                {jt.brandSub}
-              </span>
-            </div>
+          <Link
+            href="/jobs"
+            className="flex items-center gap-2.5 shrink-0 bg-white px-2.5 py-1 rounded-xl border border-border/70 shadow-sm hover:opacity-95 transition-opacity"
+          >
+            <img
+              src="/Jobs_logo.png"
+              alt="Study Jobs"
+              className="h-9 sm:h-10 w-auto object-contain"
+            />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
@@ -152,7 +159,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
             </button>
             <div className="absolute right-0 top-full mt-1.5 bg-card border border-border rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all w-32 overflow-hidden z-50">
               {[
-                { code: "uz" as const, label: "O'zbekcha" },
+                { code: "uz" as const, label: "Özbekça" },
                 { code: "ru" as const, label: "Русский" },
                 { code: "en" as const, label: "English" },
               ].map((l) => (
@@ -174,7 +181,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Mavzuni almashtirish"
+            aria-label="Mavzuni almaştiriş"
             className="p-2.5 rounded-xl border border-border hover:bg-secondary transition-colors text-foreground"
           >
             {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}

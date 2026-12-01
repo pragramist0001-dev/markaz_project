@@ -20,7 +20,7 @@ export default function MentorsPage() {
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary mb-8 transition-colors group font-semibold"
         >
           <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
-          Bosh sahifaga qaytish
+          Boş sahifaga qaytiş
         </Link>
 
         <div className="text-center mb-14">
@@ -28,10 +28,10 @@ export default function MentorsPage() {
             Jamoamiz
           </div>
           <h1 className="text-4xl md:text-5xl font-black mb-4 tracking-tight">
-            Barcha Mentorlar
+            Barça Mentorlar
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
-            Har biri o&apos;z yo&apos;nalishida Senior darajasiga yetgan, real loyihalarda ishlagan mutaxassislar.
+            Har biri öz yönalişida Senior darajasiga yetgan, real loyihalarda işlagan mutaxassislar.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function MentorsPage() {
                     ) : (
                       <div
                         className={`w-full h-full bg-gradient-to-br ${
-                          mentor.colorGradient || "from-[#76C043] to-[#2E7D32]"
+                          mentor.colorGradient || "from-[#009B96] to-[#0F52BA]"
                         } flex flex-col items-center justify-center gap-3`}
                       >
                         <div className="size-20 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-sm shadow-sm">
@@ -98,14 +98,14 @@ export default function MentorsPage() {
                           {mentor.students}
                         </div>
                         <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wide">
-                          O&apos;quvchi
+                          Öquvçi
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-center pt-1">
                       <span className="text-primary text-xs font-bold flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-                        Profilga o&apos;tish <ArrowRight className="size-3.5" />
+                        Profilga ötiş <ArrowRight className="size-3.5" />
                       </span>
                     </div>
                   </div>
@@ -117,7 +117,7 @@ export default function MentorsPage() {
           <div className="text-center py-20 bg-card rounded-3xl border border-border">
             <h3 className="text-2xl font-bold mb-2">Mentorlar topilmadi</h3>
             <p className="text-muted-foreground mb-6">
-              Hozircha mentorlar bazaga kiritilmagan.
+              Hozirça mentorlar bazaga kiritilmagan.
             </p>
           </div>
         )}

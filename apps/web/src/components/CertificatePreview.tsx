@@ -55,7 +55,7 @@ export function CertificatePreview({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Yopish"
+                aria-label="Yopiş"
                 className="absolute -top-3.5 -right-3.5 size-9 sm:size-10 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center transition-colors shadow-lg border-2 border-white cursor-pointer"
               >
                 <X className="size-4 sm:size-5" />
@@ -77,7 +77,7 @@ export function CertificatePreview({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Sertifikatni yaqindan ko'rish"
+        aria-label="Sertifikatni yaqindan köriş"
         className={`group relative block overflow-hidden bg-white text-left cursor-pointer ${className}`}
       >
         <img
@@ -87,7 +87,7 @@ export function CertificatePreview({
         />
         <span className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
           <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 bg-white/95 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg shadow-md">
-            <ZoomIn className="size-3.5 text-primary" /> Yaqindan ko&apos;rish
+            <ZoomIn className="size-3.5 text-primary" /> Yaqindan köriş
           </span>
         </span>
       </button>

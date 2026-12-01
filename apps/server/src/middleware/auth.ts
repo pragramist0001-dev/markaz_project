@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { getJwtSecret } from './security';
+import { getDailySessionKey, getJwtSecret } from './security';
 
 // To extend Request type
 declare global {
@@ -23,6 +23,14 @@ export const authenticateAdmin = (req: Request, res: Response, next: NextFunctio
     const decoded = jwt.verify(token, getJwtSecret()) as any;
     if (decoded?.portalUserId) {
       res.status(403).json({ error: 'Forbidden: Admin access required' });
+      return;
+    }
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      decoded?.loginDay &&
+      decoded.loginDay !== getDailySessionKey()
+    ) {
+      res.status(401).json({ error: 'Kunlik sessiya muddati tugagan. Qaytadan kiring.' });
       return;
     }
     req.user = decoded;

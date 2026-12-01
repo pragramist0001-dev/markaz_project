@@ -5,13 +5,13 @@ export default function MentorDashboard() {
     <div className="space-y-6 max-w-6xl mx-auto">
       <div>
         <h1 className="text-2xl font-bold mb-1">Assalomu alaykum, Ustoz!</h1>
-        <p className="text-muted-foreground">Bugungi darslar jadvali va tekshirilishi kerak bo'lgan vazifalar.</p>
+        <p className="text-muted-foreground">Bugungi darslar jadvali va tekşirilişi kerak bölgan vazifalar.</p>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card-3d p-5 bg-background">
           <div className="flex justify-between items-start mb-4">
-            <h3 className="text-sm font-medium text-muted-foreground">O'quvchilar</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Öquvçilar</h3>
             <div className="p-2 bg-primary/10 rounded-lg text-primary"><Users className="size-4" /></div>
           </div>
           <p className="text-3xl font-black text-foreground">48</p>
@@ -20,7 +20,7 @@ export default function MentorDashboard() {
         
         <div className="card-3d p-5 bg-background">
           <div className="flex justify-between items-start mb-4">
-            <h3 className="text-sm font-medium text-muted-foreground">Tekshirish kutmoqda</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Tekşiriş kutmoqda</h3>
             <div className="p-2 bg-orange-500/10 rounded-lg text-orange-500"><Clock className="size-4" /></div>
           </div>
           <p className="text-3xl font-black text-foreground">12</p>

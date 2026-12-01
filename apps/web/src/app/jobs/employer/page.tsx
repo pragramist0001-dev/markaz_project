@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -22,6 +23,7 @@ import {
   Mail,
   Send,
   MessageSquare,
+  ArrowUpRight,
 } from "lucide-react";
 import { API_BASE_URL, resolveImageUrl } from "@/lib/api";
 import {
@@ -170,7 +172,7 @@ export default function EmployerCabinetPage() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
 
       setEditingJobId(null);
       await loadAll();
@@ -183,13 +185,13 @@ export default function EmployerCabinetPage() {
   };
 
   const handleDeleteJob = async (id: number) => {
-    if (!confirm("Vakansiyani o'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Vakansiyani öçirişni tasdiqlaysizmi?")) return;
     const res = await portalFetch(`/api/jobs-portal/employer/vacancies/${id}`, {
       method: "DELETE",
     });
     if (res.ok) {
       await loadAll();
-      showStatus("ok", "Vakansiya o'chirildi");
+      showStatus("ok", "Vakansiya öçirildi");
     }
   };
 
@@ -214,7 +216,7 @@ export default function EmployerCabinetPage() {
         );
         showStatus("ok", `Nomzod holati "${status}" va izoh saqlandi`);
       } else {
-        showStatus("err", "Holatni saqlashda xatolik");
+        showStatus("err", "Holatni saqlaşda xatolik");
       }
     } finally {
       setSavingAppId(null);
@@ -230,7 +232,7 @@ export default function EmployerCabinetPage() {
         body: JSON.stringify(companyForm),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
       const token = getPortalToken();
       if (token && data.user) {
         setPortalSession(token, data.user);
@@ -251,7 +253,7 @@ export default function EmployerCabinetPage() {
     try {
       const url = await uploadPortalImage(file);
       setCompanyForm((p: any) => ({ ...p, logo: url }));
-      showStatus("ok", "Logo yuklandi! 'Saqlash' tugmasini bosing.");
+      showStatus("ok", "Logo yuklandi! 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
       showStatus("err", err.message);
     } finally {
@@ -283,73 +285,145 @@ export default function EmployerCabinetPage() {
     );
   }
 
+  const navItems: {
+    key: "jobs" | "candidates" | "talent" | "company";
+    label: string;
+    icon: any;
+    count?: number;
+  }[] = [
+    { key: "jobs", label: "Vakansiyalarim", icon: Briefcase, count: vacancies.length },
+    { key: "candidates", label: "Kelgan arizalar", icon: UserCheck, count: applications.length },
+    { key: "talent", label: "Dasturçilar bazasi", icon: Users, count: developers.length },
+    { key: "company", label: "Kompaniya profili", icon: Building2 },
+  ];
+
+  const activeMeta = {
+    jobs: {
+      title: "Vakansiyalarim",
+      desc: "Kompaniyangiz vakansiyalarini yarating, tahrirlang va faolligini boşqaring.",
+    },
+    candidates: {
+      title: "Kelgan arizalar",
+      desc: "Nomzodlarning arizalarini körib çiqing, holatini belgilang va xabar yuboring.",
+    },
+    talent: {
+      title: "Dasturçilar bazasi",
+      desc: "IT Center bitiruvçilari va tajribali mutaxassislar rezyumelarini tanlang.",
+    },
+    company: {
+      title: "Kompaniya profili",
+      desc: "Kompaniya nomi, faoliyat turi, logo va aloqa maʼlumotlarini tahrirlang.",
+    },
+  }[tab];
+
   return (
-    <div className="min-h-screen flex flex-col bg-secondary/20">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <JobsHeader />
 
-      <main className="flex-1 container mx-auto px-4 lg:px-8 py-8 max-w-6xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-              {companyForm.companyName || "Kompaniya"} Kabineti
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Vakansiyalarni boshqaring, nomzodlarni ko&apos;ring va dasturchilar bazasidan tanlang.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setTab("jobs");
-              setEditingJobId(-1);
-              setJobForm({ ...emptyJob, city: companyForm.city || "Termiz" });
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 self-start"
-          >
-            <Plus className="size-4" /> Yangi vakansiya
-          </button>
-        </div>
+      <main className="flex-1 container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-7xl">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Left Sidebar */}
+          <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 space-y-4">
+            <div className="bg-card/95 backdrop-blur-md border border-border rounded-2xl p-4 shadow-sm space-y-4">
+              {/* Company mini profile */}
+              <div className="flex items-center gap-3 pb-4 border-b border-border/70">
+                <div className="size-12 rounded-xl bg-secondary border border-border overflow-hidden flex items-center justify-center shrink-0">
+                  {companyForm.logo ? (
+                    <img
+                      src={resolveImageUrl(companyForm.logo)}
+                      alt={companyForm.companyName || "Logo"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Building2 className="size-5 text-primary" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-black text-sm text-foreground truncate">
+                    {companyForm.companyName || "Kompaniya"}
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {companyForm.industry || "IT & Texnologiya"}
+                  </div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    <CheckCircle2 className="size-3" /> Iş beruvçi
+                  </div>
+                </div>
+              </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 mb-6 bg-card border border-border p-1.5 rounded-2xl w-fit">
-          <button
-            type="button"
-            onClick={() => setTab("jobs")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "jobs" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Briefcase className="size-4" /> Vakansiyalarim ({vacancies.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("candidates")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "candidates" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <UserCheck className="size-4" /> Kelgan arizalar ({applications.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("talent")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "talent" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Users className="size-4" /> Dasturchilar bazasi ({developers.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("company")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "company" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Building2 className="size-4" /> Kompaniya profili
-          </button>
-        </div>
+              {/* Vertical Navigation */}
+              <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTab(item.key)}
+                      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all text-left ${
+                        active
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="size-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.count !== undefined && (
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 ${
+                            active
+                              ? "bg-black/15 text-primary-foreground"
+                              : "bg-secondary text-foreground"
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Quick Actions */}
+              <div className="pt-3 border-t border-border/70 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("jobs");
+                    setEditingJobId(-1);
+                    setJobForm({ ...emptyJob, city: companyForm.city || "Termiz" });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary/90 transition-colors"
+                >
+                  <Plus className="size-4" /> Yangi vakansiya
+                </button>
+                <Link
+                  href="/jobs"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-muted-foreground hover:text-primary hover:bg-secondary/50 transition-colors"
+                >
+                  Study Jobs portali <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Content Area */}
+          <div className="flex-1 min-w-0 w-full">
+            <div className="mb-5">
+              <div className="text-xs font-bold text-primary uppercase tracking-wider mb-1">
+                {companyForm.companyName || "Kompaniya"} Kabineti
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black text-foreground">
+                {activeMeta.title}
+              </h1>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {activeMeta.desc}
+              </p>
+            </div>
 
         {statusMsg && (
           <div
@@ -377,7 +451,7 @@ export default function EmployerCabinetPage() {
                 className="bg-card border border-border rounded-2xl p-6 space-y-4"
               >
                 <h2 className="text-xl font-black">
-                  {editingJobId === -1 ? "Yangi Vakansiya" : "Vakansiyani tahrirlash"}
+                  {editingJobId === -1 ? "Yangi Vakansiya" : "Vakansiyani tahrirlaş"}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
@@ -394,14 +468,14 @@ export default function EmployerCabinetPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                      Yo&apos;nalish
+                      Yönaliş
                     </label>
                     <select
                       className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
                       value={jobForm.category}
                       onChange={(e) => setJobForm((p: any) => ({ ...p, category: e.target.value }))}
                     >
-                      {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boshqa"].map(
+                      {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boşqa"].map(
                         (c) => (
                           <option key={c}>{c}</option>
                         )
@@ -424,7 +498,7 @@ export default function EmployerCabinetPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                      Ish formati
+                      Iş formati
                     </label>
                     <select
                       className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -438,7 +512,7 @@ export default function EmployerCabinetPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                      Shahar
+                      Şahar
                     </label>
                     <input
                       className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -448,13 +522,13 @@ export default function EmployerCabinetPage() {
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                      Maosh
+                      Maoş
                     </label>
                     <input
                       className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
                       value={jobForm.salary}
                       onChange={(e) => setJobForm((p: any) => ({ ...p, salary: e.target.value }))}
-                      placeholder="5 000 000 - 8 000 000 so'm"
+                      placeholder="5 000 000 - 8 000 000 söm"
                     />
                   </div>
                   <div className="md:col-span-2">
@@ -499,7 +573,7 @@ export default function EmployerCabinetPage() {
                     onChange={(e) => setJobForm((p: any) => ({ ...p, isActive: e.target.checked }))}
                     className="accent-primary size-4"
                   />
-                  Vakansiya faol (Saytda ko&apos;rinsin)
+                  Vakansiya faol (Saytda körinsin)
                 </label>
 
                 <div className="flex justify-end gap-3">
@@ -516,7 +590,7 @@ export default function EmployerCabinetPage() {
                     className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {savingJob ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                    Saqlash
+                    Saqlaş
                   </button>
                 </div>
               </form>
@@ -532,7 +606,7 @@ export default function EmployerCabinetPage() {
                           job.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                         }`}
                       >
-                        {job.isActive ? "Faol" : "To'xtatilgan"}
+                        {job.isActive ? "Faol" : "Töxtatilgan"}
                       </span>
                       <h3 className="font-extrabold text-lg mt-1.5">{job.title}</h3>
                       <p className="text-xs text-muted-foreground">
@@ -573,7 +647,7 @@ export default function EmployerCabinetPage() {
                       onClick={() => setTab("candidates")}
                       className="text-primary font-bold hover:underline"
                     >
-                      Nomzodlarni ko&apos;rish →
+                      Nomzodlarni köriş →
                     </button>
                   </div>
                 </div>
@@ -592,7 +666,7 @@ export default function EmployerCabinetPage() {
           <div className="space-y-4">
             {applications.length === 0 ? (
               <div className="bg-card border border-border rounded-2xl p-10 text-center text-muted-foreground">
-                Hali vakansiyalaringizga ariza kelmagan. &quot;Dasturchilar bazasi&quot; dan tayyor nomzodlarni ko&apos;rishingiz mumkin.
+                Hali vakansiyalaringizga ariza kelmagan. &quot;Dasturçilar bazasi&quot; dan tayyor nomzodlarni körişingiz mumkin.
               </div>
             ) : (
               applications.map((app) => {
@@ -628,7 +702,7 @@ export default function EmployerCabinetPage() {
                             </h3>
                             {dev?.isGraduate && (
                               <span className="text-[11px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                                IT Center bitiruvchisi
+                                IT Center bitiruvçisi
                               </span>
                             )}
                           </div>
@@ -644,7 +718,7 @@ export default function EmployerCabinetPage() {
                           onClick={() => setSelectedDev(dev)}
                           className="px-4 py-2 rounded-xl bg-secondary text-foreground text-xs font-bold hover:bg-secondary/80"
                         >
-                          To&apos;liq CV ni ochish
+                          Töliq CV ni oçiş
                         </button>
                         <select
                           value={app.status}
@@ -654,7 +728,7 @@ export default function EmployerCabinetPage() {
                         >
                           {[
                             "Yangi",
-                            "Ko'rib chiqilmoqda",
+                            "Körib çiqilmoqda",
                             "Suhbatga taklif",
                             "Qabul qilindi",
                             "Rad etildi",
@@ -731,7 +805,7 @@ export default function EmployerCabinetPage() {
                         ) : (
                           <Save className="size-3.5" />
                         )}
-                        Izohni yuborish
+                        Izohni yuboriş
                       </button>
                     </div>
                   </div>
@@ -750,7 +824,7 @@ export default function EmployerCabinetPage() {
                 type="text"
                 value={talentSearch}
                 onChange={(e) => setTalentSearch(e.target.value)}
-                placeholder="Texnologiya, ism yoki lavozim bo'yicha qidirish..."
+                placeholder="Texnologiya, ism yoki lavozim böyiça qidiriş..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm outline-none"
               />
             </div>
@@ -806,7 +880,7 @@ export default function EmployerCabinetPage() {
                       </div>
                     </div>
                     <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold">{dev.expectedSalary || "Kelishiladi"}</span>
+                      <span className="font-bold">{dev.expectedSalary || "Kelişiladi"}</span>
                       <div className="flex items-center gap-2">
                         {dev.telegram && (
                           <a
@@ -820,7 +894,7 @@ export default function EmployerCabinetPage() {
                             <Send className="size-3.5" />
                           </a>
                         )}
-                        <span className="text-primary font-bold">CV ko&apos;rish →</span>
+                        <span className="text-primary font-bold">CV köriş →</span>
                       </div>
                     </div>
                   </div>
@@ -836,7 +910,7 @@ export default function EmployerCabinetPage() {
             onSubmit={handleSaveCompany}
             className="bg-card border border-border rounded-2xl p-6 space-y-5"
           >
-            <h2 className="text-xl font-black">Kompaniya ma&apos;lumotlari</h2>
+            <h2 className="text-xl font-black">Kompaniya maʼlumotlari</h2>
             <div className="flex items-center gap-4">
               <div
                 onClick={() => !uploadingLogo && logoRef.current?.click()}
@@ -862,7 +936,7 @@ export default function EmployerCabinetPage() {
                 />
               </div>
               <div className="text-xs text-muted-foreground">
-                Kompaniya logotipini yuklash uchun chapdagi maydonga bosing.
+                Kompaniya logotipini yuklaş uçun çapdagi maydonga bosing.
               </div>
             </div>
 
@@ -882,7 +956,7 @@ export default function EmployerCabinetPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                  HR / Mas&apos;ul shaxs ismi
+                  HR / Masʼul şaxs ismi
                 </label>
                 <input
                   className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -930,7 +1004,7 @@ export default function EmployerCabinetPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                  Shahar
+                  Şahar
                 </label>
                 <input
                   className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -990,11 +1064,13 @@ export default function EmployerCabinetPage() {
                 ) : (
                   <Save className="size-4" />
                 )}
-                Saqlash
+                Saqlaş
               </button>
             </div>
           </form>
         )}
+          </div>
+        </div>
       </main>
 
       <DeveloperCvModal developer={selectedDev} onClose={() => setSelectedDev(null)} />

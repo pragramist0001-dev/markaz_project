@@ -7,14 +7,14 @@ import fs from 'fs';
 import crypto from 'crypto';
 import prisma from '../db';
 import { authenticateAdmin } from '../middleware/auth';
-import { createRateLimiter, getJwtSecret, isAllowedImageUpload } from '../middleware/security';
+import { createRateLimiter, getDailySessionKey, getJwtSecret, isAllowedImageUpload } from '../middleware/security';
 
 const router = Router();
 
 const portalAuthLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 30,
-  message: 'Juda ko\'p urinish. Biroz kutib qayta urining.',
+  message: 'Juda köp uriniş. Biroz kutib qayta urining.',
 });
 
 const uploadsDir = path.resolve(
@@ -40,7 +40,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (isAllowedImageUpload(file.originalname || '', file.mimetype || '')) cb(null, true);
-    else cb(new Error('Faqat xavfsiz rasm fayli yuklash mumkin (JPG, PNG, WEBP, GIF)'));
+    else cb(new Error('Faqat xavfsiz rasm fayli yuklaş mumkin (JPG, PNG, WEBP, GIF)'));
   },
 });
 
@@ -48,6 +48,7 @@ interface PortalJwtPayload {
   portalUserId: number;
   role: 'developer' | 'employer';
   email: string;
+  loginDay?: string;
 }
 
 declare global {
@@ -65,7 +66,7 @@ const authenticatePortalUser = (
 ): void => {
   const token = req.headers.authorization?.split(' ')[1];
   if (!token) {
-    res.status(401).json({ error: 'Kirish talab qilinadi' });
+    res.status(401).json({ error: 'Kiriş talab qilinadi' });
     return;
   }
   try {
@@ -74,7 +75,15 @@ const authenticatePortalUser = (
       getJwtSecret()
     ) as PortalJwtPayload;
     if (!decoded?.portalUserId) {
-      res.status(401).json({ error: 'Noto\'g\'ri token' });
+      res.status(401).json({ error: 'Notöğri token' });
+      return;
+    }
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      decoded.loginDay &&
+      decoded.loginDay !== getDailySessionKey()
+    ) {
+      res.status(401).json({ error: 'Kunlik sessiya muddati tugagan. Qaytadan kiring.' });
       return;
     }
     req.portalUser = decoded;
@@ -104,14 +113,14 @@ router.post('/register', portalAuthLimiter, async (req: Request, res: Response) 
       return;
     }
     if (String(password).length < 6) {
-      res.status(400).json({ error: 'Parol kamida 6 ta belgidan iborat bo\'lishi kerak' });
+      res.status(400).json({ error: 'Parol kamida 6 ta belgidan iborat bölişi kerak' });
       return;
     }
 
     const normEmail = String(email).trim().toLowerCase();
     const existing = await prisma.portalUser.findUnique({ where: { email: normEmail } });
     if (existing) {
-      res.status(400).json({ error: 'Bu email bilan allaqachon ro\'yxatdan o\'tilgan' });
+      res.status(400).json({ error: 'Bu email bilan allaqaçon röyxatdan ötilgan' });
       return;
     }
 
@@ -149,14 +158,14 @@ router.post('/register', portalAuthLimiter, async (req: Request, res: Response) 
     });
 
     const token = jwt.sign(
-      { portalUserId: created.id, role: created.role, email: created.email },
+      { portalUserId: created.id, role: created.role, email: created.email, loginDay: getDailySessionKey() },
       getJwtSecret(),
-      { expiresIn: '7d' }
+      { expiresIn: '24h' }
     );
 
     res.json({ token, user: sanitizeUser(created) });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Ro\'yxatdan o\'tishda xatolik' });
+    res.status(500).json({ error: error.message || 'Röyxatdan ötişda xatolik' });
   }
 });
 
@@ -176,25 +185,25 @@ router.post('/login', portalAuthLimiter, async (req: Request, res: Response) => 
       },
     });
     if (!user) {
-      res.status(401).json({ error: 'Email yoki parol noto\'g\'ri' });
+      res.status(401).json({ error: 'Email yoki parol notöğri' });
       return;
     }
 
     const valid = await bcrypt.compare(String(password), user.password);
     if (!valid) {
-      res.status(401).json({ error: 'Email yoki parol noto\'g\'ri' });
+      res.status(401).json({ error: 'Email yoki parol notöğri' });
       return;
     }
 
     const token = jwt.sign(
-      { portalUserId: user.id, role: user.role, email: user.email },
+      { portalUserId: user.id, role: user.role, email: user.email, loginDay: getDailySessionKey() },
       getJwtSecret(),
-      { expiresIn: '7d' }
+      { expiresIn: '24h' }
     );
 
     res.json({ token, user: sanitizeUser(user) });
   } catch {
-    res.status(500).json({ error: 'Tizimga kirishda xatolik' });
+    res.status(500).json({ error: 'Tizimga kirişda xatolik' });
   }
 });
 
@@ -208,19 +217,19 @@ router.get('/me', authenticatePortalUser, async (req: Request, res: Response) =>
       },
     });
     if (!user) {
-      res.status(404).json({ error: 'Foydalanuvchi topilmadi' });
+      res.status(404).json({ error: 'Foydalanuvçi topilmadi' });
       return;
     }
     res.json({ user: sanitizeUser(user) });
   } catch {
-    res.status(500).json({ error: 'Profilni yuklashda xatolik' });
+    res.status(500).json({ error: 'Profilni yuklaşda xatolik' });
   }
 });
 
 router.post('/upload', authenticatePortalUser, (req: Request, res: Response) => {
   upload.single('file')(req, res, (err: any) => {
     if (err) {
-      res.status(400).json({ error: err.message || 'Rasm yuklashda xatolik' });
+      res.status(400).json({ error: err.message || 'Rasm yuklaşda xatolik' });
       return;
     }
     if (!req.file) {
@@ -254,14 +263,14 @@ router.get('/vacancies', async (req: Request, res: Response) => {
     });
     res.json(vacancies);
   } catch {
-    res.status(500).json({ error: 'Vakansiyalarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Vakansiyalarni yuklaşda xatolik' });
   }
 });
 
 router.get('/vacancies/:id', async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -288,7 +297,7 @@ router.get('/vacancies/:id', async (req: Request, res: Response) => {
     }
     res.json(vacancy);
   } catch {
-    res.status(500).json({ error: 'Vakansiyani yuklashda xatolik' });
+    res.status(500).json({ error: 'Vakansiyani yuklaşda xatolik' });
   }
 });
 
@@ -311,14 +320,14 @@ router.get('/developers', async (req: Request, res: Response) => {
     });
     res.json(devs);
   } catch {
-    res.status(500).json({ error: 'Mutaxassislarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Mutaxassislarni yuklaşda xatolik' });
   }
 });
 
 router.get('/developers/:id', async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -342,14 +351,14 @@ router.get('/developers/:id', async (req: Request, res: Response) => {
     }
     res.json(dev);
   } catch {
-    res.status(500).json({ error: 'Rezyumeni yuklashda xatolik' });
+    res.status(500).json({ error: 'Rezyumeni yuklaşda xatolik' });
   }
 });
 
 // ─── DEVELOPER CABINET ───
 router.put('/developer/profile', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'developer') {
-    res.status(403).json({ error: 'Faqat dasturchi kabineti uchun' });
+    res.status(403).json({ error: 'Faqat dasturçi kabineti uçun' });
     return;
   }
   try {
@@ -436,18 +445,18 @@ router.put('/developer/profile', authenticatePortalUser, async (req: Request, re
 
     res.json({ user: sanitizeUser(updatedUser) });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Profilni saqlashda xatolik' });
+    res.status(500).json({ error: error.message || 'Profilni saqlaşda xatolik' });
   }
 });
 
 router.post('/vacancies/:id/apply', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'developer') {
-    res.status(403).json({ error: 'Vakansiyaga faqat nomzod (dasturchi) sifatida ariza topshirish mumkin' });
+    res.status(403).json({ error: 'Vakansiyaga faqat nomzod (dasturçi) sifatida ariza topşiriş mumkin' });
     return;
   }
   const jobId = Number(req.params.id);
   if (Number.isNaN(jobId)) {
-    res.status(400).json({ error: 'Noto\'g\'ri vakansiya ID' });
+    res.status(400).json({ error: 'Notöğri vakansiya ID' });
     return;
   }
   try {
@@ -455,7 +464,7 @@ router.post('/vacancies/:id/apply', authenticatePortalUser, async (req: Request,
       where: { userId: req.portalUser!.portalUserId },
     });
     if (!dev) {
-      res.status(400).json({ error: 'Avval rezyume profilingizni to\'ldiring' });
+      res.status(400).json({ error: 'Avval rezyume profilingizni töldiring' });
       return;
     }
     const job = await prisma.jobVacancy.findUnique({ where: { id: jobId } });
@@ -468,7 +477,7 @@ router.post('/vacancies/:id/apply', authenticatePortalUser, async (req: Request,
       where: { jobId_developerId: { jobId, developerId: dev.id } },
     });
     if (existing) {
-      res.status(400).json({ error: 'Siz ushbu vakansiyaga allaqachon ariza topshirgansiz' });
+      res.status(400).json({ error: 'Siz uşbu vakansiyaga allaqaçon ariza topşirgansiz' });
       return;
     }
 
@@ -481,13 +490,13 @@ router.post('/vacancies/:id/apply', authenticatePortalUser, async (req: Request,
     });
     res.json(appRecord);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Ariza topshirishda xatolik' });
+    res.status(500).json({ error: error.message || 'Ariza topşirişda xatolik' });
   }
 });
 
 router.get('/developer/applications', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'developer') {
-    res.status(403).json({ error: 'Faqat dasturchi uchun' });
+    res.status(403).json({ error: 'Faqat dasturçi uçun' });
     return;
   }
   try {
@@ -521,14 +530,14 @@ router.get('/developer/applications', authenticatePortalUser, async (req: Reques
     });
     res.json(apps);
   } catch {
-    res.status(500).json({ error: 'Arizalarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Arizalarni yuklaşda xatolik' });
   }
 });
 
 // ─── EMPLOYER CABINET ───
 router.put('/employer/profile', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi kabineti uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi kabineti uçun' });
     return;
   }
   try {
@@ -580,13 +589,13 @@ router.put('/employer/profile', authenticatePortalUser, async (req: Request, res
 
     res.json({ user: sanitizeUser(updatedUser) });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Kompaniya profilini saqlashda xatolik' });
+    res.status(500).json({ error: error.message || 'Kompaniya profilini saqlaşda xatolik' });
   }
 });
 
 router.get('/employer/vacancies', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi uçun' });
     return;
   }
   try {
@@ -606,13 +615,13 @@ router.get('/employer/vacancies', authenticatePortalUser, async (req: Request, r
     });
     res.json(jobs);
   } catch {
-    res.status(500).json({ error: 'Vakansiyalarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Vakansiyalarni yuklaşda xatolik' });
   }
 });
 
 router.post('/employer/vacancies', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi vakansiya joylay oladi' });
+    res.status(403).json({ error: 'Faqat iş beruvçi vakansiya joylay oladi' });
     return;
   }
   try {
@@ -652,7 +661,7 @@ router.post('/employer/vacancies', authenticatePortalUser, async (req: Request, 
         level: String(level || 'Junior'),
         workFormat: String(workFormat || 'Offline'),
         city: String(city || emp.city || 'Termiz'),
-        salary: String(salary || 'Kelishiladi'),
+        salary: String(salary || 'Kelişiladi'),
         description: String(description || ''),
         requirements: toJsonStr(requirements),
         benefits: toJsonStr(benefits),
@@ -661,18 +670,18 @@ router.post('/employer/vacancies', authenticatePortalUser, async (req: Request, 
     });
     res.json(job);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Vakansiya yaratishda xatolik' });
+    res.status(500).json({ error: error.message || 'Vakansiya yaratişda xatolik' });
   }
 });
 
 router.put('/employer/vacancies/:id', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi uçun' });
     return;
   }
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -718,18 +727,18 @@ router.put('/employer/vacancies/:id', authenticatePortalUser, async (req: Reques
     });
     res.json(updated);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Vakansiyani yangilashda xatolik' });
+    res.status(500).json({ error: error.message || 'Vakansiyani yangilaşda xatolik' });
   }
 });
 
 router.delete('/employer/vacancies/:id', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi uçun' });
     return;
   }
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -744,13 +753,13 @@ router.delete('/employer/vacancies/:id', authenticatePortalUser, async (req: Req
     await prisma.jobVacancy.delete({ where: { id } });
     res.json({ success: true });
   } catch {
-    res.status(500).json({ error: 'Vakansiyani o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Vakansiyani öçirişda xatolik' });
   }
 });
 
 router.get('/employer/applications', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi uçun' });
     return;
   }
   try {
@@ -783,18 +792,18 @@ router.get('/employer/applications', authenticatePortalUser, async (req: Request
     });
     res.json(apps);
   } catch {
-    res.status(500).json({ error: 'Nomzodlarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Nomzodlarni yuklaşda xatolik' });
   }
 });
 
 router.put('/employer/applications/:id/status', authenticatePortalUser, async (req: Request, res: Response) => {
   if (req.portalUser!.role !== 'employer') {
-    res.status(403).json({ error: 'Faqat ish beruvchi uchun' });
+    res.status(403).json({ error: 'Faqat iş beruvçi uçun' });
     return;
   }
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -810,7 +819,7 @@ router.put('/employer/applications/:id/status', authenticatePortalUser, async (r
       return;
     }
     const updatePayload: any = {
-      status: String(req.body.status || 'Ko\'rib chiqilmoqda'),
+      status: String(req.body.status || 'Körib çiqilmoqda'),
     };
     if (req.body.employerNote !== undefined) {
       updatePayload.employerNote = String(req.body.employerNote || '').trim();
@@ -821,7 +830,7 @@ router.put('/employer/applications/:id/status', authenticatePortalUser, async (r
     });
     res.json(updated);
   } catch {
-    res.status(500).json({ error: 'Holatni yangilashda xatolik' });
+    res.status(500).json({ error: 'Holatni yangilaşda xatolik' });
   }
 });
 
@@ -934,7 +943,7 @@ router.get('/admin/stats', requireCenterAdmin, async (req: Request, res: Respons
       recentVacancies,
     });
   } catch {
-    res.status(500).json({ error: 'Statistikani yuklashda xatolik' });
+    res.status(500).json({ error: 'Statistikani yuklaşda xatolik' });
   }
 });
 
@@ -954,7 +963,7 @@ router.get('/admin/vacancies', requireCenterAdmin, async (req: Request, res: Res
     });
     res.json(vacancies);
   } catch {
-    res.status(500).json({ error: 'Vakansiyalarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Vakansiyalarni yuklaşda xatolik' });
   }
 });
 
@@ -975,7 +984,7 @@ router.post('/admin/vacancies', requireCenterAdmin, async (req: Request, res: Re
     } = req.body;
 
     if (!employerId || !title) {
-      res.status(400).json({ error: 'Kompaniya va lavozim nomi kiritilishi shart' });
+      res.status(400).json({ error: 'Kompaniya va lavozim nomi kiritilişi şart' });
       return;
     }
 
@@ -987,7 +996,7 @@ router.post('/admin/vacancies', requireCenterAdmin, async (req: Request, res: Re
         level: String(level || 'Junior'),
         workFormat: String(workFormat || 'Offline'),
         city: String(city || 'Termiz'),
-        salary: String(salary || 'Kelishiladi'),
+        salary: String(salary || 'Kelişiladi'),
         description: String(description || ''),
         requirements: toJsonStr(requirements),
         benefits: toJsonStr(benefits),
@@ -1000,14 +1009,14 @@ router.post('/admin/vacancies', requireCenterAdmin, async (req: Request, res: Re
     });
     res.status(201).json(vacancy);
   } catch {
-    res.status(500).json({ error: 'Vakansiya yaratishda xatolik' });
+    res.status(500).json({ error: 'Vakansiya yaratişda xatolik' });
   }
 });
 
 router.put('/admin/vacancies/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -1047,21 +1056,21 @@ router.put('/admin/vacancies/:id', requireCenterAdmin, async (req: Request, res:
     });
     res.json(updated);
   } catch {
-    res.status(500).json({ error: 'Vakansiyani yangilashda xatolik' });
+    res.status(500).json({ error: 'Vakansiyani yangilaşda xatolik' });
   }
 });
 
 router.delete('/admin/vacancies/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     await prisma.jobVacancy.delete({ where: { id } });
     res.json({ success: true });
   } catch {
-    res.status(500).json({ error: 'Vakansiyani o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Vakansiyani öçirişda xatolik' });
   }
 });
 
@@ -1086,7 +1095,7 @@ router.get('/admin/developers', requireCenterAdmin, async (req: Request, res: Re
     });
     res.json(devs);
   } catch {
-    res.status(500).json({ error: 'Dasturchilarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Dasturçilarni yuklaşda xatolik' });
   }
 });
 
@@ -1116,14 +1125,14 @@ router.post('/admin/developers', requireCenterAdmin, async (req: Request, res: R
     } = req.body;
 
     if (!email || !password || !fullName) {
-      res.status(400).json({ error: 'F.I.Sh., email va parol kiritilishi shart' });
+      res.status(400).json({ error: 'F.I.Sh., email va parol kiritilişi şart' });
       return;
     }
 
     const normEmail = String(email).trim().toLowerCase();
     const existing = await prisma.portalUser.findUnique({ where: { email: normEmail } });
     if (existing) {
-      res.status(409).json({ error: 'Bu email bilan foydalanuvchi mavjud' });
+      res.status(409).json({ error: 'Bu email bilan foydalanuvçi mavjud' });
       return;
     }
 
@@ -1169,20 +1178,20 @@ router.post('/admin/developers', requireCenterAdmin, async (req: Request, res: R
     });
     res.status(201).json(created.developerProfile);
   } catch {
-    res.status(500).json({ error: 'Dasturchi yaratishda xatolik' });
+    res.status(500).json({ error: 'Dasturçi yaratişda xatolik' });
   }
 });
 
 router.put('/admin/developers/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     const dev = await prisma.developerProfile.findUnique({ where: { id } });
     if (!dev) {
-      res.status(404).json({ error: 'Dasturchi topilmadi' });
+      res.status(404).json({ error: 'Dasturçi topilmadi' });
       return;
     }
     const {
@@ -1249,26 +1258,26 @@ router.put('/admin/developers/:id', requireCenterAdmin, async (req: Request, res
     });
     res.json(updated);
   } catch {
-    res.status(500).json({ error: 'Dasturchi profilini yangilashda xatolik' });
+    res.status(500).json({ error: 'Dasturçi profilini yangilaşda xatolik' });
   }
 });
 
 router.delete('/admin/developers/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     const dev = await prisma.developerProfile.findUnique({ where: { id } });
     if (!dev) {
-      res.status(404).json({ error: 'Dasturchi topilmadi' });
+      res.status(404).json({ error: 'Dasturçi topilmadi' });
       return;
     }
     await prisma.portalUser.delete({ where: { id: dev.userId } });
     res.json({ success: true });
   } catch {
-    res.status(500).json({ error: 'Dasturchini o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Dasturçini öçirişda xatolik' });
   }
 });
 
@@ -1293,7 +1302,7 @@ router.get('/admin/employers', requireCenterAdmin, async (req: Request, res: Res
     });
     res.json(employers);
   } catch {
-    res.status(500).json({ error: 'Ish beruvchilarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Iş beruvçilarni yuklaşda xatolik' });
   }
 });
 
@@ -1316,14 +1325,14 @@ router.post('/admin/employers', requireCenterAdmin, async (req: Request, res: Re
     } = req.body;
 
     if (!email || !password || !companyName) {
-      res.status(400).json({ error: 'Kompaniya nomi, email va parol kiritilishi shart' });
+      res.status(400).json({ error: 'Kompaniya nomi, email va parol kiritilişi şart' });
       return;
     }
 
     const normEmail = String(email).trim().toLowerCase();
     const existing = await prisma.portalUser.findUnique({ where: { email: normEmail } });
     if (existing) {
-      res.status(409).json({ error: 'Bu email bilan foydalanuvchi mavjud' });
+      res.status(409).json({ error: 'Bu email bilan foydalanuvçi mavjud' });
       return;
     }
 
@@ -1362,20 +1371,20 @@ router.post('/admin/employers', requireCenterAdmin, async (req: Request, res: Re
     });
     res.status(201).json(created.employerProfile);
   } catch {
-    res.status(500).json({ error: 'Ish beruvchi yaratishda xatolik' });
+    res.status(500).json({ error: 'Iş beruvçi yaratişda xatolik' });
   }
 });
 
 router.put('/admin/employers/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     const emp = await prisma.employerProfile.findUnique({ where: { id } });
     if (!emp) {
-      res.status(404).json({ error: 'Ish beruvchi topilmadi' });
+      res.status(404).json({ error: 'Iş beruvçi topilmadi' });
       return;
     }
     const {
@@ -1422,26 +1431,26 @@ router.put('/admin/employers/:id', requireCenterAdmin, async (req: Request, res:
     });
     res.json(updated);
   } catch {
-    res.status(500).json({ error: 'Kompaniya profilini yangilashda xatolik' });
+    res.status(500).json({ error: 'Kompaniya profilini yangilaşda xatolik' });
   }
 });
 
 router.delete('/admin/employers/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     const emp = await prisma.employerProfile.findUnique({ where: { id } });
     if (!emp) {
-      res.status(404).json({ error: 'Ish beruvchi topilmadi' });
+      res.status(404).json({ error: 'Iş beruvçi topilmadi' });
       return;
     }
     await prisma.portalUser.delete({ where: { id: emp.userId } });
     res.json({ success: true });
   } catch {
-    res.status(500).json({ error: 'Ish beruvchini o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Iş beruvçini öçirişda xatolik' });
   }
 });
 
@@ -1471,14 +1480,14 @@ router.get('/admin/applications', requireCenterAdmin, async (req: Request, res: 
     });
     res.json(apps);
   } catch {
-    res.status(500).json({ error: 'Arizalarni yuklashda xatolik' });
+    res.status(500).json({ error: 'Arizalarni yuklaşda xatolik' });
   }
 });
 
 router.put('/admin/applications/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
@@ -1495,21 +1504,21 @@ router.put('/admin/applications/:id', requireCenterAdmin, async (req: Request, r
     });
     res.json(updated);
   } catch {
-    res.status(500).json({ error: 'Arizani yangilashda xatolik' });
+    res.status(500).json({ error: 'Arizani yangilaşda xatolik' });
   }
 });
 
 router.delete('/admin/applications/:id', requireCenterAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: 'Noto\'g\'ri ID' });
+    res.status(400).json({ error: 'Notöğri ID' });
     return;
   }
   try {
     await prisma.jobApplication.delete({ where: { id } });
     res.json({ success: true });
   } catch {
-    res.status(500).json({ error: 'Arizani o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Arizani öçirişda xatolik' });
   }
 });
 

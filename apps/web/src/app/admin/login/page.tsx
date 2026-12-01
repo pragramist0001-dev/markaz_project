@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, User, Eye, EyeOff, Terminal, ShieldCheck, ArrowRight } from "lucide-react";
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, clearAdminSession, getAdminToken, setAdminSession } from "@/lib/api";
 import { MatrixRain } from "@/components/MatrixRain";
 
 export default function AdminLogin() {
@@ -15,7 +15,7 @@ export default function AdminLogin() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
+    const token = getAdminToken();
     if (!token) return;
     fetch(`${API_BASE_URL}/api/admin/me`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -23,6 +23,7 @@ export default function AdminLogin() {
     })
       .then((res) => {
         if (res.ok) router.replace("/admin");
+        else clearAdminSession();
       })
       .catch(() => {});
   }, [router]);
@@ -41,13 +42,13 @@ export default function AdminLogin() {
 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.token) {
-        localStorage.setItem("admin_token", data.token);
+        setAdminSession(data.token);
         router.push("/admin");
       } else {
-        setError("Noto'g'ri login yoki parol!");
+        setError("Notöğri login yoki parol!");
       }
     } catch {
-      setError("Server bilan ulanishda xatolik. Server ishlab turganligini tekshiring.");
+      setError("Server bilan ulanişda xatolik. Server işlab turganligini tekşiring.");
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export default function AdminLogin() {
             Admin Panel
           </h1>
           <p className="text-emerald-200/70 mt-1.5 text-sm">
-            Boshqaruv tizimiga kirish uchun ma&apos;lumotlarni kiriting
+            Boşqaruv tizimiga kiriş uçun maʼlumotlarni kiriting
           </p>
         </div>
 
@@ -150,7 +151,7 @@ export default function AdminLogin() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 pr-4 flex items-center text-emerald-400/70 hover:text-emerald-300 transition-colors"
-                aria-label={showPassword ? "Parolni yashirish" : "Parolni ko'rsatish"}
+                aria-label={showPassword ? "Parolni yaşiriş" : "Parolni körsatiş"}
               >
                 {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
               </button>
@@ -168,11 +169,11 @@ export default function AdminLogin() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Tekshirilmoqda...
+                Tekşirilmoqda...
               </span>
             ) : (
               <>
-                Tizimga kirish <ArrowRight className="size-4.5" />
+                Tizimga kiriş <ArrowRight className="size-4.5" />
               </>
             )}
           </button>
@@ -180,7 +181,7 @@ export default function AdminLogin() {
 
         <div className="mt-6 pt-4 border-t border-emerald-500/15 flex items-center justify-center gap-2 text-[11px] font-mono text-emerald-300/60">
           <ShieldCheck className="size-3.5 text-emerald-400" />
-          <span>JWT himoyalangan ulanish</span>
+          <span>JWT himoyalangan ulaniş</span>
         </div>
       </div>
     </div>

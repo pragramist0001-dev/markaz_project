@@ -16,7 +16,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
           <Link href="/student" className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-medium transition-colors">
              <LayoutDashboard className="size-5" />
-             Bosh panel
+             Boş panel
           </Link>
           <Link href="/student" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground font-medium transition-colors">
              <BookOpen className="size-5" />
@@ -28,7 +28,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Link>
           <Link href="/student" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground font-medium transition-colors">
              <CreditCard className="size-5" />
-             To'lovlar
+             Tölovlar
           </Link>
           <Link href="/student" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground font-medium transition-colors">
              <Award className="size-5" />
@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="p-4 border-t shrink-0">
           <button className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-destructive hover:bg-destructive/10 font-medium transition-colors">
              <LogOut className="size-5" />
-             Chiqish
+             Çiqiş
           </button>
         </div>
       </aside>
@@ -47,11 +47,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className="h-16 bg-background border-b flex items-center justify-between px-6 shrink-0 glass-panel">
-           <h2 className="font-semibold text-lg">O'quvchi Kabineti</h2>
+           <h2 className="font-semibold text-lg">Öquvçi Kabineti</h2>
            <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
                  <p className="text-sm font-semibold">Ali Valiyev</p>
-                 <p className="text-xs text-muted-foreground">Full-Stack o'quvchi</p>
+                 <p className="text-xs text-muted-foreground">Full-Stack öquvçi</p>
               </div>
               <div className="size-10 rounded-full bg-primary/20 border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
                  AV

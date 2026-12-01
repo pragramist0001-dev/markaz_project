@@ -19,7 +19,7 @@ import { DeveloperCvModal } from "@/components/jobs/DeveloperCvModal";
 
 const APP_STATUSES = [
   "Yangi",
-  "Ko'rib chiqilmoqda",
+  "Körib çiqilmoqda",
   "Suhbatga taklif",
   "Qabul qilindi",
   "Rad etildi",
@@ -89,7 +89,7 @@ export default function AdminJobsApplicationsPage() {
         );
         showStatus("ok", "Ariza holati va izoh saqlandi!");
       } else {
-        showStatus("err", "Yangilashda xatolik");
+        showStatus("err", "Yangilaşda xatolik");
       }
     } finally {
       setSavingId(null);
@@ -97,13 +97,13 @@ export default function AdminJobsApplicationsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Arizani o'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Arizani öçirişni tasdiqlaysizmi?")) return;
     const res = await adminFetch(`/api/jobs-portal/admin/applications/${id}`, {
       method: "DELETE",
     });
     if (res.ok) {
       setApplications((prev) => prev.filter((a) => a.id !== id));
-      showStatus("ok", "Ariza o'chirildi");
+      showStatus("ok", "Ariza öçirildi");
     }
   };
 
@@ -111,10 +111,10 @@ export default function AdminJobsApplicationsPage() {
     <div className="max-w-7xl space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
-          Kelgan Arizalar (TechJobs)
+          Kelgan Arizalar (Study Jobs)
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Dasturchilardan vakansiyalarga kelgan barcha arizalarni kuzatish, status belgilash va javob yozish.
+          Dasturçilardan vakansiyalarga kelgan barça arizalarni kuzatiş, status belgilaş va javob yoziş.
         </p>
       </div>
 
@@ -143,7 +143,7 @@ export default function AdminJobsApplicationsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nomzod ismi, vakansiya yoki kompaniya bo'yicha qidirish..."
+            placeholder="Nomzod ismi, vakansiya yoki kompaniya böyiça qidiriş..."
             className="w-full h-10 pl-10 pr-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-primary"
           />
         </div>
@@ -152,7 +152,7 @@ export default function AdminJobsApplicationsPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="h-10 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 bg-white"
         >
-          <option value="ALL">Barcha arizalar ({applications.length})</option>
+          <option value="ALL">Barça arizalar ({applications.length})</option>
           {APP_STATUSES.map((s) => (
             <option key={s} value={s}>
               {s} ({applications.filter((a) => a.status === s).length})
@@ -214,7 +214,7 @@ export default function AdminJobsApplicationsPage() {
                       onClick={() => setSelectedDev(dev)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200"
                     >
-                      <Eye className="size-3.5" /> To&apos;liq CV
+                      <Eye className="size-3.5" /> Töliq CV
                     </button>
                     <select
                       value={app.status}
@@ -232,7 +232,7 @@ export default function AdminJobsApplicationsPage() {
                       type="button"
                       onClick={() => handleDelete(app.id)}
                       className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                      title="O'chirish"
+                      title="Öçiriş"
                     >
                       <Trash2 className="size-4" />
                     </button>
@@ -299,7 +299,7 @@ export default function AdminJobsApplicationsPage() {
                     ) : (
                       <Save className="size-3.5" />
                     )}
-                    Saqlash
+                    Saqlaş
                   </button>
                 </div>
               </div>

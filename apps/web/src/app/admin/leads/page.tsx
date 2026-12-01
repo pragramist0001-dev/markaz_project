@@ -6,7 +6,7 @@ import { adminFetch } from "@/lib/api";
 export default function AdminLeads() {
   const [leads, setLeads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("Barchasi");
+  const [statusFilter, setStatusFilter] = useState("Barçasi");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function AdminLeads() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Öçirişni tasdiqlaysizmi?")) return;
     const res = await adminFetch(`/api/leads/${id}`, { method: "DELETE" });
     if (res.ok) fetchData();
   };
@@ -41,7 +41,7 @@ export default function AdminLeads() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return leads.filter((l) => {
-      const matchStatus = statusFilter === "Barchasi" || l.status === statusFilter;
+      const matchStatus = statusFilter === "Barçasi" || l.status === statusFilter;
       const matchSearch =
         !q ||
         l.name?.toLowerCase().includes(q) ||
@@ -63,13 +63,13 @@ export default function AdminLeads() {
     <div className="max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-black text-gray-900">Mijozlar so&apos;rovlari</h1>
-          <p className="text-gray-500 mt-1">Saytdan kelgan barcha arizalarni boshqarish</p>
+          <h1 className="text-3xl font-black text-gray-900">Mijozlar sörovlari</h1>
+          <p className="text-gray-500 mt-1">Saytdan kelgan barça arizalarni boşqariş</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="inline-flex bg-white border border-gray-200 rounded-xl p-1 self-start">
-            {["Barchasi", "Yangi", "Ko'rildi"].map((st) => (
+            {["Barçasi", "Yangi", "Körildi"].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -136,24 +136,24 @@ export default function AdminLeads() {
             <div className="flex items-center justify-end gap-2 pt-1">
               {lead.status === "Yangi" && (
                 <button
-                  onClick={() => updateStatus(lead.id, "Ko'rildi")}
+                  onClick={() => updateStatus(lead.id, "Körildi")}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold"
                 >
-                  <CheckCircle className="size-3.5" /> Ko&apos;rildi
+                  <CheckCircle className="size-3.5" /> Körildi
                 </button>
               )}
               <button
                 onClick={() => handleDelete(lead.id)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs font-bold"
               >
-                <Trash2 className="size-3.5" /> O&apos;chirish
+                <Trash2 className="size-3.5" /> Öçiriş
               </button>
             </div>
           </div>
         ))}
         {filtered.length === 0 && (
           <div className="p-8 text-center text-gray-400 bg-white rounded-2xl border">
-            Hozircha so&apos;rovlar yo&apos;q
+            Hozirça sörovlar yöq
           </div>
         )}
       </div>
@@ -166,7 +166,7 @@ export default function AdminLeads() {
               <tr className="border-b border-gray-100 bg-gray-50/50">
                 <th className="p-4 font-bold text-gray-600 text-sm">Ism</th>
                 <th className="p-4 font-bold text-gray-600 text-sm">Telefon</th>
-                <th className="p-4 font-bold text-gray-600 text-sm">Yo&apos;nalish</th>
+                <th className="p-4 font-bold text-gray-600 text-sm">Yönaliş</th>
                 <th className="p-4 font-bold text-gray-600 text-sm">Vaqt</th>
                 <th className="p-4 font-bold text-gray-600 text-sm">Holat</th>
                 <th className="p-4 font-bold text-gray-600 text-sm text-right">Amallar</th>
@@ -193,7 +193,7 @@ export default function AdminLeads() {
                       className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
                         lead.status === "Yangi"
                           ? "bg-blue-100 text-blue-600"
-                          : lead.status === "Ko'rildi"
+                          : lead.status === "Körildi"
                           ? "bg-green-100 text-green-600"
                           : "bg-gray-100 text-gray-600"
                       }`}
@@ -205,9 +205,9 @@ export default function AdminLeads() {
                     <div className="flex items-center justify-end gap-2">
                       {lead.status === "Yangi" && (
                         <button
-                          onClick={() => updateStatus(lead.id, "Ko'rildi")}
+                          onClick={() => updateStatus(lead.id, "Körildi")}
                           className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
-                          title="Ko'rildi qilib belgilash"
+                          title="Körildi qilib belgilaş"
                         >
                           <CheckCircle className="size-4" />
                         </button>
@@ -215,7 +215,7 @@ export default function AdminLeads() {
                       <button
                         onClick={() => handleDelete(lead.id)}
                         className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                        title="O'chirish"
+                        title="Öçiriş"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -226,7 +226,7 @@ export default function AdminLeads() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-gray-400">
-                    Hozircha so&apos;rovlar yo&apos;q
+                    Hozirça sörovlar yöq
                   </td>
                 </tr>
               )}

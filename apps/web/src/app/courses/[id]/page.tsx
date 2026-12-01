@@ -66,7 +66,7 @@ export default function CourseDetailPage() {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <h1 className="text-3xl font-bold">Kurs topilmadi</h1>
         <Link href="/courses" className="text-primary underline font-semibold">
-          Kurslar ro&apos;yxatiga qaytish
+          Kurslar röyxatiga qaytiş
         </Link>
       </div>
     );
@@ -99,7 +99,7 @@ export default function CourseDetailPage() {
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary mb-8 transition-colors font-semibold group"
         >
           <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
-          Barcha kurslarga qaytish
+          Barça kurslarga qaytiş
         </Link>
 
         {/* HERO SECTION */}
@@ -139,9 +139,9 @@ export default function CourseDetailPage() {
               <div className="flex items-center gap-4 mb-4">
                 <div
                   className="size-14 rounded-2xl flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: (course.color || "#76C043") + "18" }}
+                  style={{ backgroundColor: (course.color || "#009B96") + "18" }}
                 >
-                  <Icon className="size-7" style={{ color: course.color || "#76C043" }} />
+                  <Icon className="size-7" style={{ color: course.color || "#009B96" }} />
                 </div>
                 <h1 className="text-3xl md:text-5xl font-black tracking-tight">
                   {course.name}
@@ -161,7 +161,7 @@ export default function CourseDetailPage() {
                 </div>
                 <div className="bg-secondary/50 border border-border rounded-2xl p-4">
                   <div className="text-muted-foreground text-xs uppercase tracking-wider font-semibold mb-1 flex items-center gap-1.5">
-                    <Users className="size-3.5 text-primary" /> O&apos;quvchilar
+                    <Users className="size-3.5 text-primary" /> Öquvçilar
                   </div>
                   <div className="font-black text-xl">{course.students}</div>
                 </div>
@@ -171,7 +171,7 @@ export default function CourseDetailPage() {
                   </div>
                   <div className="font-black text-xl text-primary">
                     {course.price}{" "}
-                    <span className="text-xs font-medium text-primary/70">so&apos;m</span>
+                    <span className="text-xs font-medium text-primary/70">söm</span>
                   </div>
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function CourseDetailPage() {
                 href="/#contact-form"
                 className="inline-flex items-center gap-2 bg-primary text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-primary/25 hover:-translate-y-0.5 hover:shadow-xl transition-all"
               >
-                Kursga yozilish →
+                Kursga yoziliş →
               </Link>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function CourseDetailPage() {
                   <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                     <BookOpen className="size-5" />
                   </div>
-                  Kurs haqida to&apos;liq ma&apos;lumot
+                  Kurs haqida töliq maʼlumot
                 </h2>
                 <div className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
                   {course.fullDescription}
@@ -247,7 +247,7 @@ export default function CourseDetailPage() {
               <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_80%_20%,white,transparent)]" />
               <h2 className="text-2xl font-black mb-3 relative">Savollaringiz bormi?</h2>
               <p className="text-white/85 mb-6 relative text-sm">
-                Biz bilan bog&apos;laning, mutaxassislarimiz sizga yordam beradi.
+                Biz bilan boğlaning, mutaxassislarimiz sizga yordam beradi.
               </p>
               <a
                 href={`tel:${sitePhone.replace(/ /g, "")}`}

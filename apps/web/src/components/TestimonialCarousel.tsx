@@ -17,27 +17,27 @@ export const TestimonialCarousel = ({
 
   const defaultTestimonials = [
     {
-      name: "Baxtiyor O'ktamov",
-      role: "Full-Stack bitiruvchisi",
-      text: "Markazdagi ta'lim tizimi va mentorlar yordami bilan 6 oyda Full-Stack dasturchi bo'lib yetishdim. Hozirda mahalliy kompaniyalarning birida Junior Developer bo'lib ishlayapman. Kattakon rahmat!",
+      name: "Baxtiyor Öktamov",
+      role: "Full-Stack bitiruvçisi",
+      text: "Markazdagi taʼlim tizimi va mentorlar yordami bilan 6 oyda Full-Stack dasturçi bölib yetişdim. Hozirda mahalliy kompaniyalarning birida Junior Developer bölib işlayapman. Kattakon rahmat!",
       rating: 5,
     },
     {
       name: "Sardor Aliyev",
-      role: "Frontend Dasturchi",
-      text: "React va Next.js ni o'rganish juda qiziqarli o'tdi. Bu yerdagi 24/7 coworking markazi menga o'zim ustimda ishlashimga katta yordam berdi.",
+      role: "Frontend Dasturçi",
+      text: "React va Next.js ni örganiş juda qiziqarli ötdi. Bu yerdagi 24/7 coworking markazi menga özim ustimda işlaşimga katta yordam berdi.",
       rating: 5,
     },
     {
       name: "Malika Tohirova",
-      role: "Node.js bitiruvchisi",
-      text: "Backend texnologiyalarini o'rganish boshida qiyin tuyulgan edi, lekin IT Centerdagi mentorlar har bir mavzuni amaliyot bilan juda zo'r tushuntirishdi.",
+      role: "Node.js bitiruvçisi",
+      text: "Backend texnologiyalarini örganiş boşida qiyin tuyulgan edi, lekin IT Centerdagi mentorlar har bir mavzuni amaliyot bilan juda zör tuşuntirişdi.",
       rating: 5,
     },
     {
-      name: "Jamshid Qodirov",
-      role: "Mobil Dasturchi",
-      text: "Flutter orqali birinchi ilovamni chiqardim! Kurs davomida real loyihalar qilganimiz ishga kirishimda asosiy omil bo'ldi.",
+      name: "Jamşid Qodirov",
+      role: "Mobil Dasturçi",
+      text: "Flutter orqali birinçi ilovamni çiqardim! Kurs davomida real loyihalar qilganimiz işga kirişimda asosiy omil böldi.",
       rating: 5,
     },
   ];

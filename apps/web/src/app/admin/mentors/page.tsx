@@ -10,7 +10,7 @@ const emptyForm = {
   tag: "",
   experience: "1+ yil",
   students: "0+",
-  colorGradient: "from-[#76C043] to-[#4CAF50]",
+  colorGradient: "from-[#009B96] to-[#0F52BA]",
   image: "",
   fullDesc: "",
   skills: "",
@@ -47,7 +47,7 @@ export default function AdminMentors() {
       const res = await fetch(`${API_BASE_URL}/api/mentors`, { cache: "no-store" });
       if (res.ok) setMentors(await res.json());
     } catch {
-      showStatus("error", "Mentorlarni yuklashda xatolik");
+      showStatus("error", "Mentorlarni yuklaşda xatolik");
     } finally {
       setLoading(false);
     }
@@ -91,27 +91,27 @@ export default function AdminMentors() {
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        throw new Error(e.detail || e.error || "Saqlashda xatolik");
+        throw new Error(e.detail || e.error || "Saqlaşda xatolik");
       }
       setEditingId(null);
       await fetchData();
       await refreshSiteData();
-      showStatus("success", isNew ? "Yangi mentor qo'shildi!" : "Mentor ma'lumotlari saqlandi!");
+      showStatus("success", isNew ? "Yangi mentor qöşildi!" : "Mentor maʼlumotlari saqlandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik");
+      showStatus("error", err.message || "Saqlaşda xatolik");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Öçirişni tasdiqlaysizmi?")) return;
     try {
       const res = await adminFetch(`/api/mentors/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("O'chirishda xatolik");
+      if (!res.ok) throw new Error("Öçirişda xatolik");
       await fetchData();
       await refreshSiteData();
-      showStatus("success", "Mentor o'chirildi");
+      showStatus("success", "Mentor öçirildi");
     } catch (err: any) {
       showStatus("error", err.message);
     }
@@ -125,9 +125,9 @@ export default function AdminMentors() {
     try {
       const uploadedUrl = await uploadAdminImage(file);
       setF("image", uploadedUrl);
-      showStatus("success", "Rasm yuklandi! Endi 'Saqlash' tugmasini bosing.");
+      showStatus("success", "Rasm yuklandi! Endi 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
-      showStatus("error", err.message || "Rasm yuklashda xatolik");
+      showStatus("error", err.message || "Rasm yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -175,14 +175,14 @@ export default function AdminMentors() {
         <div>
           <h1 className="text-3xl font-black text-gray-900">Mentorlar</h1>
           <p className="text-gray-500 mt-1">
-            To&apos;liq mentor ma&apos;lumotlari, rasmlar, ijtimoiy tarmoqlar va ko&apos;nikmalar.
+            Töliq mentor maʼlumotlari, rasmlar, ijtimoiy tarmoqlar va könikmalar.
           </p>
         </div>
         <button
           onClick={startAdd}
           className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl font-bold shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-all shrink-0"
         >
-          <Plus className="size-5" /> Yangi qo&apos;shish
+          <Plus className="size-5" /> Yangi qöşiş
         </button>
       </div>
 
@@ -206,7 +206,7 @@ export default function AdminMentors() {
       {editingId !== null && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
           <h2 className="text-xl font-black mb-6">
-            {editingId === -1 ? "Yangi Mentor" : `Tahrirlash: ${form.name}`}
+            {editingId === -1 ? "Yangi Mentor" : `Tahrirlaş: ${form.name}`}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -238,7 +238,7 @@ export default function AdminMentors() {
               <div className="flex-1 w-full space-y-3">
                 <div>
                   <label className="block text-xs font-bold text-gray-500 mb-1">
-                    Rasm URL (yoki chapdagi maydonga bosing)
+                    Rasm URL (yoki çapdagi maydonga bosing)
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -253,7 +253,7 @@ export default function AdminMentors() {
                         onClick={() => setF("image", "")}
                         className="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100"
                       >
-                        O&apos;chirish
+                        Öçiriş
                       </button>
                     )}
                   </div>
@@ -268,7 +268,7 @@ export default function AdminMentors() {
               ["tag", "Texnologiyalar (qisqa)", "Flutter & Dart"],
               ["rating", "Reyting", "5.0"],
               ["experience", "Tajriba", "3+ yil"],
-              ["students", "O'quvchilar soni", "120+"],
+              ["students", "Öquvçilar soni", "120+"],
             ].map(([key, label, placeholder]) => (
               <div key={key}>
                 <label className="block text-xs font-bold text-gray-600 mb-1">{label}</label>
@@ -284,7 +284,7 @@ export default function AdminMentors() {
             {/* Longer fields */}
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                Ko&apos;nikmalar (vergul bilan ajratib yozing)
+                Könikmalar (vergul bilan ajratib yozing)
               </label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
@@ -295,7 +295,7 @@ export default function AdminMentors() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                O&apos;tadigan kurslar (vergul bilan ajratib)
+                Ötadigan kurslar (vergul bilan ajratib)
               </label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
@@ -306,13 +306,13 @@ export default function AdminMentors() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                Men haqimda (to&apos;liq tavsif)
+                Men haqimda (töliq tavsif)
               </label>
               <textarea
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none h-24 resize-none"
                 value={form.fullDesc || ""}
                 onChange={(e) => setF("fullDesc", e.target.value)}
-                placeholder="Men ... yillik tajribaga ega dasturchi bo'lib, ..."
+                placeholder="Men ... yillik tajribaga ega dasturçi bölib, ..."
               />
             </div>
 
@@ -368,7 +368,7 @@ export default function AdminMentors() {
               className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </div>
@@ -426,7 +426,7 @@ export default function AdminMentors() {
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mb-3 line-clamp-2">
-                  {m.fullDesc || <em className="text-gray-400">Tavsif yo&apos;q</em>}
+                  {m.fullDesc || <em className="text-gray-400">Tavsif yöq</em>}
                 </p>
                 {skills.length > 0 && (
                   <div className="flex flex-wrap gap-1">
@@ -454,7 +454,7 @@ export default function AdminMentors() {
       </div>
       {mentors.length === 0 && !editingId && (
         <div className="p-8 text-center text-gray-400 bg-white rounded-2xl border">
-          Hali mentor yo&apos;q.
+          Hali mentor yöq.
         </div>
       )}
     </div>

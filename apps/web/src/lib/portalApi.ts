@@ -1,20 +1,29 @@
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, getLocalDayKey } from "@/lib/api";
 
 export function getPortalToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("portal_token");
+  const token = localStorage.getItem("portal_token");
+  if (!token) return null;
+  const loginDay = localStorage.getItem("portal_login_day");
+  if (loginDay && loginDay !== getLocalDayKey()) {
+    clearPortalSession();
+    return null;
+  }
+  return token;
 }
 
 export function setPortalSession(token: string, user: any) {
   if (typeof window === "undefined") return;
   localStorage.setItem("portal_token", token);
   localStorage.setItem("portal_user", JSON.stringify(user));
+  localStorage.setItem("portal_login_day", getLocalDayKey());
 }
 
 export function clearPortalSession() {
   if (typeof window === "undefined") return;
   localStorage.removeItem("portal_token");
   localStorage.removeItem("portal_user");
+  localStorage.removeItem("portal_login_day");
 }
 
 export async function portalFetch(
@@ -23,7 +32,7 @@ export async function portalFetch(
 ): Promise<Response> {
   const token = getPortalToken();
   if (!token) {
-    throw new Error("Tizimga kirish talab qilinadi");
+    throw new Error("Tizimga kiriş talab qilinadi");
   }
 
   const headers = new Headers(options.headers || {});
@@ -62,7 +71,7 @@ export async function uploadPortalImage(file: File): Promise<string> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || "Rasmni yuklashda xatolik");
+    throw new Error(data.error || "Rasmni yuklaşda xatolik");
   }
   return data.url as string;
 }

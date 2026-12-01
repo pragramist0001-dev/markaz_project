@@ -378,11 +378,11 @@ function TechJobsPortalInner() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-secondary/25">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <JobsHeader activeTab={activeTab} onSelectTab={scrollToCatalog} />
 
       {/* Hero + Dual Action Cards */}
-      <section className="bg-background border-b border-border py-10 lg:py-14">
+      <section className="bg-background/60 backdrop-blur-[2px] border-b border-border py-10 lg:py-14">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-3xl mb-8">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-3">
@@ -886,7 +886,7 @@ function TechJobsPortalInner() {
                   selectedJob.employer?.user?.email) && (
                   <div className="rounded-xl bg-secondary/50 border border-border p-4 space-y-2.5">
                     <h3 className="text-xs font-bold uppercase text-muted-foreground">
-                      Ish beruvchi bilan bog&apos;lanish
+                      Iş beruvçi bilan boğlaniş
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedJob.employer?.user?.phone && (

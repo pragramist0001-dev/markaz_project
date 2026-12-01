@@ -3,13 +3,13 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import prisma from '../db';
 import { authenticateAdmin } from '../middleware/auth';
-import { createRateLimiter, getJwtSecret } from '../middleware/security';
+import { createRateLimiter, getDailySessionKey, getJwtSecret } from '../middleware/security';
 
 const router = Router();
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 20,
-  message: 'Juda ko\'p kirish urinishi. 15 daqiqadan keyin qayta urining.',
+  message: 'Juda köp kiriş urinişi. 15 daqiqadan keyin qayta urining.',
 });
 
 async function ensureDefaultAdmin() {
@@ -53,9 +53,9 @@ router.post('/login', loginLimiter, async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: admin.id, username: admin.username },
+      { id: admin.id, username: admin.username, loginDay: getDailySessionKey() },
       getJwtSecret(),
-      { expiresIn: '7d' }
+      { expiresIn: '24h' }
     );
     res.json({ token, username: admin.username });
   } catch (error) {
@@ -87,7 +87,7 @@ router.put('/credentials', authenticateAdmin, async (req, res) => {
       : admin.password === String(currentPassword || '');
 
     if (!valid) {
-      res.status(400).json({ error: 'Joriy parol noto\'g\'ri' });
+      res.status(400).json({ error: 'Joriy parol notöğri' });
       return;
     }
 
@@ -98,12 +98,12 @@ router.put('/credentials', authenticateAdmin, async (req, res) => {
     if (newPassword && String(newPassword).trim().length >= 6) {
       updateData.password = await bcrypt.hash(String(newPassword).trim(), 10);
     } else if (newPassword && String(newPassword).trim().length > 0) {
-      res.status(400).json({ error: 'Yangi parol kamida 6 ta belgidan iborat bo\'lishi kerak' });
+      res.status(400).json({ error: 'Yangi parol kamida 6 ta belgidan iborat bölişi kerak' });
       return;
     }
 
     if (Object.keys(updateData).length === 0) {
-      res.status(400).json({ error: 'O\'zgartirish uchun yangi ma\'lumot kiriting' });
+      res.status(400).json({ error: 'Özgartiriş uçun yangi maʼlumot kiriting' });
       return;
     }
 
@@ -113,14 +113,14 @@ router.put('/credentials', authenticateAdmin, async (req, res) => {
     });
 
     const token = jwt.sign(
-      { id: updated.id, username: updated.username },
+      { id: updated.id, username: updated.username, loginDay: getDailySessionKey() },
       getJwtSecret(),
-      { expiresIn: '7d' }
+      { expiresIn: '24h' }
     );
 
     res.json({ success: true, username: updated.username, token });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Parolni yangilashda xatolik' });
+    res.status(500).json({ error: error.message || 'Parolni yangilaşda xatolik' });
   }
 });
 

@@ -67,14 +67,14 @@ export default function AdminDashboard() {
   const markLeadSeen = async (id: number) => {
     const res = await adminFetch(`/api/leads/${id}`, {
       method: "PUT",
-      body: JSON.stringify({ status: "Ko'rildi" }),
+      body: JSON.stringify({ status: "Körildi" }),
     });
     if (res.ok) loadDashboard();
   };
 
   const sections = [
     {
-      label: "Sozlamalar & Sayt Bo'limlari",
+      label: "Sozlamalar & Sayt Bölimlari",
       desc: "Rasmlar, logo, statistikalar, Offline/Online matnlar, FAQ, Telegram va parol",
       icon: Settings,
       href: "/admin/settings",
@@ -83,7 +83,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Mijozlar (Arizalar)",
-      desc: "Saytdan kelgan arizalarni ko'rish va holatini boshqarish",
+      desc: "Saytdan kelgan arizalarni köriş va holatini boşqariş",
       icon: UserPlus,
       href: "/admin/leads",
       color: "text-blue-600",
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Matnlar (3 til)",
-      desc: "Menyu, hero, markaz haqida, footer va barcha tarjima matnlari",
+      desc: "Menyu, hero, markaz haqida, footer va barça tarjima matnlari",
       icon: Type,
       href: "/admin/content",
       color: "text-indigo-600",
@@ -100,7 +100,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Kurslar",
-      desc: "Kurs qo'shish, narx, format (Offline/Online), rasm va tavsiflar",
+      desc: "Kurs qöşiş, narx, format (Offline/Online), rasm va tavsiflar",
       icon: BookOpen,
       href: "/admin/courses",
       color: "text-green-600",
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Mentorlar",
-      desc: "Rasm, bio, ko'nikmalar, reyting va ijtimoiy tarmoq havolalari",
+      desc: "Rasm, bio, könikmalar, reyting va ijtimoiy tarmoq havolalari",
       icon: Users,
       href: "/admin/mentors",
       color: "text-purple-600",
@@ -116,15 +116,15 @@ export default function AdminDashboard() {
     },
     {
       label: "Blog & Tadbirlar",
-      desc: "Markazdagi tadbirlar, master-klasslar va yangiliklarni joylash",
+      desc: "Markazdagi tadbirlar, master-klasslar va yangiliklarni joylaş",
       icon: Newspaper,
       href: "/admin/blog",
       color: "text-emerald-600",
       bg: "bg-emerald-100",
     },
     {
-      label: "O'quvchilar Natijalari",
-      desc: "Bitiruvchilar fikri, rasmlari va reytinglarini boshqarish",
+      label: "Öquvçilar Natijalari",
+      desc: "Bitiruvçilar fikri, rasmlari va reytinglarini boşqariş",
       icon: Star,
       href: "/admin/testimonials",
       color: "text-yellow-600",
@@ -136,9 +136,9 @@ export default function AdminDashboard() {
     <div className="max-w-7xl space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-gray-900">Boshqaruv Paneli</h1>
+          <h1 className="text-3xl font-black text-gray-900">Boşqaruv Paneli</h1>
           <p className="text-gray-500 mt-1">
-            Saytning barcha bo&apos;limlari, rasmlari, kurslari va arizalarini shu yerdan nazorat qiling.
+            Saytning barça bölimlari, rasmlari, kurslari va arizalarini şu yerdan nazorat qiling.
           </p>
         </div>
         <Link
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
           target="_blank"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold text-sm hover:border-primary hover:text-primary transition-colors self-start"
         >
-          Saytni ochish <ExternalLink className="size-4" />
+          Saytni oçiş <ExternalLink className="size-4" />
         </Link>
       </div>
 
@@ -217,14 +217,14 @@ export default function AdminDashboard() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-gray-100 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-black text-gray-900">So&apos;nggi arizalar</h2>
-            <p className="text-xs text-gray-500">Sayt orqali kelgan oxirgi 5 ta so&apos;rov</p>
+            <h2 className="text-lg font-black text-gray-900">Sönggi arizalar</h2>
+            <p className="text-xs text-gray-500">Sayt orqali kelgan oxirgi 5 ta sörov</p>
           </div>
           <Link
             href="/admin/leads"
             className="text-xs font-bold text-primary inline-flex items-center gap-1 hover:underline"
           >
-            Barchasi <ArrowRight className="size-3.5" />
+            Barçasi <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
@@ -233,7 +233,7 @@ export default function AdminDashboard() {
             <Loader2 className="size-4 animate-spin" /> Yuklanmoqda...
           </div>
         ) : recentLeads.length === 0 ? (
-          <div className="p-6 text-center text-gray-400 text-sm">Hozircha arizalar yo&apos;q</div>
+          <div className="p-6 text-center text-gray-400 text-sm">Hozirça arizalar yöq</div>
         ) : (
           <div className="divide-y divide-gray-100">
             {recentLeads.map((lead) => (
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
                     <button
                       onClick={() => markLeadSeen(lead.id)}
                       className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg"
-                      title="Ko'rildi"
+                      title="Körildi"
                     >
                       <CheckCircle className="size-4" />
                     </button>

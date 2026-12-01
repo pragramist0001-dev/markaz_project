@@ -92,9 +92,9 @@ export default function AdminJobsDashboardPage() {
         method: "POST",
         body: JSON.stringify({ settings: portalSettings }),
       });
-      if (!res.ok) throw new Error("Sozlamalarni saqlashda xatolik");
+      if (!res.ok) throw new Error("Sozlamalarni saqlaşda xatolik");
       await refreshSiteData();
-      showStatus("ok", "TechJobs statistika va portal sozlamalari saqlandi!");
+      showStatus("ok", "Study Jobs statistika va portal sozlamalari saqlandi!");
     } catch (err: any) {
       showStatus("err", err.message || "Xatolik yuz berdi");
     } finally {
@@ -116,7 +116,7 @@ export default function AdminJobsDashboardPage() {
 
   const appStatuses: { key: string; label: string; barClass: string }[] = [
     { key: "Yangi", label: "Yangi", barClass: "bg-blue-500" },
-    { key: "Ko'rib chiqilmoqda", label: "Ko'rib chiqilmoqda", barClass: "bg-amber-500" },
+    { key: "Körib çiqilmoqda", label: "Körib çiqilmoqda", barClass: "bg-amber-500" },
     { key: "Suhbatga taklif", label: "Suhbatga taklif", barClass: "bg-emerald-500" },
     { key: "Qabul qilindi", label: "Qabul qilindi", barClass: "bg-green-600" },
     { key: "Rad etildi", label: "Rad etildi", barClass: "bg-red-500" },
@@ -129,13 +129,13 @@ export default function AdminJobsDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
-            <BarChart3 className="size-3.5" /> TechJobs Admin
+            <BarChart3 className="size-3.5" /> Study Jobs Admin
           </span>
           <h1 className="text-3xl font-black text-gray-900">
-            Job Statistika va Boshqaruv
+            Job Statistika va Boşqaruv
           </h1>
           <p className="text-gray-500 mt-1 text-sm">
-            Vakansiyalar, dasturchilar rezyumelari, kompaniyalar, kelgan arizalar va TechJobs sahifasidagi statistikalarni boshqaring.
+            Vakansiyalar, dasturçilar rezyumelari, kompaniyalar, kelgan arizalar va Study Jobs sahifasidagi statistikalarni boşqaring.
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export default function AdminJobsDashboardPage() {
           target="_blank"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold text-sm hover:border-primary hover:text-primary transition-colors self-start"
         >
-          TechJobs saytini ochish <ExternalLink className="size-4" />
+          Study Jobs saytini oçiş <ExternalLink className="size-4" />
         </Link>
       </div>
 
@@ -190,7 +190,7 @@ export default function AdminJobsDashboardPage() {
           className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:border-primary/40 transition-all"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 uppercase">Dasturchilar (CV)</span>
+            <span className="text-xs font-bold text-gray-400 uppercase">Dasturçilar (CV)</span>
             <Code2 className="size-5 text-emerald-600" />
           </div>
           <div className="flex items-baseline gap-2 mt-2">
@@ -198,7 +198,7 @@ export default function AdminJobsDashboardPage() {
               {stats?.developersTotal ?? 0}
             </span>
             <span className="text-xs font-semibold text-emerald-600">
-              {stats?.developersGraduates ?? 0} bitiruvchi
+              {stats?.developersGraduates ?? 0} bitiruvçi
             </span>
           </div>
         </Link>
@@ -208,7 +208,7 @@ export default function AdminJobsDashboardPage() {
           className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:border-primary/40 transition-all"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 uppercase">Ish beruvchilar</span>
+            <span className="text-xs font-bold text-gray-400 uppercase">Iş beruvçilar</span>
             <Building2 className="size-5 text-indigo-600" />
           </div>
           <div className="flex items-baseline gap-2 mt-2">
@@ -245,13 +245,13 @@ export default function AdminJobsDashboardPage() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-black text-gray-900 flex items-center gap-2">
-              <TrendingUp className="size-5 text-primary" /> Arizalar holati bo&apos;yicha
+              <TrendingUp className="size-5 text-primary" /> Arizalar holati böyiça
             </h2>
             <Link
               href="/admin/jobs/applications"
               className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
             >
-              Barchasi <ArrowRight className="size-3.5" />
+              Barçasi <ArrowRight className="size-3.5" />
             </Link>
           </div>
           <div className="space-y-3">
@@ -284,10 +284,10 @@ export default function AdminJobsDashboardPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl bg-gray-50 p-4 border border-gray-100">
-              <div className="text-xs font-bold text-gray-400 uppercase mb-2">Yo&apos;nalishlar</div>
+              <div className="text-xs font-bold text-gray-400 uppercase mb-2">Yönalişlar</div>
               <div className="space-y-1.5 text-xs">
                 {Object.entries(stats?.byCategory || {}).length === 0 ? (
-                  <span className="text-gray-400">Ma&apos;lumot yo&apos;q</span>
+                  <span className="text-gray-400">Maʼlumot yöq</span>
                 ) : (
                   Object.entries(stats?.byCategory || {}).map(([cat, cnt]) => (
                     <div key={cat} className="flex justify-between font-bold text-gray-700">
@@ -311,7 +311,7 @@ export default function AdminJobsDashboardPage() {
                 </div>
               </div>
               <div>
-                <div className="text-xs font-bold text-gray-400 uppercase mb-2">Ish formati</div>
+                <div className="text-xs font-bold text-gray-400 uppercase mb-2">Iş formati</div>
                 <div className="space-y-1 text-xs">
                   {Object.entries(stats?.byFormat || {}).map(([fmt, cnt]) => (
                     <div key={fmt} className="flex justify-between font-bold text-gray-700">
@@ -334,10 +334,10 @@ export default function AdminJobsDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
           <div>
             <h2 className="text-xl font-black text-gray-900">
-              TechJobs Portal Statistikasi va Matnlari
+              Study Jobs Portal Statistikasi va Matnlari
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              /jobs sahifasida ko&apos;rinadigan statistika kartochkalari, ommabop texnologiyalar va asosiy matnlarni tahrirlang.
+              /jobs sahifasida körinadigan statistika kartoçkalari, ommabop texnologiyalar va asosiy matnlarni tahrirlang.
             </p>
           </div>
           <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 bg-gray-50 border border-gray-200 px-3.5 py-2 rounded-xl cursor-pointer">
@@ -347,7 +347,7 @@ export default function AdminJobsDashboardPage() {
               onChange={(e) => setField("jobs_show_stats", e.target.checked ? "true" : "false")}
               className="accent-primary size-4"
             />
-            Saytda statistika blokini ko&apos;rsatish
+            Saytda statistika blokini körsatiş
           </label>
         </div>
 
@@ -362,7 +362,7 @@ export default function AdminJobsDashboardPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-gray-500 mb-1">
-                    Qiymat (bo&apos;sh = jonli DB soni)
+                    Qiymat (böş = jonli DB soni)
                   </label>
                   <input
                     type="text"
@@ -391,7 +391,7 @@ export default function AdminJobsDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div>
             <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-              Hero nishoni (bo&apos;sh qoldirilsa standart til matni chiqadi)
+              Hero nişoni (böş qoldirilsa standart til matni çiqadi)
             </label>
             <input
               type="text"
@@ -421,7 +421,7 @@ export default function AdminJobsDashboardPage() {
               type="text"
               value={portalSettings.jobs_hero_title}
               onChange={(e) => setField("jobs_hero_title", e.target.value)}
-              placeholder="Ish topish va kuchli IT mutaxassislarni tanlash maydoni"
+              placeholder="Iş topiş va kuçli IT mutaxassislarni tanlaş maydoni"
               className="w-full h-11 border border-gray-200 rounded-xl px-3.5 text-sm bg-white"
             />
           </div>
@@ -432,7 +432,7 @@ export default function AdminJobsDashboardPage() {
             <textarea
               value={portalSettings.jobs_hero_desc}
               onChange={(e) => setField("jobs_hero_desc", e.target.value)}
-              placeholder="Bitiruvchilar va tajribali dasturchilar to'liq CV yaratib ish topishadi..."
+              placeholder="Bitiruvçilar va tajribali dasturçilar töliq CV yaratib iş topişadi..."
               className="w-full border border-gray-200 rounded-xl p-3.5 text-sm h-20 resize-none bg-white"
             />
           </div>
@@ -445,7 +445,7 @@ export default function AdminJobsDashboardPage() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-            Statistika va Sozlamalarni Saqlash
+            Statistika va Sozlamalarni Saqlaş
           </button>
         </div>
       </form>
@@ -454,9 +454,9 @@ export default function AdminJobsDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="font-black text-gray-900">So&apos;nggi vakansiyalar</h3>
+            <h3 className="font-black text-gray-900">Sönggi vakansiyalar</h3>
             <Link href="/admin/jobs/vacancies" className="text-xs font-bold text-primary hover:underline">
-              Boshqarish →
+              Boşqariş →
             </Link>
           </div>
           <div className="divide-y divide-gray-100">
@@ -474,7 +474,7 @@ export default function AdminJobsDashboardPage() {
                     v.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  {v.isActive ? "Faol" : "To'xtatilgan"}
+                  {v.isActive ? "Faol" : "Töxtatilgan"}
                 </span>
               </div>
             ))}
@@ -483,14 +483,14 @@ export default function AdminJobsDashboardPage() {
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="font-black text-gray-900">So&apos;nggi kelgan arizalar</h3>
+            <h3 className="font-black text-gray-900">Sönggi kelgan arizalar</h3>
             <Link href="/admin/jobs/applications" className="text-xs font-bold text-primary hover:underline">
-              Boshqarish →
+              Boşqariş →
             </Link>
           </div>
           <div className="divide-y divide-gray-100">
             {(stats?.recentApplications || []).length === 0 ? (
-              <div className="p-6 text-center text-xs text-gray-400">Hozircha arizalar yo&apos;q</div>
+              <div className="p-6 text-center text-xs text-gray-400">Hozirça arizalar yöq</div>
             ) : (
               (stats?.recentApplications || []).map((a: any) => (
                 <div key={a.id} className="p-4 flex items-center justify-between gap-3">

@@ -81,7 +81,7 @@ describe('TechJobs Portal End-to-End & Admin Management', () => {
         level: 'Middle',
         workFormat: 'Hybrid',
         city: 'Termiz',
-        salary: '8 000 000 so\'m',
+        salary: '8 000 000 söm',
         description: 'Build reliable software',
         requirements: ['TypeScript', 'Node.js'],
         benefits: ['Remote option'],
@@ -101,7 +101,7 @@ describe('TechJobs Portal End-to-End & Admin Management', () => {
     const dupApply = await request(app)
       .post(`/api/jobs-portal/vacancies/${vacId}/apply`)
       .set('Authorization', `Bearer ${devToken}`)
-      .send({ coverNote: 'Ikkinchi marta' });
+      .send({ coverNote: 'Ikkinçi marta' });
     expect(dupApply.status).toBe(400);
 
     // 6. Employer updates status + employerNote
@@ -110,10 +110,10 @@ describe('TechJobs Portal End-to-End & Admin Management', () => {
       .set('Authorization', `Bearer ${empToken}`)
       .send({
         status: 'Suhbatga taklif',
-        employerNote: 'Ertaga soat 14:00 da uchrashamiz',
+        employerNote: 'Ertaga soat 14:00 da uçraşamiz',
       });
     expect(statusRes.status).toBe(200);
-    expect(statusRes.body.employerNote).toBe('Ertaga soat 14:00 da uchrashamiz');
+    expect(statusRes.body.employerNote).toBe('Ertaga soat 14:00 da uçraşamiz');
 
     // 7. Developer reads applications and sees updated note & employer contacts
     const devAppsRes = await request(app)
@@ -123,7 +123,7 @@ describe('TechJobs Portal End-to-End & Admin Management', () => {
     const targetApp = devAppsRes.body.find((a: any) => a.id === appId);
     expect(targetApp).toBeDefined();
     expect(targetApp.status).toBe('Suhbatga taklif');
-    expect(targetApp.employerNote).toBe('Ertaga soat 14:00 da uchrashamiz');
+    expect(targetApp.employerNote).toBe('Ertaga soat 14:00 da uçraşamiz');
     expect(targetApp.job.employer.user.phone).toBe('+998 90 500 60 70');
 
     // 8. Admin can inspect stats & all entities

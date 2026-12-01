@@ -110,7 +110,7 @@ export function Navbar() {
               className="px-3.5 py-2 rounded-xl text-sm font-bold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-all inline-flex items-center gap-1.5"
             >
               <Briefcase className="size-3.5" />
-              <span>TechJobs</span>
+              <span>Study Jobs</span>
               <ExternalLink className="size-3 opacity-75" />
             </Link>
           </nav>
@@ -163,7 +163,7 @@ export function Navbar() {
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              aria-label="Mavzuni almashtirish"
+              aria-label="Mavzuni almaştiriş"
               className="p-2.5 rounded-xl hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground border border-border/50"
             >
               {isDark ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
@@ -215,7 +215,7 @@ export function Navbar() {
               className="px-4 py-3 rounded-xl text-base font-bold text-primary bg-primary/10 inline-flex items-center justify-between"
             >
               <span className="inline-flex items-center gap-2">
-                <Briefcase className="size-4" /> TechJobs (Ish & CV)
+                <Briefcase className="size-4" /> Study Jobs (Iş & CV)
               </span>
               <ExternalLink className="size-4" />
             </Link>

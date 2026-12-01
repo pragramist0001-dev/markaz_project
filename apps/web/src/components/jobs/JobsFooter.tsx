@@ -22,26 +22,20 @@ export function JobsFooter() {
     : `@${supportTgRaw}`;
 
   return (
-    <footer className="bg-slate-950 text-slate-100 border-t border-white/10 mt-auto">
+    <footer className="bg-[#081A45] dark:bg-[#050811] text-slate-100 border-t border-white/10 mt-auto">
       <div className="container mx-auto px-4 lg:px-8 py-10">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           {/* Logo & Slogan */}
           <div className="space-y-3 max-w-md">
             <Link
               href="/jobs"
-              className="inline-flex items-center gap-3 bg-white/5 p-2 pr-4 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
+              className="inline-flex items-center bg-white px-3.5 py-2 rounded-2xl border border-white/20 shadow-sm hover:opacity-95 transition-opacity"
             >
               <img
-                src={logoSrc}
-                alt="IT Center Surxondaryo"
-                className="h-12 w-auto object-contain rounded-xl"
+                src="/Jobs_logo.png"
+                alt="Study Jobs"
+                className="h-10 sm:h-11 w-auto object-contain"
               />
-              <div>
-                <div className="font-black text-base text-white leading-tight">
-                  Tech<span className="text-primary">Jobs</span>
-                </div>
-                <div className="text-[11px] text-slate-400">IT Center Karyera</div>
-              </div>
             </Link>
             <p className="text-sm font-semibold text-primary">{slogan}</p>
           </div>
@@ -76,8 +70,8 @@ export function JobsFooter() {
         </div>
 
         <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <span>© 2026 IT Center Surxondaryo • TechJobs</span>
-          <span>Ish topish va IT mutaxassislarni tanlash platformasi</span>
+          <span>© 2026 IT Center Surxondaryo • Study Jobs</span>
+          <span>Iş topiş va IT mutaxassislarni tanlaş platformasi</span>
         </div>
       </div>
     </footer>

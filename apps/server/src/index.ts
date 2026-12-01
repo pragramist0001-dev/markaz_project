@@ -124,7 +124,7 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
   const status = Number(err?.status || err?.statusCode || 500);
   const message =
     process.env.NODE_ENV === 'production' && status >= 500
-      ? 'Serverda ichki xatolik yuz berdi'
+      ? 'Serverda içki xatolik yuz berdi'
       : err?.message || 'Server xatoligi';
   res.status(status).json({ error: message });
 });

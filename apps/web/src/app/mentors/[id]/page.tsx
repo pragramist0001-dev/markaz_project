@@ -47,7 +47,7 @@ export default function MentorProfilePage() {
   if (!mentor) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">
       <h1 className="text-3xl font-bold">Mentor topilmadi</h1>
-      <Link href="/#mentors" className="text-primary underline">Bosh sahifaga qaytish</Link>
+      <Link href="/#mentors" className="text-primary underline">Boş sahifaga qaytiş</Link>
     </div>
   );
 
@@ -68,7 +68,7 @@ export default function MentorProfilePage() {
       <div className="container max-w-5xl mx-auto px-4">
         <Link href="/#mentors" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary mb-10 transition-colors group font-medium">
           <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
-          Mentorlar ro'yxatiga qaytish
+          Mentorlar röyxatiga qaytiş
         </Link>
 
         {/* HERO CARD */}
@@ -120,8 +120,8 @@ export default function MentorProfilePage() {
               <div className="flex flex-wrap gap-4 justify-center md:justify-start mb-8">
                 {[
                   { label: "Tajriba", value: mentor.experience },
-                  { label: "O'quvchi", value: mentor.students },
-                  { label: "Ko'nikma", value: `${skills.length} ta` },
+                  { label: "Öquvçi", value: mentor.students },
+                  { label: "Könikma", value: `${skills.length} ta` },
                 ].map(stat => (
                   <div key={stat.label} className="bg-background/80 backdrop-blur-sm border border-border/50 rounded-2xl px-6 py-4 text-center shadow-sm">
                     <div className="text-3xl font-extrabold text-primary">{stat.value}</div>
@@ -163,7 +163,7 @@ export default function MentorProfilePage() {
             <div className="rounded-3xl border border-border/50 bg-background p-8 shadow-sm hover:border-primary/30 transition-colors">
               <h2 className="text-2xl font-bold mb-5 flex items-center gap-3">
                 <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0"><Code2 className="size-5" /></div>
-                Texnik ko'nikmalar
+                Texnik könikmalar
               </h2>
               <div className="flex flex-wrap gap-2">
                 {skills.map((skill: string) => (
@@ -181,7 +181,7 @@ export default function MentorProfilePage() {
           <div className="rounded-3xl border border-border/50 bg-background p-8 shadow-sm mb-8 hover:border-primary/30 transition-colors">
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
               <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0"><GraduationCap className="size-5" /></div>
-              O'tadigan kurslarim
+              Ötadigan kurslarim
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {courses.map((c: string) => (
@@ -197,10 +197,10 @@ export default function MentorProfilePage() {
         {/* CTA */}
         <div className="relative rounded-3xl bg-gradient-to-r from-primary to-emerald-500 p-10 text-primary-foreground text-center shadow-2xl overflow-hidden">
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_80%_20%,white,transparent)]" />
-          <h2 className="relative text-3xl md:text-4xl font-extrabold mb-3">{mentor.name} bilan o'rganishni boshlang!</h2>
-          <p className="relative text-primary-foreground/80 mb-8 text-lg">Bugun ro'yxatdan o'ting va birinchi dars uchun joy band qiling.</p>
+          <h2 className="relative text-3xl md:text-4xl font-extrabold mb-3">{mentor.name} bilan örganişni boşlang!</h2>
+          <p className="relative text-primary-foreground/80 mb-8 text-lg">Bugun röyxatdan öting va birinçi dars uçun joy band qiling.</p>
           <Link href="/#contact-form" className="relative inline-flex items-center gap-2 bg-white text-primary font-bold px-10 py-4 rounded-full hover:shadow-2xl hover:scale-105 transition-all text-lg">
-            Kursga yozilish →
+            Kursga yoziliş →
           </Link>
         </div>
       </div>

@@ -29,7 +29,7 @@ export function TelegramFloatButton() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Telegram orqali savol berish"
+        aria-label="Telegram orqali savol beriş"
         title="Savolingiz bormi? Telegram orqali yozing"
         className="relative size-12 sm:size-14 rounded-full bg-[#229ED9] hover:bg-[#1b8cc2] text-white shadow-[0_8px_24px_rgba(34,158,217,0.4)] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center"
       >

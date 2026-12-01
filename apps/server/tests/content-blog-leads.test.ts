@@ -47,7 +47,7 @@ describe('Courses, Blog & Leads APIs', () => {
       .send({
         name: 'Jest QA Automation',
         duration: '4 oy',
-        price: '700 000 so\'m',
+        price: '700 000 söm',
         format: 'Online',
       });
     expect(createRes.status).toBe(200);
@@ -57,7 +57,7 @@ describe('Courses, Blog & Leads APIs', () => {
     const updateRes = await request(app)
       .put(`/api/courses/${createRes.body.id}`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ name: 'Jest QA Pro', duration: '5 oy', price: '800 000 so\'m' });
+      .send({ name: 'Jest QA Pro', duration: '5 oy', price: '800 000 söm' });
     expect(updateRes.status).toBe(200);
     expect(updateRes.body.name).toBe('Jest QA Pro');
 
@@ -107,8 +107,8 @@ describe('Courses, Blog & Leads APIs', () => {
     const updateRes = await request(app)
       .put(`/api/leads/${leadId}`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ status: "Ko'rildi" });
+      .send({ status: "Körildi" });
     expect(updateRes.status).toBe(200);
-    expect(updateRes.body.status).toBe("Ko'rildi");
+    expect(updateRes.body.status).toBe("Körildi");
   });
 });

@@ -114,7 +114,7 @@ export default function AdminJobsVacanciesPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.employerId || !form.title?.trim()) {
-      showStatus("err", "Kompaniya va lavozim nomi kiritilishi shart");
+      showStatus("err", "Kompaniya va lavozim nomi kiritilişi şart");
       return;
     }
     setSaving(true);
@@ -146,10 +146,10 @@ export default function AdminJobsVacanciesPage() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
       setEditingId(null);
       await loadAll();
-      showStatus("ok", isNew ? "Yangi vakansiya qo'shildi!" : "Vakansiya yangilandi!");
+      showStatus("ok", isNew ? "Yangi vakansiya qöşildi!" : "Vakansiya yangilandi!");
     } catch (err: any) {
       showStatus("err", err.message);
     } finally {
@@ -166,18 +166,18 @@ export default function AdminJobsVacanciesPage() {
       setVacancies((prev) =>
         prev.map((item) => (item.id === v.id ? { ...item, isActive: !v.isActive } : item))
       );
-      showStatus("ok", !v.isActive ? "Vakansiya faollashtirildi" : "Vakansiya to'xtatildi");
+      showStatus("ok", !v.isActive ? "Vakansiya faollaştirildi" : "Vakansiya töxtatildi");
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Vakansiyani o'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Vakansiyani öçirişni tasdiqlaysizmi?")) return;
     const res = await adminFetch(`/api/jobs-portal/admin/vacancies/${id}`, {
       method: "DELETE",
     });
     if (res.ok) {
       setVacancies((prev) => prev.filter((v) => v.id !== id));
-      showStatus("ok", "Vakansiya o'chirildi");
+      showStatus("ok", "Vakansiya öçirildi");
     }
   };
 
@@ -186,10 +186,10 @@ export default function AdminJobsVacanciesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
-            Vakansiyalar Boshqaruvi
+            Vakansiyalar Boşqaruvi
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            TechJobs portalidagi barcha ish o&apos;rinlarini qo&apos;shish, tahrirlash, faollashtirish va o&apos;chirish.
+            Study Jobs portalidagi barça iş örinlarini qöşiş, tahrirlaş, faollaştiriş va öçiriş.
           </p>
         </div>
         <button
@@ -225,13 +225,13 @@ export default function AdminJobsVacanciesPage() {
           className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4"
         >
           <h2 className="text-lg font-black text-gray-900">
-            {editingId === -1 ? "Yangi vakansiya qo'shish" : "Vakansiyani tahrirlash"}
+            {editingId === -1 ? "Yangi vakansiya qöşiş" : "Vakansiyani tahrirlaş"}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Kompaniya (Ish beruvchi) *
+                Kompaniya (Iş beruvçi) *
               </label>
               <select
                 required
@@ -262,14 +262,14 @@ export default function AdminJobsVacanciesPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Yo&apos;nalish
+                Yönaliş
               </label>
               <select
                 value={form.category}
                 onChange={(e) => setForm((p: any) => ({ ...p, category: e.target.value }))}
                 className="w-full h-11 border border-gray-200 rounded-xl px-3 text-sm bg-white"
               >
-                {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boshqa"].map(
+                {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boşqa"].map(
                   (c) => (
                     <option key={c}>{c}</option>
                   )
@@ -292,7 +292,7 @@ export default function AdminJobsVacanciesPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Ish formati
+                Iş formati
               </label>
               <select
                 value={form.workFormat}
@@ -307,7 +307,7 @@ export default function AdminJobsVacanciesPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Shahar
+                Şahar
               </label>
               <input
                 value={form.city}
@@ -317,12 +317,12 @@ export default function AdminJobsVacanciesPage() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Maosh
+                Maoş
               </label>
               <input
                 value={form.salary}
                 onChange={(e) => setForm((p: any) => ({ ...p, salary: e.target.value }))}
-                placeholder="5 000 000 - 10 000 000 so'm"
+                placeholder="5 000 000 - 10 000 000 söm"
                 className="w-full h-11 border border-gray-200 rounded-xl px-3.5 text-sm bg-white"
               />
             </div>
@@ -367,7 +367,7 @@ export default function AdminJobsVacanciesPage() {
               onChange={(e) => setForm((p: any) => ({ ...p, isActive: e.target.checked }))}
               className="accent-primary size-4"
             />
-            Vakansiya faol (TechJobs saytida ko&apos;rinsin)
+            Vakansiya faol (Study Jobs saytida körinsin)
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
@@ -376,7 +376,7 @@ export default function AdminJobsVacanciesPage() {
               onClick={() => setEditingId(null)}
               className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm inline-flex items-center gap-1.5"
             >
-              <X className="size-4" /> Bekor qilish
+              <X className="size-4" /> Bekor qiliş
             </button>
             <button
               type="submit"
@@ -384,7 +384,7 @@ export default function AdminJobsVacanciesPage() {
               className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </form>
@@ -398,7 +398,7 @@ export default function AdminJobsVacanciesPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Lavozim, kompaniya yoki shahar bo'yicha qidirish..."
+            placeholder="Lavozim, kompaniya yoki şahar böyiça qidiriş..."
             className="w-full h-10 pl-10 pr-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-primary"
           />
         </div>
@@ -407,17 +407,17 @@ export default function AdminJobsVacanciesPage() {
           onChange={(e) => setActiveFilter(e.target.value)}
           className="h-10 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 bg-white"
         >
-          <option value="ALL">Barcha holatlar</option>
+          <option value="ALL">Barça holatlar</option>
           <option value="active">Faol vakansiyalar</option>
-          <option value="inactive">To&apos;xtatilganlar</option>
+          <option value="inactive">Töxtatilganlar</option>
         </select>
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
           className="h-10 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 bg-white"
         >
-          <option value="ALL">Barcha yo&apos;nalishlar</option>
-          {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boshqa"].map(
+          <option value="ALL">Barça yönalişlar</option>
+          {["Frontend", "Backend", "Full-Stack", "Mobile", "UI/UX Dizayn", "Data / AI", "DevOps", "Boşqa"].map(
             (c) => (
               <option key={c} value={c}>
                 {c}
@@ -454,13 +454,13 @@ export default function AdminJobsVacanciesPage() {
                   <button
                     type="button"
                     onClick={() => toggleActive(v)}
-                    title={v.isActive ? "To'xtatish" : "Faollashtirish"}
+                    title={v.isActive ? "Töxtatiş" : "Faollaştiriş"}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                       v.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                     }`}
                   >
                     <Power className="size-3" />
-                    {v.isActive ? "Faol" : "To'xtatilgan"}
+                    {v.isActive ? "Faol" : "Töxtatilgan"}
                   </button>
                 </div>
 
@@ -491,7 +491,7 @@ export default function AdminJobsVacanciesPage() {
                     type="button"
                     onClick={() => handleOpenEdit(v)}
                     className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                    title="Tahrirlash"
+                    title="Tahrirlaş"
                   >
                     <Edit2 className="size-4" />
                   </button>
@@ -499,7 +499,7 @@ export default function AdminJobsVacanciesPage() {
                     type="button"
                     onClick={() => handleDelete(v.id)}
                     className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                    title="O'chirish"
+                    title="Öçiriş"
                   >
                     <Trash2 className="size-4" />
                   </button>

@@ -18,6 +18,19 @@ export function getJwtSecret(): string {
 }
 
 /**
+ * Returns the current calendar day key (YYYY-MM-DD) in Asia/Tashkent timezone
+ * so daily login sessions expire at the start of the next day.
+ */
+export function getDailySessionKey(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tashkent',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+/**
  * Escapes HTML special characters to prevent HTML injection in Telegram messages.
  */
 export function escapeHtml(input: unknown): string {
@@ -72,7 +85,7 @@ interface RateLimitOptions {
 export function createRateLimiter({
   windowMs,
   max,
-  message = 'Juda ko\'p so\'rov yuborildi. Biroz kutib qayta urinib ko\'ring.',
+  message = 'Juda köp sörov yuborildi. Biroz kutib qayta urinib köring.',
 }: RateLimitOptions) {
   const hits = new Map<string, { count: number; resetAt: number }>();
 

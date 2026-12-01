@@ -32,10 +32,10 @@ model Course {
   duration        String
   price           String
   iconName        String   @default("Monitor")
-  color           String   @default("#76C043")
+  color           String   @default("#009B96")
   students        String   @default("0+")
   description     String   @default("")
-  category        String   @default("Dasturlash")
+  category        String   @default("Dasturlaş")
   format          String   @default("Offline / Online")
   fullDescription String   @default("")
   features        String   @default("[]")      // JSON: ["Real loyihalar", "Sertifikat"]
@@ -92,7 +92,7 @@ model Lead {
   phone     String
   course    String
   createdAt DateTime @default(now())
-  status    String   @default("Yangi") // Yangi, Ko'rildi, Bekor qilindi
+  status    String   @default("Yangi") // Yangi, Körildi, Bekor qilindi
 
   @@index([status])
   @@index([createdAt])
@@ -186,7 +186,7 @@ model JobVacancy {
   level        String           @default("Junior")
   workFormat   String           @default("Offline")
   city         String           @default("Termiz")
-  salary       String           @default("Kelishiladi")
+  salary       String           @default("Kelişiladi")
   description  String           @default("")
   requirements String           @default("[]")
   benefits     String           @default("[]")

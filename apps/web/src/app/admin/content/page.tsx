@@ -6,61 +6,61 @@ import { API_BASE_URL, adminFetch } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
 
 const READABLE_NAMES: Record<string, string> = {
-  nav_home: "Menyu: Bosh sahifa",
+  nav_home: "Menyu: Boş sahifa",
   nav_courses: "Menyu: Kurslar",
   nav_mentors: "Menyu: Mentorlar",
   nav_about: "Menyu: Markaz haqida",
   nav_contact: "Menyu: Aloqa",
-  cta_enroll: "Tugma: Kursga yozilish",
-  lang_uz: "Til: O'zbekcha",
-  lang_ru: "Til: Ruscha",
-  lang_en: "Til: Inglizcha",
-  hero_badge: "Bosh Sarlavha: Kichik belgi (Badge)",
-  hero_title_1: "Bosh Sarlavha: 1-qator",
-  hero_title_2: "Bosh Sarlavha: 2-qator (Asosiy so'z)",
-  hero_title_3: "Bosh Sarlavha: 3-qator",
-  hero_desc: "Bosh Sarlavha: Qisqa tavsif",
-  hero_btn_courses: "Bosh Sarlavha: Kurslarni ko'rish tugmasi",
-  stat_graduates: "Statistika: Bitiruvchilar",
-  stat_directions: "Statistika: Yo'nalishlar",
+  cta_enroll: "Tugma: Kursga yoziliş",
+  lang_uz: "Til: Özbekça",
+  lang_ru: "Til: Rusça",
+  lang_en: "Til: Inglizça",
+  hero_badge: "Boş Sarlavha: Kiçik belgi (Badge)",
+  hero_title_1: "Boş Sarlavha: 1-qator",
+  hero_title_2: "Boş Sarlavha: 2-qator (Asosiy söz)",
+  hero_title_3: "Boş Sarlavha: 3-qator",
+  hero_desc: "Boş Sarlavha: Qisqa tavsif",
+  hero_btn_courses: "Boş Sarlavha: Kurslarni köriş tugmasi",
+  stat_graduates: "Statistika: Bitiruvçilar",
+  stat_directions: "Statistika: Yönalişlar",
   stat_experience: "Statistika: Yil tajriba",
   stat_coworking: "Statistika: Coworking",
-  feat_1: "Afzallik 1 (Masalan: Intensiv ta'lim)",
+  feat_1: "Afzallik 1 (Masalan: Intensiv taʼlim)",
   feat_2: "Afzallik 2 (Masalan: Sertifikat)",
-  feat_3: "Afzallik 3 (Masalan: Kichik guruhlar)",
+  feat_3: "Afzallik 3 (Masalan: Kiçik guruhlar)",
   feat_4: "Afzallik 4 (Masalan: Kafolatlangan natija)",
-  about_badge: "Markaz Haqida: Kichik belgi",
+  about_badge: "Markaz Haqida: Kiçik belgi",
   about_title: "Markaz Haqida: Asosiy sarlavha",
-  about_desc: "Markaz Haqida: To'liq tavsif",
+  about_desc: "Markaz Haqida: Töliq tavsif",
   about_li_1: "Markaz Haqida: 1-foyda",
   about_li_2: "Markaz Haqida: 2-foyda",
   about_li_3: "Markaz Haqida: 3-foyda",
   about_li_4: "Markaz Haqida: 4-foyda",
   about_more: "Markaz Haqida: Batafsil tugmasi",
-  about_success: "Markaz Haqida: Muvaffaqiyatli bitiruvchilar yozuvi",
-  course_badge: "Kurslar qismi: Kichik belgi",
+  about_success: "Markaz Haqida: Muvaffaqiyatli bitiruvçilar yozuvi",
+  course_badge: "Kurslar qismi: Kiçik belgi",
   course_title_1: "Kurslar qismi: 1-sarlavha",
   course_desc_1: "Kurslar qismi: 1-tavsif",
-  course_badge_2: "Kurslar qismi: 2-kichik belgi",
+  course_badge_2: "Kurslar qismi: 2-kiçik belgi",
   course_title_2: "Kurslar qismi: Asosiy sarlavha",
-  course_more: "Kurslar qismi: Barchasini ko'rish tugmasi",
+  course_more: "Kurslar qismi: Barçasini köriş tugmasi",
   course_month: "Kurslar qismi: Oy yozuvi",
-  course_price: "Kurslar qismi: So'm/oy yozuvi",
+  course_price: "Kurslar qismi: Söm/oy yozuvi",
   course_desc_short: "Kurslar qismi: Qisqa tavsif (zaxira)",
-  mentor_badge: "Mentorlar: Kichik belgi",
+  mentor_badge: "Mentorlar: Kiçik belgi",
   mentor_title: "Mentorlar: Asosiy sarlavha",
   mentor_desc: "Mentorlar: Qisqa tavsif",
   mentor_exp: "Mentorlar: Tajriba yozuvi",
-  mentor_students: "Mentorlar: O'quvchi yozuvi",
-  mentor_profile: "Mentorlar: Profilni ko'rish tugmasi",
-  mentor_all: "Mentorlar: Barcha mentorlar tugmasi",
-  testi_badge: "Odzivlar: Kichik belgi",
+  mentor_students: "Mentorlar: Öquvçi yozuvi",
+  mentor_profile: "Mentorlar: Profilni köriş tugmasi",
+  mentor_all: "Mentorlar: Barça mentorlar tugmasi",
+  testi_badge: "Odzivlar: Kiçik belgi",
   testi_title: "Odzivlar: Asosiy sarlavha",
   testi_desc: "Odzivlar: Qisqa tavsif",
-  map_badge: "Xarita: Kichik belgi",
+  map_badge: "Xarita: Kiçik belgi",
   map_title: "Xarita: Asosiy sarlavha",
   map_desc: "Xarita: Qisqa tavsif",
-  contact_badge: "Aloqa: Kichik belgi",
+  contact_badge: "Aloqa: Kiçik belgi",
   contact_title: "Aloqa: Asosiy sarlavha",
   contact_desc: "Aloqa: Qisqa tavsif",
   contact_box_title: "Aloqa: Quti sarlavhasi",
@@ -69,21 +69,21 @@ const READABLE_NAMES: Record<string, string> = {
   form_title: "Forma: Asosiy sarlavha",
   form_name: "Forma: Ismingiz",
   form_phone: "Forma: Telefon raqam",
-  form_direction: "Forma: Yo'nalish",
+  form_direction: "Forma: Yönaliş",
   form_select: "Forma: Tanlang (Select)",
-  form_submit: "Forma: Jo'natish tugmasi",
+  form_submit: "Forma: Jönatiş tugmasi",
   form_secure: "Forma: Xavfsizlik yozuvi (Maxfiy)",
   footer_desc: "Footer: Qisqa tavsif",
   footer_col_1: "Footer: 1-ustun nomi",
   footer_col_2: "Footer: 2-ustun nomi",
   footer_col_3: "Footer: 3-ustun nomi",
-  footer_rights: "Footer: Barcha huquqlar himoyalangan",
+  footer_rights: "Footer: Barça huquqlar himoyalangan",
   footer_privacy: "Footer: Maxfiylik siyosati",
-  footer_terms: "Footer: Foydalanish shartlari",
+  footer_terms: "Footer: Foydalaniş şartlari",
 };
 
 const CONTENT_CATEGORIES = [
-  { id: "all", label: "Barchasi" },
+  { id: "all", label: "Barçasi" },
   { id: "nav", label: "Menyu & Tugma", prefixes: ["nav_", "cta_", "lang_"] },
   { id: "hero", label: "Hero & Statistika", prefixes: ["hero_", "stat_", "feat_"] },
   { id: "about", label: "Markaz haqida", prefixes: ["about_"] },
@@ -121,7 +121,7 @@ export default function AdminContent() {
         setContent(data);
       }
     } catch {
-      showStatus("error", "Matnlarni yuklashda xatolik");
+      showStatus("error", "Matnlarni yuklaşda xatolik");
     } finally {
       setLoading(false);
     }
@@ -146,7 +146,7 @@ export default function AdminContent() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Saqlashda xatolik");
+        throw new Error(err.error || "Saqlaşda xatolik");
       }
       await refreshContent();
       setSavedKey(key);
@@ -167,12 +167,12 @@ export default function AdminContent() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Saqlashda xatolik");
+        throw new Error(err.error || "Saqlaşda xatolik");
       }
       await refreshContent();
-      showStatus("success", "Barcha matnlar muvaffaqiyatli saqlandi!");
+      showStatus("success", "Barça matnlar muvaffaqiyatli saqlandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik yuz berdi");
+      showStatus("error", err.message || "Saqlaşda xatolik yuz berdi");
     } finally {
       setSavingAll(false);
     }
@@ -203,7 +203,7 @@ export default function AdminContent() {
         <div>
           <h1 className="text-3xl font-black text-gray-900">Matnlar (3 tilda)</h1>
           <p className="text-gray-500 mt-1">
-            Saytdagi barcha matnlarni bo&apos;limlar bo&apos;yicha tahrirlang.
+            Saytdagi barça matnlarni bölimlar böyiça tahrirlang.
           </p>
         </div>
         <button
@@ -212,7 +212,7 @@ export default function AdminContent() {
           className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-3 rounded-xl font-bold shadow-lg shadow-primary/25 transition-all disabled:opacity-50 shrink-0"
         >
           {savingAll ? <Loader2 className="size-5 animate-spin" /> : <Save className="size-5" />}
-          Hammasini saqlash
+          Hammasini saqlaş
         </button>
       </div>
 
@@ -256,7 +256,7 @@ export default function AdminContent() {
           <Search className="size-5 text-gray-400 mr-2" />
           <input
             type="text"
-            placeholder="Qidirish (masalan: Sarlavha, Footer, Tugma...)"
+            placeholder="Qidiriş (masalan: Sarlavha, Footer, Tugma...)"
             className="bg-transparent border-none focus:outline-none w-full text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -289,14 +289,14 @@ export default function AdminContent() {
                   ) : (
                     <Save className="size-4" />
                   )}
-                  {savedKey === key ? "Saqlandi!" : "Saqlash"}
+                  {savedKey === key ? "Saqlandi!" : "Saqlaş"}
                 </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">
-                    O&apos;zbekcha
+                    Özbekça
                   </label>
                   <textarea
                     value={content[key].uz || ""}
@@ -324,7 +324,7 @@ export default function AdminContent() {
             </div>
           ))}
           {filteredKeys.length === 0 && (
-            <div className="p-8 text-center text-gray-500">Hech narsa topilmadi.</div>
+            <div className="p-8 text-center text-gray-500">Heç narsa topilmadi.</div>
           )}
         </div>
       </div>

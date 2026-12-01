@@ -104,7 +104,7 @@ function JobsAuthInner() {
                 : "text-muted-foreground"
             }`}
           >
-            Ro&apos;yxatdan o&apos;tish
+            Röyxatdan ötiş
           </button>
           <button
             type="button"
@@ -118,18 +118,18 @@ function JobsAuthInner() {
                 : "text-muted-foreground"
             }`}
           >
-            Kabinetga kirish
+            Kabinetga kiriş
           </button>
         </div>
 
         <h1 className="text-2xl font-black text-foreground mb-1">
           {mode === "register"
             ? "Maqsadingizni tanlang"
-            : "TechJobs kabinetiga kirish"}
+            : "Study Jobs kabinetiga kiriş"}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
           {mode === "register"
-            ? "Ishlamoqchimisiz yoki jamoangizga dasturchi qidiryapsizmi?"
+            ? "Işlamoqçimisiz yoki jamoangizga dasturçi qidiryapsizmi?"
             : "Email va parolingizni kiriting"}
         </p>
 
@@ -149,10 +149,10 @@ function JobsAuthInner() {
                 <Code2 className="size-5" />
               </div>
               <div className="font-extrabold text-sm text-foreground">
-                Ishlamoqchiman
+                Işlamoqçiman
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">
-                Dasturchi / Bitiruvchi (CV)
+                Dasturçi / Bitiruvçi (CV)
               </div>
             </button>
 
@@ -169,10 +169,10 @@ function JobsAuthInner() {
                 <Building2 className="size-5" />
               </div>
               <div className="font-extrabold text-sm text-foreground">
-                Dasturchi kerak
+                Dasturçi kerak
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">
-                Kompaniya / Ish beruvchi
+                Kompaniya / Iş beruvçi
               </div>
             </button>
           </div>
@@ -216,7 +216,7 @@ function JobsAuthInner() {
                       required
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="Masalan: SurxonTech MCHJ"
+                      placeholder="Masalan: SurxonTech MÇJ"
                       className="w-full h-11 pl-10 pr-4 rounded-xl border border-input bg-background text-sm outline-none focus:border-primary"
                     />
                   </div>
@@ -284,7 +284,7 @@ function JobsAuthInner() {
               <Loader2 className="size-4 animate-spin" />
             ) : (
               <>
-                {mode === "register" ? "Kabinet yaratish" : "Kirish"}{" "}
+                {mode === "register" ? "Kabinet yaratiş" : "Kiriş"}{" "}
                 <ArrowRight className="size-4" />
               </>
             )}

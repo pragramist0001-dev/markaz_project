@@ -21,24 +21,24 @@ export interface DirectionItem {
 
 export const DEFAULT_FAQS: FaqItem[] = [
   {
-    q: "IT sohasi va dasturlashni mutlaqo noldan o'rganish mumkinmi?",
-    a: "Ha. Barcha yo'nalishlar boshlang'ich darajadan boshlanadi. Sizga faqat o'rganishga ishtiyoq va kompyuterdan boshlang'ich foydalanish ko'nikmasi kifoya. Zarur bo'lsa, IT Foundation kursidan boshlashingiz mumkin.",
+    q: "IT sohasi va dasturlaşni mutlaqo noldan örganiş mumkinmi?",
+    a: "Ha. Barça yönalişlar boşlanğiç darajadan boşlanadi. Sizga faqat örganişga iştiyoq va kompyuterdan boşlanğiç foydalaniş könikmasi kifoya. Zarur bölsa, IT Foundation kursidan boşlaşingiz mumkin.",
   },
   {
     q: "Online va Offline darslar bir-biridan nimasi bilan farq qiladi?",
-    a: "O'quv dasturi, mentorlar va amaliy topshiriqlar bir xil. Offline formatda Termizdagi markazimizda jonli darslar va 24/7 coworking zonasidan foydalanasiz. Online formatda esa O'zbekistonning istalgan joyidan jonli efirlar, dars yozuvlari va mentor tekshiruvi orqali o'qiysiz.",
+    a: "Öquv dasturi, mentorlar va amaliy topşiriqlar bir xil. Offline formatda Termizdagi markazimizda jonli darslar va 24/7 coworking zonasidan foydalanasiz. Online formatda esa Özbekistonning istalgan joyidan jonli efirlar, dars yozuvlari va mentor tekşiruvi orqali öqiysiz.",
   },
   {
-    q: "Darslar haftada necha kun va qaysi vaqtlarda o'tiladi?",
-    a: "Guruhlar haftada 3 kun, har bir dars 2 soatdan olib boriladi. Ertalabki, tushdan keyingi va kechki guruhlar mavjud bo'lib, o'qish yoki ish vaqtingizga qarab tanlashingiz mumkin.",
+    q: "Darslar haftada neça kun va qaysi vaqtlarda ötiladi?",
+    a: "Guruhlar haftada 3 kun, har bir dars 2 soatdan olib boriladi. Ertalabki, tuşdan keyingi va keçki guruhlar mavjud bölib, öqiş yoki iş vaqtingizga qarab tanlaşingiz mumkin.",
   },
   {
-    q: "Kursni tugatgandan keyin sertifikat va ishga kirishda yordam beriladimi?",
-    a: "Kursni muvaffaqiyatli yakunlagan o'quvchilarga rasmiy sertifikat topshiriladi. Shuningdek, rezyume tuzish, GitHub portfolioni tartiblash va texnik suhbatlarga tayyorlashda amaliy yordam beramiz.",
+    q: "Kursni tugatgandan keyin sertifikat va işga kirişda yordam beriladimi?",
+    a: "Kursni muvaffaqiyatli yakunlagan öquvçilarga rasmiy sertifikat topşiriladi. Şuningdek, rezyume tuziş, GitHub portfolioni tartiblaş va texnik suhbatlarga tayyorlaşda amaliy yordam beramiz.",
   },
   {
-    q: "Birinchi darsga qatnashib ko'rish mumkinmi?",
-    a: "Ha, ariza qoldirganingizdan so'ng maslahatchimiz siz bilan bog'lanib, yo'nalishingiz bo'yicha ochiq sinov darsiga taklif qiladi.",
+    q: "Birinçi darsga qatnaşib köriş mumkinmi?",
+    a: "Ha, ariza qoldirganingizdan söng maslahatçimiz siz bilan boğlanib, yönalişingiz böyiça oçiq sinov darsiga taklif qiladi.",
   },
 ];
 
@@ -46,17 +46,17 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
   {
     num: "01",
     title: "Intensiv amaliyot",
-    desc: "80% amaliyot — har bir mavzu kod yozish va loyiha topshirig'i bilan mustahkamlanadi.",
+    desc: "80% amaliyot — har bir mavzu kod yoziş va loyiha topşiriği bilan mustahkamlanadi.",
   },
   {
     num: "02",
     title: "Tajribali mentorlar",
-    desc: "Amaliy loyihalarda ishlagan mutaxassislardan dars va doimiy kod-revyu.",
+    desc: "Amaliy loyihalarda işlagan mutaxassislardan dars va doimiy kod-revyu.",
   },
   {
     num: "03",
-    title: "Kichik guruhlar",
-    desc: "Har bir o'quvchiga e'tibor yetishi uchun ixcham guruhlar va assistant mentorlar.",
+    title: "Kiçik guruhlar",
+    desc: "Har bir öquvçiga eʼtibor yetişi uçun ixçam guruhlar va assistant mentorlar.",
   },
   {
     num: "04",
@@ -67,7 +67,7 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
 
 export const DEFAULT_DIRECTIONS: DirectionItem[] = [
   { name: "Data Analitika", tag: "Python & SQL" },
-  { name: "Sun'iy Intellekt", tag: "ML & LLM" },
+  { name: "Sunʼiy Intellekt", tag: "ML & LLM" },
   { name: "Flutter (Mobil)", tag: "iOS & Android" },
   { name: "Front-end", tag: "React & Next.js" },
   { name: "Back-end", tag: "Node.js & Python" },
@@ -76,16 +76,16 @@ export const DEFAULT_DIRECTIONS: DirectionItem[] = [
   { name: "Kiber xavfsizlik", tag: "Network & Sec" },
   { name: "Kompyuter savodxonligi", tag: "Office & IT" },
   { name: "Ingliz tili", tag: "IELTS & IT English" },
-  { name: "IT Kids", tag: "8-14 yosh" },
-  { name: "IT Foundation", tag: "Boshlang'ich" },
+  { name: "IT Kids", tag: "8-14 yoş" },
+  { name: "IT Foundation", tag: "Boşlanğiç" },
   { name: "Grafik Dizayn", tag: "Figma & Adobe" },
 ];
 
 export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   site_name: "IT Center Surxondaryo",
-  site_slogan: "Kelajak kasblarini biz bilan professional o'rganing!",
+  site_slogan: "Kelajak kasblarini biz bilan professional örganing!",
   site_logo: "/logo.jpg",
-  hero_top_label: "Offline (Termiz) • Online (O'zbekiston bo'ylab)",
+  hero_top_label: "Offline (Termiz) • Online (Özbekiston böylab)",
   hero_image_1: "/hero1.jpg",
   hero_image_2: "/hero2.jpg",
   hero_image_3: "/hero3.jpg",
@@ -95,55 +95,55 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   contact_image: "/hero1.jpg",
   certificate_image: "/certificate.png",
   stat_1_value: "500+",
-  stat_1_label: "Bitiruvchilar",
+  stat_1_label: "Bitiruvçilar",
   stat_2_value: "8+",
-  stat_2_label: "Yo'nalishlar",
+  stat_2_label: "Yönalişlar",
   stat_3_value: "5+",
   stat_3_label: "Yillik tajriba",
   stat_4_value: "24/7",
   stat_4_label: "Coworking",
   site_phone: "+998 93 117 58 47",
   site_email: "info@itcenter.uz",
-  site_address: "Termiz shahri, Al Hakim At-Termiziy ko'chasi, 83-bino",
-  site_work_hours: "Dush - Shan: 09:00 - 21:00",
+  site_address: "Termiz şahri, Al Hakim At-Termiziy köçasi, 83-bino",
+  site_work_hours: "Duş - Şan: 09:00 - 21:00",
   site_map_src:
     "https://yandex.uz/map-widget/v1/?ll=67.280823,37.236518&z=18&pt=67.280823,37.236518,pm2rdm",
   social_telegram: "https://t.me/it_park_surxandaryo",
-  social_instagram: "https://www.instagram.com/it_park_surxondaryo",
-  social_youtube: "https://youtube.com",
-  support_telegram: "https://t.me/it_park_surxondaryo",
+  social_instagram: "https://www.instagram.com/ict.uzbekistan/",
+  social_youtube: "https://youtube.com/@ictuzbekistan?si=5i_D-AC_Ws99hlNo",
+  support_telegram: "https://t.me/it_park_surxandaryo",
   // Formats section
-  formats_title: "Sizga qulay formatda o'qing",
+  formats_title: "Sizga qulay formatda öqing",
   formats_desc:
-    "Markazimizda an'anaviy markaz ichidagi darslar bilan birga, masofaviy online guruhlar ham yo'lga qo'yilgan.",
+    "Markazimizda anʼanaviy markaz içidagi darslar bilan birga, masofaviy online guruhlar ham yölga qöyilgan.",
   offline_badge: "Markazda (Termiz)",
-  offline_title: "Offline ta'lim",
+  offline_title: "Offline taʼlim",
   offline_desc:
-    "O'quv xonalarimizda mentor va guruhdoshlar bilan yuzma-yuz muhitda chuqur o'rganing.",
+    "Öquv xonalarimizda mentor va guruhdoşlar bilan yuzma-yuz muhitda çuqur örganing.",
   offline_bullets: JSON.stringify([
     "Haftada 3 kun markazda jonli amaliy darslar",
-    "24/7 ochiq coworking va tezkor Wi-Fi hududi",
-    "Yordamchi mentorlar bilan individual ishlash",
+    "24/7 oçiq coworking va tezkor Wi-Fi hududi",
+    "Yordamçi mentorlar bilan individual işlaş",
   ]),
   online_badge: "Masofaviy (Istalgan joydan)",
-  online_title: "Online ta'lim",
+  online_title: "Online taʼlim",
   online_desc:
-    "Uydan chiqmasdan yoki o'qish/ishdan bo'sh vaqtda sifatli IT ta'lim oling.",
+    "Uydan çiqmasdan yoki öqiş/işdan böş vaqtda sifatli IT taʼlim oling.",
   online_bullets: JSON.stringify([
     "Mentor bilan jonli efir darslar va savol-javob",
-    "Barcha darslarning yozib olingan video bazasi",
-    "Uy vazifalari tekshiruvi va yopiq Telegram guruh",
+    "Barça darslarning yozib olingan video bazasi",
+    "Uy vazifalari tekşiruvi va yopiq Telegram guruh",
   ]),
   // Process section
-  process_title: "Ta'lim jarayoni qanday tashkil etilgan?",
+  process_title: "Taʼlim jarayoni qanday taşkil etilgan?",
   process_desc:
-    "Har bir o'quvchi kurs davomida nazariyadan ko'ra ko'proq real loyihalar ustida ishlaydi. Offline va online o'quvchilar uchun dastur sifati bir xil nazorat qilinadi.",
+    "Har bir öquvçi kurs davomida nazariyadan köra köproq real loyihalar ustida işlaydi. Offline va online öquvçilar uçun dastur sifati bir xil nazorat qilinadi.",
   site_process_steps: JSON.stringify(DEFAULT_PROCESS_STEPS),
   // Directions marquee
   site_directions: JSON.stringify(DEFAULT_DIRECTIONS),
   // FAQ section
-  faq_title: "Ko'p beriladigan savollar",
-  faq_desc: "Kurslar, format va to'lovlar bo'yicha asosiy ma'lumotlar",
+  faq_title: "Köp beriladigan savollar",
+  faq_desc: "Kurslar, format va tölovlar böyiça asosiy maʼlumotlar",
   site_faqs: JSON.stringify(DEFAULT_FAQS),
   // TechJobs Portal dynamic stats & texts
   jobs_show_stats: "true",
@@ -154,7 +154,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   jobs_stat_3_value: "",
   jobs_stat_3_label: "Hamkor kompaniyalar",
   jobs_stat_4_value: "180+",
-  jobs_stat_4_label: "Ishga joylashgan bitiruvchilar",
+  jobs_stat_4_label: "Işga joylaşgan bitiruvçilar",
   jobs_hero_badge: "",
   jobs_hero_title: "",
   jobs_hero_desc: "",

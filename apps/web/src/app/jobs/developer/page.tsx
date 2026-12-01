@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Save,
@@ -22,6 +23,8 @@ import {
   X,
   MapPin,
   MessageSquare,
+  ArrowUpRight,
+  UserCheck,
 } from "lucide-react";
 import { API_BASE_URL, resolveImageUrl } from "@/lib/api";
 import {
@@ -143,7 +146,7 @@ export default function DeveloperCabinetPage() {
     try {
       const url = await uploadPortalImage(file);
       setF("avatar", url);
-      showStatus("ok", "Rasm yuklandi! Endi 'Saqlash' tugmasini bosing.");
+      showStatus("ok", "Rasm yuklandi! Endi 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
       showStatus("err", err.message);
     } finally {
@@ -190,7 +193,7 @@ export default function DeveloperCabinetPage() {
         body: JSON.stringify(buildPayload()),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
       const token = getPortalToken();
       if (token && data.user) {
         setPortalSession(token, data.user);
@@ -244,7 +247,7 @@ export default function DeveloperCabinetPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-secondary/20">
+      <div className="min-h-screen flex flex-col bg-transparent">
         <JobsHeader />
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="size-8 animate-spin text-primary" />
@@ -263,60 +266,138 @@ export default function DeveloperCabinetPage() {
     );
   });
 
+  const navItems: {
+    key: "cv" | "apps" | "jobs";
+    label: string;
+    icon: any;
+    count?: number;
+  }[] = [
+    { key: "cv", label: "Mening Rezyumem (CV)", icon: FileText },
+    { key: "apps", label: "Arizalarim", icon: Send, count: applications.length },
+    { key: "jobs", label: "Vakansiyalar", icon: Briefcase, count: vacancies.length },
+  ];
+
+  const activeMeta = {
+    cv: {
+      title: "Mening Rezyumem (CV)",
+      desc: "Töliq CV yarating, portfoliongizni kiriting va iş beruvçilarga öz tajribangizni körsating.",
+    },
+    apps: {
+      title: "Yuborilgan arizalarim",
+      desc: "Vakansiyalarga yuborilgan arizalar holati va iş beruvçilarning javoblarini kuzating.",
+    },
+    jobs: {
+      title: "Oçiq vakansiyalar",
+      desc: "Mos keladigan vakansiyani tanlab, 1 bosişda ariza yuboring.",
+    },
+  }[tab];
+
   return (
-    <div className="min-h-screen flex flex-col bg-secondary/20">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <JobsHeader />
 
-      <main className="flex-1 container mx-auto px-4 lg:px-8 py-8 max-w-6xl">
-        {/* Top bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-              Dasturchi Kabineti
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              To&apos;liq CV yarating, portfoliongizni kiriting va vakansiyalarga ariza topshiring.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={openPreview}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-card border border-border text-sm font-bold hover:border-primary transition-colors self-start"
-          >
-            <Eye className="size-4 text-primary" /> CV Ko&apos;rinishi (Preview)
-          </button>
-        </div>
+      <main className="flex-1 container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-7xl">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Left Sidebar */}
+          <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 space-y-4">
+            <div className="bg-card/95 backdrop-blur-md border border-border rounded-2xl p-4 shadow-sm space-y-4">
+              {/* Developer mini profile */}
+              <div className="flex items-center gap-3 pb-4 border-b border-border/70">
+                <div className="size-12 rounded-xl bg-secondary border border-border overflow-hidden flex items-center justify-center shrink-0">
+                  {form.avatar ? (
+                    <img
+                      src={resolveImageUrl(form.avatar)}
+                      alt={form.fullName || "Avatar"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-black text-primary">
+                      {(form.fullName?.[0] || "D").toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-black text-sm text-foreground truncate">
+                    {form.fullName || "Dasturçi"}
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {form.title || "IT Mutaxassis"}
+                  </div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    <UserCheck className="size-3" />
+                    {form.isOpenToWork ? "Iş izlamoqda" : "Band"}
+                  </div>
+                </div>
+              </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 mb-6 bg-card border border-border p-1.5 rounded-2xl w-fit">
-          <button
-            type="button"
-            onClick={() => setTab("cv")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "cv" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <FileText className="size-4" /> Mening Rezyumem (CV)
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("apps")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "apps" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Send className="size-4" /> Arizalarim ({applications.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("jobs")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-              tab === "jobs" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Briefcase className="size-4" /> Vakansiyalar ({vacancies.length})
-          </button>
-        </div>
+              {/* Vertical Navigation */}
+              <nav className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTab(item.key)}
+                      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all text-left ${
+                        active
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="size-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.count !== undefined && (
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 ${
+                            active
+                              ? "bg-black/15 text-primary-foreground"
+                              : "bg-secondary text-foreground"
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Quick Actions */}
+              <div className="pt-3 border-t border-border/70 space-y-2">
+                <button
+                  type="button"
+                  onClick={openPreview}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-xs font-bold text-foreground transition-colors"
+                >
+                  <Eye className="size-4 text-primary" /> CV Körinişi (Preview)
+                </button>
+                <Link
+                  href="/jobs"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-muted-foreground hover:text-primary hover:bg-secondary/50 transition-colors"
+                >
+                  Böş iş örinlari portali <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Content Area */}
+          <div className="flex-1 min-w-0 w-full">
+            <div className="mb-5">
+              <div className="text-xs font-bold text-primary uppercase tracking-wider mb-1">
+                Dasturçi Kabineti
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black text-foreground">
+                {activeMeta.title}
+              </h1>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {activeMeta.desc}
+              </p>
+            </div>
 
         {statusMsg && (
           <div
@@ -340,7 +421,7 @@ export default function DeveloperCabinetPage() {
           <form onSubmit={handleSaveProfile} className="space-y-6">
             {/* Personal & Avatar */}
             <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
-              <h2 className="text-lg font-black">1. Shaxsiy ma&apos;lumotlar</h2>
+              <h2 className="text-lg font-black">1. Şaxsiy maʼlumotlar</h2>
               <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center">
                 <div
                   onClick={() => !uploading && fileRef.current?.click()}
@@ -368,7 +449,7 @@ export default function DeveloperCabinetPage() {
                 <div className="space-y-2 flex-1">
                   <div className="text-sm font-bold">Profil rasmi</div>
                   <p className="text-xs text-muted-foreground">
-                    Kompaniyalar rezyumengizni ko&apos;rganda professional rasm ishonchni oshiradi.
+                    Kompaniyalar rezyumengizni körganda professional rasm işonçni oşiradi.
                   </p>
                   <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-primary">
                     <input
@@ -377,7 +458,7 @@ export default function DeveloperCabinetPage() {
                       onChange={(e) => setF("isOpenToWork", e.target.checked)}
                       className="accent-primary size-4"
                     />
-                    Ish takliflari uchun ochiqman (Kompaniyalarga ko&apos;rinsin)
+                    Iş takliflari uçun oçiqman (Kompaniyalarga körinsin)
                   </label>
                 </div>
               </div>
@@ -433,7 +514,7 @@ export default function DeveloperCabinetPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                    Ish formati
+                    Iş formati
                   </label>
                   <select
                     className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -447,7 +528,7 @@ export default function DeveloperCabinetPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                    Shahar
+                    Şahar
                   </label>
                   <input
                     className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -458,13 +539,13 @@ export default function DeveloperCabinetPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                    Kutilayotgan maosh
+                    Kutilayotgan maoş
                   </label>
                   <input
                     className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
                     value={form.expectedSalary}
                     onChange={(e) => setF("expectedSalary", e.target.value)}
-                    placeholder="5 000 000 so'm yoki 500$"
+                    placeholder="5 000 000 söm yoki 500$"
                   />
                 </div>
                 <div className="flex flex-col justify-center gap-2 pt-2">
@@ -475,7 +556,7 @@ export default function DeveloperCabinetPage() {
                       onChange={(e) => setF("isGraduate", e.target.checked)}
                       className="accent-primary size-4"
                     />
-                    Men IT Center bitiruvchisiman
+                    Men IT Center bitiruvçisiman
                   </label>
                   {form.isGraduate && (
                     <input
@@ -490,23 +571,23 @@ export default function DeveloperCabinetPage() {
 
               <div>
                 <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                  O&apos;zingiz haqingizda (Bio)
+                  Özingiz haqingizda (Bio)
                 </label>
                 <textarea
                   className="w-full border border-input rounded-xl p-3 text-sm bg-background h-24 resize-none"
                   value={form.bio}
                   onChange={(e) => setF("bio", e.target.value)}
-                  placeholder="Tajribangiz, kuchli tomonlaringiz va maqsadlaringiz haqida yozing..."
+                  placeholder="Tajribangiz, kuçli tomonlaringiz va maqsadlaringiz haqida yozing..."
                 />
               </div>
             </div>
 
             {/* Skills & Languages */}
             <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-              <h2 className="text-lg font-black">2. Ko&apos;nikmalar va Tillar</h2>
+              <h2 className="text-lg font-black">2. Könikmalar va Tillar</h2>
               <div>
                 <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
-                  Texnik ko&apos;nikmalar (vergul bilan ajratib yozing)
+                  Texnik könikmalar (vergul bilan ajratib yozing)
                 </label>
                 <input
                   className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
@@ -523,7 +604,7 @@ export default function DeveloperCabinetPage() {
                   className="w-full h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
                   value={form.languagesText}
                   onChange={(e) => setF("languagesText", e.target.value)}
-                  placeholder="O'zbek (Ona tili), Ingliz (B2), Rus (B1)"
+                  placeholder="Özbek (Ona tili), Ingliz (B2), Rus (B1)"
                 />
               </div>
             </div>
@@ -531,7 +612,7 @@ export default function DeveloperCabinetPage() {
             {/* Experience */}
             <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black">3. Ish tajribasi</h2>
+                <h2 className="text-lg font-black">3. Iş tajribasi</h2>
                 <button
                   type="button"
                   onClick={() =>
@@ -542,7 +623,7 @@ export default function DeveloperCabinetPage() {
                   }
                   className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-3 py-1.5 rounded-lg"
                 >
-                  <Plus className="size-3.5" /> Qo&apos;shish
+                  <Plus className="size-3.5" /> Qöşiş
                 </button>
               </div>
               {form.experience.map((exp: any, idx: number) => (
@@ -608,7 +689,7 @@ export default function DeveloperCabinetPage() {
               ))}
               {form.experience.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Agar tajribangiz bo&apos;lsa qo&apos;shing (yoki bo&apos;sh qoldiring).
+                  Agar tajribangiz bölsa qöşing (yoki böş qoldiring).
                 </p>
               )}
             </div>
@@ -625,7 +706,7 @@ export default function DeveloperCabinetPage() {
                     }
                     className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-3 py-1.5 rounded-lg"
                   >
-                    <Plus className="size-3.5" /> Qo&apos;shish
+                    <Plus className="size-3.5" /> Qöşiş
                   </button>
                 </div>
                 {form.projects.map((proj: any, idx: number) => (
@@ -681,7 +762,7 @@ export default function DeveloperCabinetPage() {
 
               <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-black">5. Ta&apos;lim & Kurslar</h2>
+                  <h2 className="text-lg font-black">5. Taʼlim & Kurslar</h2>
                   <button
                     type="button"
                     onClick={() =>
@@ -692,13 +773,13 @@ export default function DeveloperCabinetPage() {
                     }
                     className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-3 py-1.5 rounded-lg"
                   >
-                    <Plus className="size-3.5" /> Qo&apos;shish
+                    <Plus className="size-3.5" /> Qöşiş
                   </button>
                 </div>
                 {form.education.map((edu: any, idx: number) => (
                   <div key={idx} className="p-3.5 rounded-xl bg-secondary/40 border border-border space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-xs font-bold">Ta&apos;lim #{idx + 1}</span>
+                      <span className="text-xs font-bold">Taʼlim #{idx + 1}</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -714,7 +795,7 @@ export default function DeveloperCabinetPage() {
                     </div>
                     <input
                       className="w-full border border-input bg-background rounded-lg p-2 text-xs"
-                      placeholder="O'quv markazi / Universitet"
+                      placeholder="Öquv markazi / Universitet"
                       value={edu.place}
                       onChange={(e) => {
                         const next = [...form.education];
@@ -724,7 +805,7 @@ export default function DeveloperCabinetPage() {
                     />
                     <input
                       className="w-full border border-input bg-background rounded-lg p-2 text-xs"
-                      placeholder="Yo'nalish / Daraja"
+                      placeholder="Yönaliş / Daraja"
                       value={edu.degree}
                       onChange={(e) => {
                         const next = [...form.education];
@@ -771,7 +852,7 @@ export default function DeveloperCabinetPage() {
                 />
                 <input
                   className="h-11 border border-input rounded-xl px-3.5 text-sm bg-background"
-                  placeholder="Shaxsiy Portfolio sayt"
+                  placeholder="Şaxsiy Portfolio sayt"
                   value={form.portfolioUrl}
                   onChange={(e) => setF("portfolioUrl", e.target.value)}
                 />
@@ -784,7 +865,7 @@ export default function DeveloperCabinetPage() {
                   className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                  Rezyumeni saqlash
+                  Rezyumeni saqlaş
                 </button>
               </div>
             </div>
@@ -796,7 +877,7 @@ export default function DeveloperCabinetPage() {
           <div className="space-y-4">
             {applications.length === 0 ? (
               <div className="bg-card border border-border rounded-2xl p-10 text-center text-muted-foreground">
-                Hali birorta vakansiyaga ariza topshirmadingiz. &quot;Vakansiyalar&quot; bo&apos;limidan ariza yuborishingiz mumkin.
+                Hali birorta vakansiyaga ariza topşirmadingiz. &quot;Vakansiyalar&quot; bölimidan ariza yuborişingiz mumkin.
               </div>
             ) : (
               applications.map((app) => {
@@ -837,7 +918,7 @@ export default function DeveloperCabinetPage() {
                         <MessageSquare className="size-4 text-primary shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold text-primary block mb-0.5">
-                            Ish beruvchidan javob / xabar:
+                            Iş beruvçidan javob / xabar:
                           </span>
                           <p className="leading-relaxed whitespace-pre-wrap">{app.employerNote}</p>
                         </div>
@@ -893,7 +974,7 @@ export default function DeveloperCabinetPage() {
                 type="text"
                 value={jobSearch}
                 onChange={(e) => setJobSearch(e.target.value)}
-                placeholder="Vakansiya yoki kompaniya qidirish..."
+                placeholder="Vakansiya yoki kompaniya qidiriş..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm outline-none"
               />
             </div>
@@ -960,7 +1041,7 @@ export default function DeveloperCabinetPage() {
                           ? "✓ Ariza yuborilgan"
                           : applyingId === v.id
                           ? "Yuborilmoqda..."
-                          : "1 bosishda ariza"}
+                          : "1 bosişda ariza"}
                       </button>
                     </div>
                   </div>
@@ -969,6 +1050,8 @@ export default function DeveloperCabinetPage() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </main>
 
       {/* Vacancy Detail Modal */}
@@ -1106,14 +1189,14 @@ export default function DeveloperCabinetPage() {
 
                 {appliedJobIds.has(selectedVacancy.id) ? (
                   <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                    <CheckCircle2 className="size-4" /> Siz ushbu vakansiyaga ariza yuborgansiz.
+                    <CheckCircle2 className="size-4" /> Siz uşbu vakansiyaga ariza yuborgansiz.
                   </div>
                 ) : (
                   <div className="pt-4 border-t border-border space-y-3">
                     <textarea
                       value={applyCoverNote}
                       onChange={(e) => setApplyCoverNote(e.target.value)}
-                      placeholder="Ish beruvchiga qisqacha xabar (ixtiyoriy)..."
+                      placeholder="Iş beruvçiga qisqaça xabar (ixtiyoriy)..."
                       className="w-full border border-input rounded-xl p-3 text-sm h-20 resize-none bg-background outline-none focus:border-primary"
                     />
                     <button
@@ -1126,7 +1209,7 @@ export default function DeveloperCabinetPage() {
                         "Yuborilmoqda..."
                       ) : (
                         <>
-                          Ariza yuborish <Send className="size-4" />
+                          Ariza yuboriş <Send className="size-4" />
                         </>
                       )}
                     </button>

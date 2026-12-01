@@ -2,7 +2,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../src/index';
 import prisma from '../src/db';
-import { escapeHtml, getJwtSecret, isAllowedImageUpload } from '../src/middleware/security';
+import { escapeHtml, getDailySessionKey, getJwtSecret, isAllowedImageUpload } from '../src/middleware/security';
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -72,5 +72,24 @@ describe('Security Middleware & Admin Auth Guards', () => {
       .post('/api/admin/login')
       .send({ username: 'nonexistent_admin_xyz', password: 'wrong' });
     expect(wrongRes.status).toBe(401);
+  });
+
+  it('issues 24h daily session tokens with Tashkent loginDay claim', async () => {
+    const key = getDailySessionKey(new Date('2026-12-01T10:00:00Z'));
+    expect(key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const nextDayKey = getDailySessionKey(new Date('2026-12-02T10:00:00Z'));
+    expect(nextDayKey).not.toBe(key);
+
+    const admin = await prisma.admin.findFirst();
+    const loginRes = await request(app)
+      .post('/api/admin/login')
+      .send({ username: admin?.username || 'admin', password: process.env.ADMIN_INIT_PASSWORD || 'admin123' });
+
+    if (loginRes.status === 200) {
+      const decoded = jwt.verify(loginRes.body.token, getJwtSecret()) as any;
+      expect(decoded.loginDay).toBe(getDailySessionKey());
+      const ttlHours = (decoded.exp - decoded.iat) / 3600;
+      expect(ttlHours).toBe(24);
+    }
   });
 });

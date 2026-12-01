@@ -62,7 +62,7 @@ export default function Home() {
 
   const [currentImage, setCurrentImage] = useState(0);
   const [selectedFormat, setSelectedFormat] = useState<"Hammasi" | "Offline" | "Online">("Hammasi");
-  const [selectedCategory, setSelectedCategory] = useState("Barchasi");
+  const [selectedCategory, setSelectedCategory] = useState("Barçasi");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Lead Form states
@@ -93,7 +93,7 @@ export default function Home() {
 
   const handleSelectFormatAndScroll = (format: "Offline" | "Online") => {
     setSelectedFormat(format);
-    setSelectedCategory("Barchasi");
+    setSelectedCategory("Barçasi");
     const el = document.getElementById("courses-section");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
@@ -119,7 +119,7 @@ export default function Home() {
       return;
     }
     if (phone.length < 17) {
-      setFormError("Iltimos, telefon raqamini to'liq kiriting");
+      setFormError("Iltimos, telefon raqamini töliq kiriting");
       return;
     }
 
@@ -144,7 +144,7 @@ export default function Home() {
       setFormCourse("");
       setTimeout(() => setFormSuccess(false), 5000);
     } catch (err: any) {
-      setFormError(err.message || "Yuborishda xatolik yuz berdi");
+      setFormError(err.message || "Yuborişda xatolik yuz berdi");
     } finally {
       setFormLoading(false);
     }
@@ -158,30 +158,30 @@ export default function Home() {
   ];
 
   const fallbackCourses = [
-    { id: "f1", name: "Full-Stack Dasturlash", category: "Dasturlash", format: "Offline / Online", duration: `8 ${t("course_month")}`, price: "1 200 000", iconName: "Monitor", color: "#76C043", students: "180+", description: "Frontend va Backend texnologiyalarini noldan amaliy loyihalargacha o'rganing." },
-    { id: "f2", name: "Frontend React/Next.js", category: "Dasturlash", format: "Offline / Online", duration: `6 ${t("course_month")}`, price: "900 000", iconName: "Layout", color: "#4CAF50", students: "140+", description: "Zamonaviy veb-interfeyslar va SPA ilovalar yaratish." },
-    { id: "f3", name: "Backend Node.js", category: "Dasturlash", format: "Offline / Online", duration: `6 ${t("course_month")}`, price: "900 000", iconName: "Server", color: "#2E7D32", students: "120+", description: "Server arxitekturasi, REST API va ma'lumotlar bazalari bilan ishlash." },
-    { id: "f4", name: "Mobile Flutter", category: "Mobil", format: "Offline / Online", duration: `7 ${t("course_month")}`, price: "1 000 000", iconName: "Smartphone", color: "#0288D1", students: "90+", description: "iOS va Android uchun bitta kod bazasida mobil ilovalar." },
+    { id: "f1", name: "Full-Stack Dasturlaş", category: "Dasturlaş", format: "Offline / Online", duration: `8 ${t("course_month")}`, price: "1 200 000", iconName: "Monitor", color: "#009B96", students: "180+", description: "Frontend va Backend texnologiyalarini noldan amaliy loyihalargaça örganing." },
+    { id: "f2", name: "Frontend React/Next.js", category: "Dasturlaş", format: "Offline / Online", duration: `6 ${t("course_month")}`, price: "900 000", iconName: "Layout", color: "#0F52BA", students: "140+", description: "Zamonaviy veb-interfeyslar va SPA ilovalar yaratiş." },
+    { id: "f3", name: "Backend Node.js", category: "Dasturlaş", format: "Offline / Online", duration: `6 ${t("course_month")}`, price: "900 000", iconName: "Server", color: "#082567", students: "120+", description: "Server arxitekturasi, REST API va maʼlumotlar bazalari bilan işlaş." },
+    { id: "f4", name: "Mobile Flutter", category: "Mobil", format: "Offline / Online", duration: `7 ${t("course_month")}`, price: "1 000 000", iconName: "Smartphone", color: "#00B8AD", students: "90+", description: "iOS va Android uçun bitta kod bazasida mobil ilovalar." },
   ];
   const courses = dynamicCourses.length > 0 ? dynamicCourses : fallbackCourses;
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(courses.map((c) => c.category).filter(Boolean)));
-    return ["Barchasi", ...cats];
+    return ["Barçasi", ...cats];
   }, [courses]);
 
   const filteredCourses = useMemo(() => {
     return courses
       .filter((c) => matchesFormat(c.format, selectedFormat))
-      .filter((c) => selectedCategory === "Barchasi" || c.category === selectedCategory)
+      .filter((c) => selectedCategory === "Barçasi" || c.category === selectedCategory)
       .slice(0, 8);
   }, [courses, selectedFormat, selectedCategory]);
 
   const fallbackMentors = [
-    { id: 1, name: "Alisher", role: "Mobile Developer", tag: "Flutter & Dart", experience: "3+ yil", students: "120+", image: null, colorGradient: "from-[#76C043] to-[#4CAF50]" },
-    { id: 2, name: "Azizbek", role: "Full-Stack & DevOps", tag: "Front-end · Back-end", experience: "5+ yil", students: "200+", image: "/techer_1.jpg", colorGradient: "from-[#4CAF50] to-[#2E7D32]" },
-    { id: 3, name: "Sardor", role: "Data Scientist", tag: "Python & AI", experience: "4+ yil", students: "90+", image: null, colorGradient: "from-[#388E3C] to-[#1B5E20]" },
-    { id: 4, name: "Diyorbek", role: "UI/UX Designer", tag: "Figma & Design", experience: "4+ yil", students: "80+", image: null, colorGradient: "from-[#76C043] to-[#388E3C]" },
+    { id: 1, name: "Alişer", role: "Mobile Developer", tag: "Flutter & Dart", experience: "3+ yil", students: "120+", image: null, colorGradient: "from-[#009B96] to-[#0F52BA]" },
+    { id: 2, name: "Azizbek", role: "Full-Stack & DevOps", tag: "Front-end · Back-end", experience: "5+ yil", students: "200+", image: "/techer_1.jpg", colorGradient: "from-[#0F52BA] to-[#082567]" },
+    { id: 3, name: "Sardor", role: "Data Scientist", tag: "Python & AI", experience: "4+ yil", students: "90+", image: null, colorGradient: "from-[#00B8AD] to-[#0F52BA]" },
+    { id: 4, name: "Diyorbek", role: "UI/UX Designer", tag: "Figma & Design", experience: "4+ yil", students: "80+", image: null, colorGradient: "from-[#082567] to-[#009B96]" },
   ];
   const mentors = dynamicMentors.length > 0 ? dynamicMentors : fallbackMentors;
 
@@ -301,7 +301,7 @@ export default function Home() {
       </section>
 
       {/* ─── 2. OFFLINE & ONLINE FORMATS ─── */}
-      <section className="py-16 lg:py-20 bg-background border-b border-border/60">
+      <section className="py-16 lg:py-20 bg-background/55 border-b border-border/60">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
@@ -346,12 +346,12 @@ export default function Home() {
                 onClick={() => handleSelectFormatAndScroll("Offline")}
                 className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-secondary hover:bg-primary hover:text-white text-foreground font-bold text-sm inline-flex items-center gap-2 transition-colors"
               >
-                Offline kurslarni ko&apos;rish <ArrowRight className="size-4" />
+                Offline kurslarni köriş <ArrowRight className="size-4" />
               </button>
             </div>
 
             {/* Online Card */}
-            <div className="bg-slate-950 text-white border border-slate-800 rounded-2xl p-7 sm:p-9 flex flex-col justify-between">
+            <div className="bg-[#081A45] dark:bg-[#0D1528] text-white border border-primary/20 rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-lg">
               <div>
                 <div className="flex items-center justify-between gap-4 mb-5">
                   <div className="size-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
@@ -381,7 +381,7 @@ export default function Home() {
                 onClick={() => handleSelectFormatAndScroll("Online")}
                 className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-sm inline-flex items-center gap-2 transition-colors"
               >
-                Online kurslarni ko&apos;rish <ArrowRight className="size-4" />
+                Online kurslarni köriş <ArrowRight className="size-4" />
               </button>
             </div>
           </div>
@@ -389,7 +389,7 @@ export default function Home() {
       </section>
 
       {/* ─── 3. COURSES CATALOG (FORMAT + CATEGORY FILTERS) ─── */}
-      <section id="courses-section" className="py-16 lg:py-24 bg-background">
+      <section id="courses-section" className="py-16 lg:py-24 bg-background/50">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div>
@@ -397,7 +397,7 @@ export default function Home() {
                 {t("course_title_2")}
               </h2>
               <p className="text-muted-foreground mt-2 text-base">
-                Yo&apos;nalish va ta&apos;lim formatini tanlang
+                Yönaliş va taʼlim formatini tanlang
               </p>
             </div>
 
@@ -478,7 +478,7 @@ export default function Home() {
                     ) : (
                       <div
                         className="h-1.5 w-full"
-                        style={{ backgroundColor: course.color || "#76C043" }}
+                        style={{ backgroundColor: course.color || "#009B96" }}
                       />
                     )}
 
@@ -487,9 +487,9 @@ export default function Home() {
                         <div className="flex items-center gap-2.5">
                           <div
                             className="size-9 rounded-lg flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: (course.color || "#76C043") + "18" }}
+                            style={{ backgroundColor: (course.color || "#009B96") + "18" }}
                           >
-                            {renderCourseIcon(course.icon || course.iconName, course.color || "#76C043")}
+                            {renderCourseIcon(course.icon || course.iconName, course.color || "#009B96")}
                           </div>
                           <span className="text-xs font-medium text-muted-foreground">
                             {course.category}
@@ -541,17 +541,17 @@ export default function Home() {
           ) : (
             <div className="border border-border rounded-2xl p-10 text-center bg-secondary/20">
               <p className="font-bold text-foreground mb-2">
-                Bu filtr bo&apos;yicha kurs topilmadi
+                Bu filtr böyiça kurs topilmadi
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSelectedFormat("Hammasi");
-                  setSelectedCategory("Barchasi");
+                  setSelectedCategory("Barçasi");
                 }}
                 className="text-sm font-bold text-primary hover:underline"
               >
-                Barcha kurslarni ko&apos;rsatish
+                Barça kurslarni körsatiş
               </button>
             </div>
           )}
@@ -600,7 +600,7 @@ export default function Home() {
       </section>
 
       {/* ─── 5. DIRECTIONS MARQUEE ─── */}
-      <section className="py-12 bg-background border-b border-border/60">
+      <section className="py-12 bg-background/60 border-b border-border/60">
         <div className="container mx-auto px-4 lg:px-8 mb-4">
           <h3 className="text-center text-sm font-bold uppercase tracking-wider text-muted-foreground">
             {t("course_title_1")}
@@ -610,7 +610,7 @@ export default function Home() {
       </section>
 
       {/* ─── 6. ABOUT CENTER & GALLERY ─── */}
-      <section className="py-16 lg:py-24 bg-background">
+      <section className="py-16 lg:py-24 bg-background/50">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
@@ -709,7 +709,7 @@ export default function Home() {
                     ) : (
                       <div
                         className={`w-full h-full bg-gradient-to-br ${
-                          m.colorGradient || "from-[#76C043] to-[#2E7D32]"
+                          m.colorGradient || "from-[#009B96] to-[#0F52BA]"
                         } flex items-center justify-center`}
                       >
                         <span className="text-white font-black text-5xl">
@@ -743,7 +743,7 @@ export default function Home() {
       </section>
 
       {/* ─── 8. TESTIMONIALS ─── */}
-      <section className="py-16 lg:py-24 bg-slate-950 text-white">
+      <section className="py-16 lg:py-24 bg-[#081A45]/95 dark:bg-[#0B1222]/90 backdrop-blur-sm text-white">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-2xl mb-8">
             <h2 className="text-3xl md:text-4xl font-black text-white mb-3 tracking-tight">
@@ -772,7 +772,7 @@ export default function Home() {
                 href="/blog"
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline shrink-0"
               >
-                Barcha maqolalar <ArrowRight className="size-4" />
+                Barça maqolalar <ArrowRight className="size-4" />
               </Link>
             </div>
 
@@ -821,7 +821,7 @@ export default function Home() {
       )}
 
       {/* ─── 9. FAQ ACCORDION ─── */}
-      <section className="py-16 lg:py-20 bg-background">
+      <section className="py-16 lg:py-20 bg-background/55">
         <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
           <div className="mb-10">
             <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
@@ -910,7 +910,7 @@ export default function Home() {
               <div className="flex items-start gap-3.5">
                 <Clock className="size-5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase">Ish vaqti</div>
+                  <div className="text-xs font-semibold text-muted-foreground uppercase">Iş vaqti</div>
                   <p className="font-bold text-sm text-foreground mt-0.5">{siteWorkHours}</p>
                 </div>
               </div>
@@ -932,7 +932,7 @@ export default function Home() {
       </section>
 
       {/* ─── 11. CONTACT / REGISTRATION FORM ─── */}
-      <section id="contact-form" className="py-16 lg:py-24 bg-background border-t border-border/70">
+      <section id="contact-form" className="py-16 lg:py-24 bg-background/55 border-t border-border/70">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-card rounded-2xl overflow-hidden border border-border shadow-lg">
             {/* Left Image */}
@@ -953,7 +953,7 @@ export default function Home() {
             <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
               <h3 className="text-2xl font-black mb-1">{t("form_title")}</h3>
               <p className="text-muted-foreground text-sm mb-6">
-                Ma&apos;lumotlaringizni qoldiring, mutaxassisimiz siz bilan bog&apos;lanadi.
+                Maʼlumotlaringizni qoldiring, mutaxassisimiz siz bilan boğlanadi.
               </p>
 
               <form className="space-y-4" onSubmit={handleFormSubmit}>
@@ -1005,7 +1005,7 @@ export default function Home() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-muted-foreground uppercase">
-                      Ta&apos;lim formati
+                      Taʼlim formati
                     </label>
                     <div className="grid grid-cols-2 gap-2 h-11">
                       {(["Offline", "Online"] as const).map((fmt) => (
@@ -1031,7 +1031,7 @@ export default function Home() {
                 )}
                 {formSuccess && (
                   <p className="text-green-700 bg-green-50 border border-green-200 rounded-xl py-2.5 px-4 text-sm font-bold">
-                    So&apos;rovingiz yuborildi! Tez orada aloqaga chiqamiz.
+                    Sörovingiz yuborildi! Tez orada aloqaga çiqamiz.
                   </p>
                 )}
 

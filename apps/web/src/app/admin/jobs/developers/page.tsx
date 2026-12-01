@@ -36,7 +36,7 @@ const emptyDevForm = {
   graduateCourse: "",
   bio: "",
   skillsText: "",
-  languagesText: "O'zbek, Ingliz",
+  languagesText: "Özbek, Ingliz",
   telegram: "",
   github: "",
   linkedin: "",
@@ -138,7 +138,7 @@ export default function AdminJobsDevelopersPage() {
       const url = await uploadAdminImage(file);
       setForm((p: any) => ({ ...p, avatar: url }));
     } catch (err: any) {
-      showStatus("err", err.message || "Rasm yuklashda xatolik");
+      showStatus("err", err.message || "Rasm yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -188,10 +188,10 @@ export default function AdminJobsDevelopersPage() {
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
       setEditingId(null);
       await loadAll();
-      showStatus("ok", isNew ? "Yangi dasturchi qo'shildi!" : "Dasturchi profili yangilandi!");
+      showStatus("ok", isNew ? "Yangi dasturçi qöşildi!" : "Dasturçi profili yangilandi!");
     } catch (err: any) {
       showStatus("err", err.message);
     } finally {
@@ -211,20 +211,20 @@ export default function AdminJobsDevelopersPage() {
       showStatus(
         "ok",
         !d.isGraduate
-          ? "IT Center bitiruvchisi nishoni yoqildi"
-          : "IT Center bitiruvchisi nishoni olib tashlandi"
+          ? "IT Center bitiruvçisi nişoni yoqildi"
+          : "IT Center bitiruvçisi nişoni olib taşlandi"
       );
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Dasturchi akkaunti va CV ma'lumotlarini o'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Dasturçi akkaunti va CV maʼlumotlarini öçirişni tasdiqlaysizmi?")) return;
     const res = await adminFetch(`/api/jobs-portal/admin/developers/${id}`, {
       method: "DELETE",
     });
     if (res.ok) {
       setDevelopers((prev) => prev.filter((d) => d.id !== id));
-      showStatus("ok", "Dasturchi o'chirildi");
+      showStatus("ok", "Dasturçi öçirildi");
     }
   };
 
@@ -233,10 +233,10 @@ export default function AdminJobsDevelopersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
-            Dasturchilar Bazasi (CV)
+            Dasturçilar Bazasi (CV)
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Nomzodlarning rezyumelarini tahrirlash, IT Center bitiruvchisi statusini tasdiqlash va yangi dasturchi qo&apos;shish.
+            Nomzodlarning rezyumelarini tahrirlaş, IT Center bitiruvçisi statusini tasdiqlaş va yangi dasturçi qöşiş.
           </p>
         </div>
         <button
@@ -244,7 +244,7 @@ export default function AdminJobsDevelopersPage() {
           onClick={handleOpenNew}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 self-start"
         >
-          <Plus className="size-4" /> Yangi dasturchi
+          <Plus className="size-4" /> Yangi dasturçi
         </button>
       </div>
 
@@ -271,7 +271,7 @@ export default function AdminJobsDevelopersPage() {
           className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4"
         >
           <h2 className="text-lg font-black text-gray-900">
-            {editingId === -1 ? "Yangi dasturchi qo'shish" : "Dasturchi CV ma'lumotlarini tahrirlash"}
+            {editingId === -1 ? "Yangi dasturçi qöşiş" : "Dasturçi CV maʼlumotlarini tahrirlaş"}
           </h2>
 
           <div className="flex items-center gap-4">
@@ -299,7 +299,7 @@ export default function AdminJobsDevelopersPage() {
               />
             </div>
             <div className="text-xs text-gray-500">
-              Profil rasmini yuklash uchun chapdagi katakka bosing.
+              Profil rasmini yuklaş uçun çapdagi katakka bosing.
             </div>
           </div>
 
@@ -381,7 +381,7 @@ export default function AdminJobsDevelopersPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Ish formati
+                Iş formati
               </label>
               <select
                 value={form.format}
@@ -395,19 +395,19 @@ export default function AdminJobsDevelopersPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Kutilayotgan maosh
+                Kutilayotgan maoş
               </label>
               <input
                 value={form.expectedSalary}
                 onChange={(e) => setForm((p: any) => ({ ...p, expectedSalary: e.target.value }))}
-                placeholder="5 000 000 so'm"
+                placeholder="5 000 000 söm"
                 className="w-full h-11 border border-gray-200 rounded-xl px-3.5 text-sm bg-white"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Shahar
+                Şahar
               </label>
               <input
                 value={form.city}
@@ -450,7 +450,7 @@ export default function AdminJobsDevelopersPage() {
             </div>
             <div className="md:col-span-2 lg:col-span-3">
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Qisqacha bio
+                Qisqaça bio
               </label>
               <textarea
                 value={form.bio}
@@ -468,7 +468,7 @@ export default function AdminJobsDevelopersPage() {
                 onChange={(e) => setForm((p: any) => ({ ...p, isGraduate: e.target.checked }))}
                 className="accent-primary size-4"
               />
-              IT Center bitiruvchisi (Tasdiqlangan)
+              IT Center bitiruvçisi (Tasdiqlangan)
             </label>
             <label className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 cursor-pointer">
               <input
@@ -477,7 +477,7 @@ export default function AdminJobsDevelopersPage() {
                 onChange={(e) => setForm((p: any) => ({ ...p, isOpenToWork: e.target.checked }))}
                 className="accent-primary size-4"
               />
-              Ish izlamoqda (Katalogda ko&apos;rinsin)
+              Iş izlamoqda (Katalogda körinsin)
             </label>
           </div>
 
@@ -487,7 +487,7 @@ export default function AdminJobsDevelopersPage() {
               onClick={() => setEditingId(null)}
               className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm inline-flex items-center gap-1.5"
             >
-              <X className="size-4" /> Bekor qilish
+              <X className="size-4" /> Bekor qiliş
             </button>
             <button
               type="submit"
@@ -495,7 +495,7 @@ export default function AdminJobsDevelopersPage() {
               className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </form>
@@ -509,7 +509,7 @@ export default function AdminJobsDevelopersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Ism, email, lavozim yoki texnologiya bo'yicha qidirish..."
+            placeholder="Ism, email, lavozim yoki texnologiya böyiça qidiriş..."
             className="w-full h-10 pl-10 pr-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-primary"
           />
         </div>
@@ -518,10 +518,10 @@ export default function AdminJobsDevelopersPage() {
           onChange={(e) => setFilterMode(e.target.value)}
           className="h-10 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 bg-white"
         >
-          <option value="ALL">Barcha dasturchilar ({developers.length})</option>
-          <option value="graduates">Faqat IT Center bitiruvchilari</option>
-          <option value="open">Ish izlayotganlar</option>
-          <option value="closed">Ish qidirmayotganlar</option>
+          <option value="ALL">Barça dasturçilar ({developers.length})</option>
+          <option value="graduates">Faqat IT Center bitiruvçilari</option>
+          <option value="open">Iş izlayotganlar</option>
+          <option value="closed">Iş qidirmayotganlar</option>
         </select>
       </div>
 
@@ -531,7 +531,7 @@ export default function AdminJobsDevelopersPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400 text-sm">
-          Dasturchilar topilmadi.
+          Dasturçilar topilmadi.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -580,7 +580,7 @@ export default function AdminJobsDevelopersPage() {
                       }`}
                     >
                       <Award className="size-3" />
-                      {dev.isGraduate ? "Bitiruvchi ✓" : "Bitiruvchi qilish"}
+                      {dev.isGraduate ? "Bitiruvçi ✓" : "Bitiruvçi qiliş"}
                     </button>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
@@ -589,7 +589,7 @@ export default function AdminJobsDevelopersPage() {
                           : "bg-gray-100 text-gray-500"
                       }`}
                     >
-                      {dev.isOpenToWork ? "Ochiq" : "Yopiq"}
+                      {dev.isOpenToWork ? "Oçiq" : "Yopiq"}
                     </span>
                   </div>
 
@@ -620,14 +620,14 @@ export default function AdminJobsDevelopersPage() {
 
                 <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
                   <span className="font-bold text-gray-900">
-                    {dev.expectedSalary || "Kelishiladi"}
+                    {dev.expectedSalary || "Kelişiladi"}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setPreviewDev(dev)}
                       className="p-2 rounded-lg text-gray-600 hover:bg-gray-100"
-                      title="To'liq CV ko'rish"
+                      title="Töliq CV köriş"
                     >
                       <Eye className="size-4" />
                     </button>
@@ -635,7 +635,7 @@ export default function AdminJobsDevelopersPage() {
                       type="button"
                       onClick={() => handleOpenEdit(dev)}
                       className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                      title="Tahrirlash"
+                      title="Tahrirlaş"
                     >
                       <Edit2 className="size-4" />
                     </button>
@@ -643,7 +643,7 @@ export default function AdminJobsDevelopersPage() {
                       type="button"
                       onClick={() => handleDelete(dev.id)}
                       className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                      title="O'chirish"
+                      title="Öçiriş"
                     >
                       <Trash2 className="size-4" />
                     </button>

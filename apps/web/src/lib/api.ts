@@ -33,9 +33,37 @@ export class AdminAuthError extends Error {
   }
 }
 
+export function getLocalDayKey(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+export function setAdminSession(token: string) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("admin_token", token);
+  localStorage.setItem("admin_login_day", getLocalDayKey());
+}
+
+export function getAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const token = localStorage.getItem("admin_token");
+  if (!token) return null;
+  const loginDay = localStorage.getItem("admin_login_day");
+  if (loginDay && loginDay !== getLocalDayKey()) {
+    localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_login_day");
+    return null;
+  }
+  return token;
+}
+
 export function clearAdminSession() {
   if (typeof window !== "undefined") {
     localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_login_day");
     if (!window.location.pathname.startsWith("/admin/login")) {
       window.location.href = "/admin/login";
     }
@@ -46,8 +74,7 @@ export async function adminFetch(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("admin_token") : null;
+  const token = getAdminToken();
   if (!token) {
     clearAdminSession();
     throw new AdminAuthError();
@@ -88,7 +115,7 @@ export async function uploadAdminImage(file: File): Promise<string> {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || "Rasmni yuklashda xatolik yuz berdi");
+    throw new Error(data.error || "Rasmni yuklaşda xatolik yuz berdi");
   }
   return data.url as string;
 }

@@ -40,7 +40,7 @@ export default function ContactPage() {
       return;
     }
     if (phone.length < 17) {
-      setError("Iltimos, telefon raqamingizni to'liq kiriting");
+      setError("Iltimos, telefon raqamingizni töliq kiriting");
       return;
     }
 
@@ -56,7 +56,7 @@ export default function ContactPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Yuborishda xatolik");
+      if (!res.ok) throw new Error(data.error || "Yuborişda xatolik");
 
       setSuccess(true);
       setName("");
@@ -84,7 +84,7 @@ export default function ContactPage() {
             Biz bilan aloqa
           </h1>
           <p className="text-muted-foreground text-base md:text-lg">
-            Savollaringiz bormi yoki kurslarga yozilmoqchimisiz? Bizga yozing, tez orada siz bilan bog&apos;lanamiz.
+            Savollaringiz bormi yoki kurslarga yozilmoqçimisiz? Bizga yozing, tez orada siz bilan boğlanamiz.
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export default function ContactPage() {
                 <Clock className="size-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base mb-1">Ish vaqti</h3>
+                <h3 className="font-bold text-base mb-1">Iş vaqti</h3>
                 <p className="text-muted-foreground text-sm">{workHours}</p>
               </div>
             </div>
@@ -143,9 +143,9 @@ export default function ContactPage() {
 
           <div className="md:col-span-3 bg-card border border-border rounded-3xl p-8 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-emerald-400" />
-            <h3 className="text-2xl font-black mb-2">Bepul konsultatsiya olish</h3>
+            <h3 className="text-2xl font-black mb-2">Bepul konsultatsiya oliş</h3>
             <p className="text-sm text-muted-foreground mb-6">
-              Raqamingizni qoldiring — operatorimiz 15 daqiqa ichida bog&apos;lanadi.
+              Raqamingizni qoldiring — operatorimiz 15 daqiqa içida boğlanadi.
             </p>
 
             <form className="space-y-5" onSubmit={handleSubmit}>
@@ -186,7 +186,7 @@ export default function ContactPage() {
                     onChange={(e) => setCourse(e.target.value)}
                     className="w-full h-12 border border-input rounded-xl px-4 text-sm bg-background focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 cursor-pointer"
                   >
-                    <option value="">Yo&apos;nalishni tanlang...</option>
+                    <option value="">Yönalişni tanlang...</option>
                     {courses.map((c, idx) => (
                       <option key={c.id || idx} value={c.name}>
                         {c.name}
@@ -197,7 +197,7 @@ export default function ContactPage() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Ta&apos;lim formati
+                    Taʼlim formati
                   </label>
                   <div className="grid grid-cols-2 gap-2 h-12">
                     {(["Offline", "Online"] as const).map((fmt) => (
@@ -223,7 +223,7 @@ export default function ContactPage() {
               )}
               {success && (
                 <p className="text-green-600 bg-green-50 border border-green-200 rounded-xl py-2.5 px-4 text-sm font-bold text-center">
-                  So&apos;rovingiz muvaffaqiyatli yuborildi! Tez orada aloqaga chiqamiz.
+                  Sörovingiz muvaffaqiyatli yuborildi! Tez orada aloqaga çiqamiz.
                 </p>
               )}
 
@@ -236,13 +236,13 @@ export default function ContactPage() {
                   "Yuborilmoqda..."
                 ) : (
                   <>
-                    Yuborish <Send className="size-4" />
+                    Yuboriş <Send className="size-4" />
                   </>
                 )}
               </button>
 
               <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-primary" /> Ma&apos;lumotlaringiz maxfiy saqlanadi
+                <CheckCircle2 className="size-3.5 text-primary" /> Maʼlumotlaringiz maxfiy saqlanadi
               </p>
             </form>
           </div>

@@ -36,7 +36,7 @@ export function MatrixRain() {
         Math.floor(Math.random() * -(height / fontSize))
       );
 
-      ctx.fillStyle = "#020806";
+      ctx.fillStyle = "#040B1A";
       ctx.fillRect(0, 0, width, height);
     };
 
@@ -51,7 +51,7 @@ export function MatrixRain() {
       const height = window.innerHeight;
 
       // Subtle fade trail
-      ctx.fillStyle = "rgba(2, 8, 6, 0.08)";
+      ctx.fillStyle = "rgba(4, 11, 26, 0.08)";
       ctx.fillRect(0, 0, width, height);
 
       ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
@@ -63,13 +63,13 @@ export function MatrixRain() {
             MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
           const xPos = i * fontSize;
 
-          // Bright leading glyph, emerald/lime body
+          // Bright leading glyph, turquoise/sapphire body
           if (Math.random() > 0.88) {
-            ctx.fillStyle = "#bef264";
+            ctx.fillStyle = "#89ECDA";
           } else if (Math.random() > 0.45) {
-            ctx.fillStyle = "#4ade80";
+            ctx.fillStyle = "#00E0CD";
           } else {
-            ctx.fillStyle = "#16a34a";
+            ctx.fillStyle = "#0F52BA";
           }
 
           ctx.fillText(char, xPos, yPos);

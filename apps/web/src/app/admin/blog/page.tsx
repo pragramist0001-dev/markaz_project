@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { adminFetch, resolveImageUrl, uploadAdminImage } from "@/lib/api";
 
-const BLOG_CATEGORIES = ["Tadbirlar", "Yangiliklar", "Master-klass", "Maslahatlar", "Bitiruvchilar"];
+const BLOG_CATEGORIES = ["Tadbirlar", "Yangiliklar", "Master-klass", "Maslahatlar", "Bitiruvçilar"];
 
 const emptyForm = {
   title: "",
@@ -58,7 +58,7 @@ export default function AdminBlogPage() {
       const res = await adminFetch("/api/blog/admin/all");
       if (res.ok) setPosts(await res.json());
     } catch {
-      showStatus("error", "Blog postlarini yuklashda xatolik");
+      showStatus("error", "Blog postlarini yuklaşda xatolik");
     } finally {
       setLoading(false);
     }
@@ -74,9 +74,9 @@ export default function AdminBlogPage() {
     try {
       const url = await uploadAdminImage(file);
       setF("image", url);
-      showStatus("success", "Rasm yuklandi! Endi 'Saqlash' tugmasini bosing.");
+      showStatus("success", "Rasm yuklandi! Endi 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
-      showStatus("error", err.message || "Rasm yuklashda xatolik");
+      showStatus("error", err.message || "Rasm yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -101,25 +101,25 @@ export default function AdminBlogPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || err.error || "Saqlashda xatolik");
+        throw new Error(err.detail || err.error || "Saqlaşda xatolik");
       }
       setEditingId(null);
       await fetchPosts();
-      showStatus("success", isNew ? "Yangi maqola qo'shildi!" : "Maqola yangilandi!");
+      showStatus("success", isNew ? "Yangi maqola qöşildi!" : "Maqola yangilandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik");
+      showStatus("error", err.message || "Saqlaşda xatolik");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Ushbu maqolani o'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Uşbu maqolani öçirişni tasdiqlaysizmi?")) return;
     try {
       const res = await adminFetch(`/api/blog/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("O'chirishda xatolik");
+      if (!res.ok) throw new Error("Öçirişda xatolik");
       await fetchPosts();
-      showStatus("success", "Maqola o'chirildi");
+      showStatus("success", "Maqola öçirildi");
     } catch (err: any) {
       showStatus("error", err.message);
     }
@@ -193,7 +193,7 @@ export default function AdminBlogPage() {
       {editingId !== null && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
           <h2 className="text-xl font-black mb-6">
-            {editingId === -1 ? "Yangi Maqola / Tadbir" : `Tahrirlash: ${form.title}`}
+            {editingId === -1 ? "Yangi Maqola / Tadbir" : `Tahrirlaş: ${form.title}`}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -229,7 +229,7 @@ export default function AdminBlogPage() {
               <div className="flex-1 w-full space-y-3">
                 <div>
                   <label className="block text-xs font-bold text-gray-600 mb-1">
-                    Rasm URL (yoki chapdagi maydonga bosing)
+                    Rasm URL (yoki çapdagi maydonga bosing)
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -244,7 +244,7 @@ export default function AdminBlogPage() {
                         onClick={() => setF("image", "")}
                         className="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100"
                       >
-                        O&apos;chirish
+                        Öçiriş
                       </button>
                     )}
                   </div>
@@ -270,7 +270,7 @@ export default function AdminBlogPage() {
                       className="accent-green-600 size-4"
                     />
                     <span className="text-sm font-semibold text-green-700">
-                      Saytda ko&apos;rsatish (Chop etilgan)
+                      Saytda körsatiş (Chop etilgan)
                     </span>
                   </label>
                 </div>
@@ -283,12 +283,12 @@ export default function AdminBlogPage() {
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/20"
                 value={form.title || ""}
                 onChange={(e) => setF("title", e.target.value)}
-                placeholder="IT Centerda navbatdagi Hackathon bo'lib o'tdi"
+                placeholder="IT Centerda navbatdagi Hackathon bölib ötdi"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Bo&apos;lim (Kategoriya)</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Bölim (Kategoriya)</label>
               <select
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-primary/20"
                 value={form.category || "Tadbirlar"}
@@ -303,7 +303,7 @@ export default function AdminBlogPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Sana (Tadbir / Nashr sanasi)</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Sana (Tadbir / Naşr sanasi)</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                 value={form.eventDate || ""}
@@ -323,7 +323,7 @@ export default function AdminBlogPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">O&apos;qish vaqti</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Öqiş vaqti</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                 value={form.readTime || ""}
@@ -334,19 +334,19 @@ export default function AdminBlogPage() {
 
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                Qisqa tavsif (Karta ko&apos;rinishida chiqadi)
+                Qisqa tavsif (Karta körinişida çiqadi)
               </label>
               <textarea
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm h-20 resize-none outline-none focus:ring-2 focus:ring-primary/20"
                 value={form.excerpt || ""}
                 onChange={(e) => setF("excerpt", e.target.value)}
-                placeholder="Tadbir yoki maqola haqida 1-2 jumlalik qisqa ma'lumot..."
+                placeholder="Tadbir yoki maqola haqida 1-2 jumlalik qisqa maʼlumot..."
               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                To&apos;liq maqola matni
+                Töliq maqola matni
               </label>
               <textarea
                 className="w-full border border-gray-200 rounded-xl p-3 text-sm h-52 outline-none focus:ring-2 focus:ring-primary/20"
@@ -370,7 +370,7 @@ export default function AdminBlogPage() {
               className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </div>
@@ -392,7 +392,7 @@ export default function AdminBlogPage() {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-semibold">
-                  Rasm yo&apos;q
+                  Rasm yöq
                 </div>
               )}
               <div className="absolute top-3 left-3 flex gap-1.5">
@@ -407,7 +407,7 @@ export default function AdminBlogPage() {
               </div>
               {!post.isPublished && (
                 <span className="absolute bottom-3 left-3 text-[10px] font-bold bg-gray-900/80 text-white px-2.5 py-1 rounded-md">
-                  Qoralama (Yashirin)
+                  Qoralama (Yaşirin)
                 </span>
               )}
             </div>
@@ -422,14 +422,14 @@ export default function AdminBlogPage() {
                   <button
                     onClick={() => startEdit(post)}
                     className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
-                    title="Tahrirlash"
+                    title="Tahrirlaş"
                   >
                     <Edit2 className="size-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(post.id)}
                     className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                    title="O'chirish"
+                    title="Öçiriş"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -448,7 +448,7 @@ export default function AdminBlogPage() {
                   <Clock className="size-3.5" /> {post.readTime}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Eye className="size-3.5" /> {post.views || 0} ko&apos;rilgan
+                  <Eye className="size-3.5" /> {post.views || 0} körilgan
                 </span>
               </div>
             </div>
@@ -458,7 +458,7 @@ export default function AdminBlogPage() {
 
       {posts.length === 0 && !editingId && (
         <div className="p-10 text-center text-gray-400 bg-white rounded-2xl border">
-          Hali blog maqolalari yo&apos;q. &quot;Yangi maqola / tadbir&quot; tugmasini bosing.
+          Hali blog maqolalari yöq. &quot;Yangi maqola / tadbir&quot; tugmasini bosing.
         </div>
       )}
     </div>

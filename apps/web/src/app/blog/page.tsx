@@ -17,7 +17,7 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCat, setActiveCat] = useState("Barchasi");
+  const [activeCat, setActiveCat] = useState("Barçasi");
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/blog`, { cache: "no-store" })
@@ -31,13 +31,13 @@ export default function BlogPage() {
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(posts.map((p) => p.category).filter(Boolean)));
-    return ["Barchasi", ...cats];
+    return ["Barçasi", ...cats];
   }, [posts]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return posts.filter((p) => {
-      const matchCat = activeCat === "Barchasi" || p.category === activeCat;
+      const matchCat = activeCat === "Barçasi" || p.category === activeCat;
       const matchSearch =
         !q ||
         p.title?.toLowerCase().includes(q) ||
@@ -47,7 +47,7 @@ export default function BlogPage() {
   }, [posts, activeCat, searchQuery]);
 
   const showFeatured =
-    activeCat === "Barchasi" && !searchQuery.trim() && filtered.length > 0;
+    activeCat === "Barçasi" && !searchQuery.trim() && filtered.length > 0;
   const featuredPost = showFeatured
     ? filtered.find((p) => p.isFeatured) || filtered[0]
     : null;
@@ -65,7 +65,7 @@ export default function BlogPage() {
               Blog va Tadbirlar
             </h1>
             <p className="text-muted-foreground text-base max-w-2xl">
-              Markazimizdagi tadbirlar, Hackathon va Demo Day hisobotlari, yangiliklar hamda IT sohasi bo&apos;yicha foydali maqolalar.
+              Markazimizdagi tadbirlar, Hackathon va Demo Day hisobotlari, yangiliklar hamda IT sohasi böyiça foydali maqolalar.
             </p>
           </div>
 
@@ -73,7 +73,7 @@ export default function BlogPage() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Maqola yoki tadbir qidirish..."
+              placeholder="Maqola yoki tadbir qidiriş..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm"
@@ -108,18 +108,18 @@ export default function BlogPage() {
             <Newspaper className="size-10 text-muted-foreground mx-auto mb-3 opacity-60" />
             <h3 className="text-xl font-bold mb-1">Maqolalar topilmadi</h3>
             <p className="text-sm text-muted-foreground mb-5">
-              Boshqa bo&apos;limni tanlang yoki qidiruv so&apos;zini o&apos;zgartiring.
+              Boşqa bölimni tanlang yoki qidiruv sözini özgartiring.
             </p>
-            {(activeCat !== "Barchasi" || searchQuery) && (
+            {(activeCat !== "Barçasi" || searchQuery) && (
               <button
                 type="button"
                 onClick={() => {
-                  setActiveCat("Barchasi");
+                  setActiveCat("Barçasi");
                   setSearchQuery("");
                 }}
                 className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm"
               >
-                Barchasini ko&apos;rsatish
+                Barçasini körsatiş
               </button>
             )}
           </div>
@@ -179,7 +179,7 @@ export default function BlogPage() {
                       {featuredPost.author}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary group-hover:gap-2.5 transition-all">
-                      Batafsil o&apos;qish <ArrowRight className="size-4" />
+                      Batafsil öqiş <ArrowRight className="size-4" />
                     </span>
                   </div>
                 </div>

@@ -31,28 +31,28 @@ const IconMap: Record<string, any> = {
 };
 
 const FALLBACK_COURSES = [
-  { id: "f1", name: "Full-Stack Dasturlash", category: "Dasturlash", format: "Offline / Online", duration: "8 oy", price: "1 200 000", iconName: "Monitor", color: "#76C043", students: "180+", description: "Noldan boshlab professional darajagacha o'rganing.", isNewCourse: false, isNewGroup: true },
-  { id: "f2", name: "Frontend React/Next.js", category: "Dasturlash", format: "Offline / Online", duration: "6 oy", price: "900 000", iconName: "Layout", color: "#4CAF50", students: "140+", description: "Zamonaviy frontend texnologiyalarini o'rganish.", isNewCourse: false, isNewGroup: false },
-  { id: "f3", name: "Backend Node.js", category: "Dasturlash", format: "Offline / Online", duration: "6 oy", price: "900 000", iconName: "Server", color: "#2E7D32", students: "120+", description: "Server tomonlama dasturlash va API yaratish.", isNewCourse: false, isNewGroup: true },
-  { id: "f4", name: "Mobile Flutter", category: "Mobil", format: "Offline / Online", duration: "7 oy", price: "1 000 000", iconName: "Smartphone", color: "#388E3C", students: "90+", description: "iOS va Android ilovalarini bitta kod bilan yaratish.", isNewCourse: false, isNewGroup: false },
+  { id: "f1", name: "Full-Stack Dasturlaş", category: "Dasturlaş", format: "Offline / Online", duration: "8 oy", price: "1 200 000", iconName: "Monitor", color: "#009B96", students: "180+", description: "Noldan boşlab professional darajagaça örganing.", isNewCourse: false, isNewGroup: true },
+  { id: "f2", name: "Frontend React/Next.js", category: "Dasturlaş", format: "Offline / Online", duration: "6 oy", price: "900 000", iconName: "Layout", color: "#0F52BA", students: "140+", description: "Zamonaviy frontend texnologiyalarini örganiş.", isNewCourse: false, isNewGroup: false },
+  { id: "f3", name: "Backend Node.js", category: "Dasturlaş", format: "Offline / Online", duration: "6 oy", price: "900 000", iconName: "Server", color: "#082567", students: "120+", description: "Server tomonlama dasturlaş va API yaratiş.", isNewCourse: false, isNewGroup: true },
+  { id: "f4", name: "Mobile Flutter", category: "Mobil", format: "Offline / Online", duration: "7 oy", price: "1 000 000", iconName: "Smartphone", color: "#00B8AD", students: "90+", description: "iOS va Android ilovalarini bitta kod bilan yaratiş.", isNewCourse: false, isNewGroup: false },
 ];
 
 export default function CoursesPage() {
   const { courses: dbCourses, loading } = useSiteData();
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("Barchasi");
+  const [activeFilter, setActiveFilter] = useState("Barçasi");
   const [formatFilter, setFormatFilter] = useState<"Hammasi" | "Offline" | "Online">("Hammasi");
 
   const courses = dbCourses.length > 0 ? dbCourses : FALLBACK_COURSES;
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(courses.map((c) => c.category).filter(Boolean)));
-    return ["Barchasi", ...cats];
+    return ["Barçasi", ...cats];
   }, [courses]);
 
   const filtered = courses.filter((c) => {
     const matchSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchCat = activeFilter === "Barchasi" || c.category === activeFilter;
+    const matchCat = activeFilter === "Barçasi" || c.category === activeFilter;
     const fmt = (c.format || "Offline / Online").toLowerCase();
     const matchFmt = formatFilter === "Hammasi" || fmt.includes(formatFilter.toLowerCase());
     return matchSearch && matchCat && matchFmt;
@@ -65,10 +65,10 @@ export default function CoursesPage() {
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 gap-5">
           <div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2">
-              Barcha Kurslar
+              Barça Kurslar
             </h1>
             <p className="text-muted-foreground text-base">
-              Offline (markazda) va Online (masofaviy) formatdagi o&apos;quv dasturlarimiz
+              Offline (markazda) va Online (masofaviy) formatdagi öquv dasturlarimiz
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
@@ -154,7 +154,7 @@ export default function CoursesPage() {
                   ) : (
                     <div
                       className="h-1.5 w-full"
-                      style={{ backgroundColor: course.color || "#76C043" }}
+                      style={{ backgroundColor: course.color || "#009B96" }}
                     />
                   )}
 
@@ -163,9 +163,9 @@ export default function CoursesPage() {
                       <div className="flex items-center gap-2.5">
                         <div
                           className="size-10 rounded-xl flex items-center justify-center"
-                          style={{ backgroundColor: (course.color || "#76C043") + "18" }}
+                          style={{ backgroundColor: (course.color || "#009B96") + "18" }}
                         >
-                          <Icon className="size-5" style={{ color: course.color || "#76C043" }} />
+                          <Icon className="size-5" style={{ color: course.color || "#009B96" }} />
                         </div>
                         <span className="text-xs font-semibold text-muted-foreground">
                           {course.category}
@@ -181,7 +181,7 @@ export default function CoursesPage() {
                       {course.name}
                     </h3>
                     <p className="text-muted-foreground text-sm mb-5 line-clamp-2 flex-1">
-                      {course.description || "Noldan boshlab professional darajagacha o'rganing."}
+                      {course.description || "Noldan boşlab professional darajagaça örganing."}
                     </p>
 
                     <div className="flex items-center justify-between text-xs font-medium text-muted-foreground mb-4 pt-3 border-t border-border/60">
@@ -197,7 +197,7 @@ export default function CoursesPage() {
                       <div>
                         <div className="font-black text-foreground text-lg">
                           {course.price}{" "}
-                          <span className="text-xs font-normal text-muted-foreground">so&apos;m/oy</span>
+                          <span className="text-xs font-normal text-muted-foreground">söm/oy</span>
                         </div>
                       </div>
                       <ChevronRight className="size-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
@@ -209,19 +209,19 @@ export default function CoursesPage() {
           </div>
         ) : (
           <div className="text-center py-16 bg-card rounded-2xl border border-border">
-            <h3 className="text-xl font-bold mb-2">Hech narsa topilmadi</h3>
+            <h3 className="text-xl font-bold mb-2">Heç narsa topilmadi</h3>
             <p className="text-muted-foreground mb-5 text-sm">
-              Boshqa so&apos;z bilan qidirib ko&apos;ring yoki filterni tozalang.
+              Boşqa söz bilan qidirib köring yoki filterni tozalang.
             </p>
             <button
               onClick={() => {
                 setSearchQuery("");
-                setActiveFilter("Barchasi");
+                setActiveFilter("Barçasi");
                 setFormatFilter("Hammasi");
               }}
               className="px-6 py-2.5 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
             >
-              Filterni tozalash
+              Filterni tozalaş
             </button>
           </div>
         )}

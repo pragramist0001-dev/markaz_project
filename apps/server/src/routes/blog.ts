@@ -122,7 +122,7 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
     });
     res.json(post);
   } catch (error: any) {
-    res.status(500).json({ error: 'Maqola yaratishda xatolik', detail: error.message });
+    res.status(500).json({ error: 'Maqola yaratişda xatolik', detail: error.message });
   }
 });
 
@@ -164,7 +164,7 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
     res.json(post);
   } catch (error: any) {
     if (error?.code === 'P2025') return res.status(404).json({ error: 'Maqola topilmadi' });
-    res.status(500).json({ error: 'Maqolani yangilashda xatolik', detail: error.message });
+    res.status(500).json({ error: 'Maqolani yangilaşda xatolik', detail: error.message });
   }
 });
 
@@ -177,7 +177,7 @@ router.delete('/:id', authenticateAdmin, async (req: any, res: any) => {
     res.json({ success: true });
   } catch (error: any) {
     if (error?.code === 'P2025') return res.status(404).json({ error: 'Maqola topilmadi' });
-    res.status(500).json({ error: 'Maqolani o\'chirishda xatolik' });
+    res.status(500).json({ error: 'Maqolani öçirişda xatolik' });
   }
 });
 

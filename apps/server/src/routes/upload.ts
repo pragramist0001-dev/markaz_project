@@ -36,7 +36,7 @@ const upload = multer({
     if (isAllowedImageUpload(file.originalname || '', file.mimetype || '')) {
       cb(null, true);
     } else {
-      cb(new Error('Faqat xavfsiz rasm fayllarini yuklash mumkin (JPG, PNG, WEBP, GIF)'));
+      cb(new Error('Faqat xavfsiz rasm fayllarini yuklaş mumkin (JPG, PNG, WEBP, GIF)'));
     }
   }
 });
@@ -44,7 +44,7 @@ const upload = multer({
 router.post('/', authenticateAdmin, (req, res) => {
   upload.single('file')(req, res, (err: any) => {
     if (err) {
-      res.status(400).json({ error: err.message || 'Faylni yuklashda xatolik' });
+      res.status(400).json({ error: err.message || 'Faylni yuklaşda xatolik' });
       return;
     }
     if (!req.file) {

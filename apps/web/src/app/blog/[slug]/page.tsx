@@ -82,7 +82,7 @@ export default function BlogDetailPage() {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="text-2xl font-black">Maqola topilmadi</h1>
         <Link href="/blog" className="text-primary font-bold hover:underline">
-          Blog sahifasiga qaytish
+          Blog sahifasiga qaytiş
         </Link>
       </div>
     );
@@ -97,7 +97,7 @@ export default function BlogDetailPage() {
           href="/blog"
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary mb-8 transition-colors"
         >
-          <ArrowLeft className="size-4" /> Barcha maqolalarga qaytish
+          <ArrowLeft className="size-4" /> Barça maqolalarga qaytiş
         </Link>
 
         {/* Meta */}
@@ -115,7 +115,7 @@ export default function BlogDetailPage() {
           </span>
           <span className="text-muted-foreground flex items-center gap-1.5">
             <Eye className="size-3.5" />
-            {post.views || 0} marta o&apos;qilgan
+            {post.views || 0} marta öqilgan
           </span>
         </div>
 
@@ -158,17 +158,17 @@ export default function BlogDetailPage() {
         <div className="mt-12 p-7 sm:p-9 rounded-2xl bg-secondary/50 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <h3 className="text-xl font-black text-foreground mb-1">
-              IT sohasini o&apos;rganishni boshlamoqchimisiz?
+              IT sohasini örganişni boşlamoqçimisiz?
             </h3>
             <p className="text-sm text-muted-foreground">
-              Offline yoki Online kurslarimizga ro&apos;yxatdan o&apos;tib bepul konsultatsiya oling.
+              Offline yoki Online kurslarimizga röyxatdan ötib bepul konsultatsiya oling.
             </p>
           </div>
           <Link
             href="/#contact-form"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 shrink-0"
           >
-            Kursga yozilish <ArrowRight className="size-4" />
+            Kursga yoziliş <ArrowRight className="size-4" />
           </Link>
         </div>
       </article>
@@ -177,12 +177,12 @@ export default function BlogDetailPage() {
       {related.length > 0 && (
         <section className="container max-w-5xl mx-auto px-4 mt-16 pt-12 border-t border-border">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-black tracking-tight">Boshqa maqola va tadbirlar</h2>
+            <h2 className="text-2xl font-black tracking-tight">Boşqa maqola va tadbirlar</h2>
             <Link
               href="/blog"
               className="text-sm font-bold text-primary hover:underline inline-flex items-center gap-1"
             >
-              Barchasi <ArrowRight className="size-4" />
+              Barçasi <ArrowRight className="size-4" />
             </Link>
           </div>
 

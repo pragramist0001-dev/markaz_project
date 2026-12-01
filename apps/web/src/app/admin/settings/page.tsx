@@ -24,7 +24,7 @@ import {
   Bot,
   ListChecks,
 } from "lucide-react";
-import { adminFetch, resolveImageUrl, uploadAdminImage } from "@/lib/api";
+import { adminFetch, resolveImageUrl, setAdminSession, uploadAdminImage } from "@/lib/api";
 import {
   DEFAULT_DIRECTIONS,
   DEFAULT_FAQS,
@@ -49,7 +49,7 @@ const HERO_IMAGE_FIELDS: ImageFieldConfig[] = [
 ];
 
 const SECTION_IMAGE_FIELDS: ImageFieldConfig[] = [
-  { key: "site_logo", label: "Markaz Logotipi", hint: "Header, Footer va Loaderda ko'rinadi" },
+  { key: "site_logo", label: "Markaz Logotipi", hint: "Header, Footer va Loaderda körinadi" },
   { key: "about_image_1", label: "Markaz Haqida: 1-rasm" },
   { key: "about_image_2", label: "Markaz Haqida: 2-rasm" },
   { key: "about_image_3", label: "Markaz Haqida: 3-rasm" },
@@ -63,7 +63,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: "images", label: "Brend & Rasmlar", icon: ImageIcon },
   { key: "contact", label: "Statistika & Kontakt", icon: Phone },
   { key: "formats", label: "Offline / Online", icon: Layers },
-  { key: "process", label: "Jarayon & Yo'nalishlar", icon: ListChecks },
+  { key: "process", label: "Jarayon & Yönalişlar", icon: ListChecks },
   { key: "faqs", label: "Savol-Javob (FAQ)", icon: HelpCircle },
   { key: "security", label: "Telegram & Parol", icon: Lock },
 ];
@@ -114,7 +114,7 @@ export default function AdminSettings() {
         setSettings((prev) => ({ ...prev, ...cleaned }));
       }
     } catch {
-      showStatus("error", "Sozlamalarni yuklashda xatolik yuz berdi");
+      showStatus("error", "Sozlamalarni yuklaşda xatolik yuz berdi");
     } finally {
       setLoading(false);
     }
@@ -129,12 +129,12 @@ export default function AdminSettings() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Saqlashda xatolik");
+        throw new Error(err.error || "Saqlaşda xatolik");
       }
       await refreshSiteData();
-      showStatus("success", "Barcha sozlamalar va bo'limlar saqlandi!");
+      showStatus("success", "Barça sozlamalar va bölimlar saqlandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik yuz berdi");
+      showStatus("error", err.message || "Saqlaşda xatolik yuz berdi");
     } finally {
       setSaving(false);
     }
@@ -153,14 +153,14 @@ export default function AdminSettings() {
         body: JSON.stringify({ value: uploadedPath }),
       });
       if (!saveRes.ok) {
-        throw new Error("Rasm yuklandi, lekin bazaga saqlashda xatolik yuz berdi");
+        throw new Error("Rasm yuklandi, lekin bazaga saqlaşda xatolik yuz berdi");
       }
       setSettings((prev) => ({ ...prev, [key]: uploadedPath }));
       setImgErrors((prev) => ({ ...prev, [key]: false }));
       await refreshSiteData();
       showStatus("success", "Rasm yuklandi va saytga saqlandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Rasmni yuklashda xatolik yuz berdi");
+      showStatus("error", err.message || "Rasmni yuklaşda xatolik yuz berdi");
     } finally {
       setUploadingKey(null);
     }
@@ -180,10 +180,10 @@ export default function AdminSettings() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || "Parolni yangilashda xatolik");
+        throw new Error(data.error || "Parolni yangilaşda xatolik");
       }
       if (data.token) {
-        localStorage.setItem("admin_token", data.token);
+        setAdminSession(data.token);
       }
       setCredForm({ currentPassword: "", newUsername: "", newPassword: "" });
       showStatus("success", "Admin login/paroli muvaffaqiyatli yangilandi!");
@@ -256,7 +256,7 @@ export default function AdminSettings() {
               onClick={() => resetToDefault(key)}
               className="text-xs text-gray-500 hover:text-primary flex items-center gap-1 font-medium"
             >
-              <RotateCcw className="size-3" /> Qaytarish
+              <RotateCcw className="size-3" /> Qaytariş
             </button>
           )}
         </div>
@@ -280,7 +280,7 @@ export default function AdminSettings() {
             <div className="text-center p-4 text-gray-400">
               <ImageIcon className="size-8 mx-auto mb-1 opacity-50" />
               <span className="text-xs font-medium block">
-                {hasError ? "Rasm yuklanmadi — yangisini tanlang" : "Rasm tanlash uchun bosing"}
+                {hasError ? "Rasm yuklanmadi — yangisini tanlang" : "Rasm tanlaş uçun bosing"}
               </span>
             </div>
           )}
@@ -298,7 +298,7 @@ export default function AdminSettings() {
             ) : (
               <>
                 <Upload className="size-7" />
-                <span className="text-xs font-bold">Yangi rasm yuklash</span>
+                <span className="text-xs font-bold">Yangi rasm yuklaş</span>
               </>
             )}
           </div>
@@ -330,7 +330,7 @@ export default function AdminSettings() {
         <div>
           <h1 className="text-3xl font-black text-gray-900">Sayt Sozlamalari</h1>
           <p className="text-gray-500 mt-1">
-            Saytdagi barcha rasmlar, kontaktlar, Offline/Online matnlar, FAQ va xavfsizlikni boshqaring.
+            Saytdagi barça rasmlar, kontaktlar, Offline/Online matnlar, FAQ va xavfsizlikni boşqaring.
           </p>
         </div>
         <button
@@ -339,7 +339,7 @@ export default function AdminSettings() {
           className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-primary/25 transition-all disabled:opacity-50 shrink-0"
         >
           {saving ? <Loader2 className="size-5 animate-spin" /> : <Save className="size-5" />}
-          Hammasini saqlash
+          Hammasini saqlaş
         </button>
       </div>
 
@@ -387,7 +387,7 @@ export default function AdminSettings() {
       {activeTab === "images" && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="text-lg font-black text-gray-900 mb-4">Asosiy Brend Ma&apos;lumotlari</h2>
+            <h2 className="text-lg font-black text-gray-900 mb-4">Asosiy Brend Maʼlumotlari</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-gray-600 mb-1">Markaz nomi (Loader & SEO)</label>
@@ -398,12 +398,12 @@ export default function AdminSettings() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-600 mb-1">Markaz shiori (Footer)</label>
+                <label className="block text-xs font-bold text-gray-600 mb-1">Markaz şiori (Footer)</label>
                 <input
                   className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                   value={settings.site_slogan || ""}
                   onChange={(e) => set("site_slogan", e.target.value)}
-                  placeholder="Kelajak kasblarini biz bilan o'rganing!"
+                  placeholder="Kelajak kasblarini biz bilan örganing!"
                 />
               </div>
               <div>
@@ -434,7 +434,7 @@ export default function AdminSettings() {
               <Award className="size-5 text-primary" /> Logo, Markaz & Sertifikat Rasmlari
             </h2>
             <p className="text-xs text-gray-500 mb-5">
-              Logo, markaz suratlari, ariza formasi va sertifikat rasmlarini shu yerdan almashtiring.
+              Logo, markaz suratlari, ariza formasi va sertifikat rasmlarini şu yerdan almaştiring.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {SECTION_IMAGE_FIELDS.map(renderImageCard)}
@@ -448,7 +448,7 @@ export default function AdminSettings() {
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-xl font-black text-gray-900 mb-5 flex items-center gap-2">
-              <BarChart2 className="size-5 text-primary" /> Statistikalar (Bosh sahifa & Haqida)
+              <BarChart2 className="size-5 text-primary" /> Statistikalar (Boş sahifa & Haqida)
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
@@ -466,7 +466,7 @@ export default function AdminSettings() {
                     className="w-full border border-gray-200 bg-white rounded-lg p-2 text-sm text-center focus:ring-2 focus:ring-primary/20 outline-none"
                     value={settings[`stat_${i}_label`] || ""}
                     onChange={(e) => set(`stat_${i}_label`, e.target.value)}
-                    placeholder="Bitiruvchilar"
+                    placeholder="Bitiruvçilar"
                   />
                 </div>
               ))}
@@ -476,14 +476,14 @@ export default function AdminSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h2 className="text-xl font-black text-gray-900 mb-5 flex items-center gap-2">
-                <Phone className="size-5 text-primary" /> Kontakt Ma&apos;lumotlari
+                <Phone className="size-5 text-primary" /> Kontakt Maʼlumotlari
               </h2>
               <div className="space-y-4">
                 {[
                   { key: "site_phone", label: "Telefon raqam", icon: Phone, placeholder: "+998 93 117 58 47" },
                   { key: "site_email", label: "Email manzil", icon: Mail, placeholder: "info@itcenter.uz" },
-                  { key: "site_address", label: "Manzil", icon: MapPin, placeholder: "Termiz shahri..." },
-                  { key: "site_work_hours", label: "Ish vaqti", icon: Clock, placeholder: "Dush - Shan: 09:00 - 21:00" },
+                  { key: "site_address", label: "Manzil", icon: MapPin, placeholder: "Termiz şahri..." },
+                  { key: "site_work_hours", label: "Iş vaqti", icon: Clock, placeholder: "Duş - Şan: 09:00 - 21:00" },
                   { key: "site_map_src", label: "Xarita URL (Yandex maps embed)", icon: MapPin, placeholder: "https://yandex.uz/map-widget/..." },
                 ].map(({ key, label, icon: Icon, placeholder }) => (
                   <div key={key} className="flex items-center gap-3">
@@ -510,10 +510,10 @@ export default function AdminSettings() {
               </h2>
               <div className="space-y-4">
                 {[
-                  { key: "support_telegram", label: "Savollar uchun Admin Telegram (@username yoki URL)", placeholder: "@it_park_surxondaryo" },
+                  { key: "support_telegram", label: "Savollar uçun Admin Telegram (@username yoki URL)", placeholder: "@it_park_surxondaryo" },
                   { key: "social_telegram", label: "Telegram kanal / guruh URL", placeholder: "https://t.me/..." },
-                  { key: "social_instagram", label: "Instagram sahifa URL", placeholder: "https://instagram.com/..." },
-                  { key: "social_youtube", label: "YouTube kanal URL", placeholder: "https://youtube.com/..." },
+                  { key: "social_instagram", label: "Instagram sahifa URL", placeholder: "https://www.instagram.com/ict.uzbekistan/" },
+                  { key: "social_youtube", label: "YouTube kanal URL", placeholder: "https://youtube.com/@ictuzbekistan?si=5i_D-AC_Ws99hlNo" },
                 ].map(({ key, label, placeholder }) => (
                   <div key={key}>
                     <label className="block text-xs font-bold text-gray-700 mb-1">{label}</label>
@@ -535,7 +535,7 @@ export default function AdminSettings() {
       {activeTab === "formats" && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="text-lg font-black text-gray-900 mb-4">Bo&apos;lim sarlavhasi</h2>
+            <h2 className="text-lg font-black text-gray-900 mb-4">Bölim sarlavhasi</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-gray-600 mb-1">Sarlavha</label>
@@ -561,7 +561,7 @@ export default function AdminSettings() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
               <h3 className="text-lg font-black text-gray-900">Offline Karta</h3>
               <div>
-                <label className="block text-xs font-bold text-gray-600 mb-1">Kichik yorliq (Badge)</label>
+                <label className="block text-xs font-bold text-gray-600 mb-1">Kiçik yorliq (Badge)</label>
                 <input
                   className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none"
                   value={settings.offline_badge || ""}
@@ -598,7 +598,7 @@ export default function AdminSettings() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
               <h3 className="text-lg font-black text-gray-900">Online Karta</h3>
               <div>
-                <label className="block text-xs font-bold text-gray-600 mb-1">Kichik yorliq (Badge)</label>
+                <label className="block text-xs font-bold text-gray-600 mb-1">Kiçik yorliq (Badge)</label>
                 <input
                   className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none"
                   value={settings.online_badge || ""}
@@ -638,7 +638,7 @@ export default function AdminSettings() {
       {activeTab === "process" && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
-            <h2 className="text-xl font-black text-gray-900">Ta&apos;lim jarayoni (4 bosqich)</h2>
+            <h2 className="text-xl font-black text-gray-900">Taʼlim jarayoni (4 bosqiç)</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-gray-600 mb-1">Sarlavha</label>
@@ -685,7 +685,7 @@ export default function AdminSettings() {
                   <input
                     className="w-full border border-gray-200 bg-white rounded-lg p-2 text-sm font-bold"
                     value={st.title}
-                    placeholder="Bosqich nomi"
+                    placeholder="Bosqiç nomi"
                     onChange={(e) => {
                       const next = [...steps];
                       next[idx] = { ...st, title: e.target.value };
@@ -713,30 +713,30 @@ export default function AdminSettings() {
                   "site_process_steps",
                   JSON.stringify([
                     ...steps,
-                    { num: `0${steps.length + 1}`, title: "Yangi bosqich", desc: "" },
+                    { num: `0${steps.length + 1}`, title: "Yangi bosqiç", desc: "" },
                   ])
                 )
               }
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700"
             >
-              <Plus className="size-4" /> Bosqich qo&apos;shish
+              <Plus className="size-4" /> Bosqiç qöşiş
             </button>
           </div>
 
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black text-gray-900">Marquee Yo&apos;nalishlari</h2>
+              <h2 className="text-xl font-black text-gray-900">Marquee Yönalişlari</h2>
               <button
                 type="button"
                 onClick={() =>
                   set(
                     "site_directions",
-                    JSON.stringify([...directions, { name: "Yangi yo'nalish", tag: "Texnologiya" }])
+                    JSON.stringify([...directions, { name: "Yangi yönaliş", tag: "Texnologiya" }])
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors"
               >
-                <Plus className="size-4" /> Qo&apos;shish
+                <Plus className="size-4" /> Qöşiş
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -784,8 +784,8 @@ export default function AdminSettings() {
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-gray-900">Ko&apos;p beriladigan savollar (FAQ)</h2>
-              <p className="text-xs text-gray-500">Savol qo&apos;shing, tahrirlang va &quot;Hammasini saqlash&quot; tugmasini bosing.</p>
+              <h2 className="text-xl font-black text-gray-900">Köp beriladigan savollar (FAQ)</h2>
+              <p className="text-xs text-gray-500">Savol qöşing, tahrirlang va &quot;Hammasini saqlaş&quot; tugmasini bosing.</p>
             </div>
             <button
               type="button"
@@ -794,13 +794,13 @@ export default function AdminSettings() {
               }
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 self-start"
             >
-              <Plus className="size-4" /> Yangi savol qo&apos;shish
+              <Plus className="size-4" /> Yangi savol qöşiş
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Bo&apos;lim sarlavhasi</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Bölim sarlavhasi</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none"
                 value={settings.faq_title || ""}
@@ -808,7 +808,7 @@ export default function AdminSettings() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Bo&apos;lim tavsifi</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Bölim tavsifi</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none"
                 value={settings.faq_desc || ""}
@@ -827,7 +827,7 @@ export default function AdminSettings() {
                     onClick={() => set("site_faqs", JSON.stringify(faqs.filter((_, i) => i !== idx)))}
                     className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold inline-flex items-center gap-1"
                   >
-                    <Trash2 className="size-3.5" /> O&apos;chirish
+                    <Trash2 className="size-3.5" /> Öçiriş
                   </button>
                 </div>
                 <input
@@ -864,7 +864,7 @@ export default function AdminSettings() {
               <Bot className="size-5 text-primary" /> Telegram Xabarnoma Sozlamalari
             </h2>
             <p className="text-xs text-gray-500">
-              Saytdan kelgan yangi arizalar qaysi Telegram bot va chatga yuborilishini shu yerdan boshqaring (bo&apos;sh qoldirilsa standart sozlamalar ishlaydi).
+              Saytdan kelgan yangi arizalar qaysi Telegram bot va çatga yuborilişini şu yerdan boşqaring (böş qoldirilsa standart sozlamalar işlaydi).
             </p>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Telegram Chat ID</label>
@@ -886,7 +886,7 @@ export default function AdminSettings() {
               />
             </div>
             <p className="text-[11px] text-gray-400">
-              O&apos;zgarishlarni qo&apos;llash uchun yuqoridagi &quot;Hammasini saqlash&quot; tugmasini bosing.
+              Özgarişlarni qöllaş uçun yuqoridagi &quot;Hammasini saqlaş&quot; tugmasini bosing.
             </p>
           </div>
 
@@ -895,7 +895,7 @@ export default function AdminSettings() {
             className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4"
           >
             <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
-              <Lock className="size-5 text-primary" /> Admin Login va Parolini O&apos;zgartirish
+              <Lock className="size-5 text-primary" /> Admin Login va Parolini Özgartiriş
             </h2>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Joriy parol *</label>
@@ -934,7 +934,7 @@ export default function AdminSettings() {
               className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-colors disabled:opacity-50"
             >
               {savingCreds ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Parolni yangilash
+              Parolni yangilaş
             </button>
           </form>
         </div>

@@ -24,7 +24,7 @@ import {
   Code2,
   ChevronDown,
 } from "lucide-react";
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, clearAdminSession, getAdminToken } from "@/lib/api";
 import { useSiteData } from "@/context/SiteContext";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (pathname === "/admin/login") return;
 
     const verifyToken = async () => {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       if (!token) {
         router.replace("/admin/login");
         return;
@@ -55,8 +55,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           cache: "no-store",
         });
         if (!res.ok) {
-          localStorage.removeItem("admin_token");
-          router.replace("/admin/login");
+          clearAdminSession();
           return;
         }
         setIsAuthenticated(true);
@@ -76,14 +75,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 gap-3 text-gray-600 font-medium">
         <Loader2 className="size-5 animate-spin text-primary" />
-        Tekshirilmoqda...
+        Tekşirilmoqda...
       </div>
     );
   }
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    router.push("/admin/login");
+    clearAdminSession();
   };
 
   const activeArea: "site" | "jobs" = pathname.startsWith("/admin/jobs")
@@ -112,24 +110,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const jobsNavItems = [
     { href: "/admin/jobs", icon: BarChart3, label: "Statistika & Sozlama" },
     { href: "/admin/jobs/vacancies", icon: Briefcase, label: "Vakansiyalar" },
-    { href: "/admin/jobs/developers", icon: Code2, label: "Dasturchilar (CV)" },
-    { href: "/admin/jobs/employers", icon: Building2, label: "Ish beruvchilar" },
+    { href: "/admin/jobs/developers", icon: Code2, label: "Dasturçilar (CV)" },
+    { href: "/admin/jobs/employers", icon: Building2, label: "Iş beruvçilar" },
     { href: "/admin/jobs/applications", icon: FileCheck2, label: "Kelgan arizalar" },
   ];
 
   const navItems = activeArea === "jobs" ? jobsNavItems : siteNavItems;
   const previewHref = activeArea === "jobs" ? "/jobs" : "/";
   const previewTitle =
-    activeArea === "jobs" ? "TechJobs portalini ochish" : "Saytni ko'rish";
+    activeArea === "jobs" ? "Study Jobs portalini oçiş" : "Saytni köriş";
 
   const AreaSelectControl = (
     <div className="space-y-1.5">
       <label className="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
-        Boshqaruv bo&apos;limi
+        Boşqaruv bölimi
       </label>
       <div className="relative">
         <select
-          aria-label="Admin boshqaruv bo'limini tanlash"
+          aria-label="Admin boşqaruv bölimini tanlaş"
           value={activeArea}
           onChange={(e) => handleAreaChange(e.target.value as "site" | "jobs")}
           className={`w-full appearance-none rounded-xl border px-3.5 py-2.5 pr-9 text-xs font-extrabold outline-none transition-colors cursor-pointer ${
@@ -139,7 +137,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           }`}
         >
           <option value="site">Asosiy Sayt (IT Center)</option>
-          <option value="jobs">TechJobs (Job Portal)</option>
+          <option value="jobs">Study Jobs (Job Portal)</option>
         </select>
         <ChevronDown className="size-4 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
       </div>
@@ -152,13 +150,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="lg:hidden sticky top-0 z-40 bg-white border-b border-gray-200 px-4 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src={logoSrc}
+            src={activeArea === "jobs" ? "/Jobs_logo.png" : logoSrc}
             alt="Logo"
-            className="h-9 w-auto rounded-lg object-contain border border-gray-200 shrink-0"
+            className="h-9 w-auto rounded-lg object-contain border border-gray-200 bg-white px-1 shrink-0"
           />
           <div className="min-w-0">
             <div className="text-sm font-black text-primary truncate">
-              {activeArea === "jobs" ? "TechJobs Admin" : "IT Center"}
+              {activeArea === "jobs" ? "Study Jobs Admin" : "IT Center"}
             </div>
             <div className="text-[11px] text-gray-400 font-medium">
               {activeArea === "jobs" ? "Karyera Portali" : "Sayt Admin Panel"}
@@ -168,7 +166,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="flex items-center gap-1.5">
           <select
-            aria-label="Bo'lim"
+            aria-label="Bölim"
             value={activeArea}
             onChange={(e) => handleAreaChange(e.target.value as "site" | "jobs")}
             className="h-9 rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-xs font-bold text-gray-700 outline-none"
@@ -221,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               className="flex items-center gap-3 px-4 py-3 w-full text-left text-red-600 hover:bg-red-50 rounded-xl font-semibold text-sm"
             >
               <LogOut className="size-4.5" />
-              Chiqish
+              Çiqiş
             </button>
           </div>
         </div>
@@ -232,13 +230,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-5 border-b border-gray-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <img
-              src={logoSrc}
+              src={activeArea === "jobs" ? "/Jobs_logo.png" : logoSrc}
               alt="Logo"
-              className="h-10 w-auto rounded-xl object-contain border border-gray-200 shrink-0"
+              className="h-10 w-auto rounded-xl object-contain border border-gray-200 bg-white px-1 shrink-0"
             />
             <div className="min-w-0">
               <h1 className="text-lg font-black text-primary tracking-tight truncate">
-                {activeArea === "jobs" ? "TechJobs" : "IT Center"}
+                {activeArea === "jobs" ? "Study Jobs" : "IT Center"}
               </h1>
               <p className="text-[11px] text-gray-400 font-medium">
                 {activeArea === "jobs" ? "Job Admin Panel" : "Sayt Admin Panel"}
@@ -262,7 +260,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           <div className="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
-            {activeArea === "jobs" ? "TechJobs menyusi" : "Asosiy sayt menyusi"}
+            {activeArea === "jobs" ? "Study Jobs menyusi" : "Asosiy sayt menyusi"}
           </div>
           {navItems.map((item) => (
             <Link
@@ -288,8 +286,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             <span>
               {activeArea === "jobs"
-                ? "Asosiy Sayt bo'limiga o'tish"
-                : "TechJobs bo'limiga o'tish"}
+                ? "Asosiy Sayt bölimiga ötiş"
+                : "Study Jobs bölimiga ötiş"}
             </span>
             <span>→</span>
           </button>
@@ -298,7 +296,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex items-center gap-3 px-4 py-2.5 w-full text-left text-red-600 hover:bg-red-50 rounded-xl font-semibold transition-colors text-sm"
           >
             <LogOut className="size-4.5" />
-            Chiqish
+            Çiqiş
           </button>
         </div>
       </aside>

@@ -29,7 +29,7 @@ export default function AdminTestimonials() {
       const res = await fetch(`${API_BASE_URL}/api/testimonials`, { cache: "no-store" });
       if (res.ok) setTestimonials(await res.json());
     } catch {
-      showStatus("error", "Natijalarni yuklashda xatolik");
+      showStatus("error", "Natijalarni yuklaşda xatolik");
     } finally {
       setLoading(false);
     }
@@ -54,27 +54,27 @@ export default function AdminTestimonials() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Saqlashda xatolik");
+        throw new Error(err.error || "Saqlaşda xatolik");
       }
       setEditingId(null);
       await fetchData();
       await refreshSiteData();
-      showStatus("success", isNew ? "Yangi natija qo'shildi!" : "Natija yangilandi!");
+      showStatus("success", isNew ? "Yangi natija qöşildi!" : "Natija yangilandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik");
+      showStatus("error", err.message || "Saqlaşda xatolik");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Öçirişni tasdiqlaysizmi?")) return;
     try {
       const res = await adminFetch(`/api/testimonials/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("O'chirishda xatolik");
+      if (!res.ok) throw new Error("Öçirişda xatolik");
       await fetchData();
       await refreshSiteData();
-      showStatus("success", "O'chirildi");
+      showStatus("success", "Öçirildi");
     } catch (err: any) {
       showStatus("error", err.message);
     }
@@ -88,9 +88,9 @@ export default function AdminTestimonials() {
     try {
       const uploadedUrl = await uploadAdminImage(file);
       setFormData((p: any) => ({ ...p, avatar: uploadedUrl }));
-      showStatus("success", "Rasm yuklandi! Endi 'Saqlash' tugmasini bosing.");
+      showStatus("success", "Rasm yuklandi! Endi 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
-      showStatus("error", err.message || "Rasm yuklashda xatolik");
+      showStatus("error", err.message || "Rasm yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -117,14 +117,14 @@ export default function AdminTestimonials() {
     <div>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-black text-gray-900">O&apos;quvchilar Natijalari</h1>
-          <p className="text-gray-500 mt-1">O&apos;quvchilar va bitiruvchilarning yutuqlarini boshqaring.</p>
+          <h1 className="text-3xl font-black text-gray-900">Öquvçilar Natijalari</h1>
+          <p className="text-gray-500 mt-1">Öquvçilar va bitiruvçilarning yutuqlarini boşqaring.</p>
         </div>
         <button
           onClick={startAdd}
           className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl font-bold shadow-lg shadow-primary/30 hover:-translate-y-0.5 transition-all shrink-0"
         >
-          <Plus className="size-5" /> Yangi qo&apos;shish
+          <Plus className="size-5" /> Yangi qöşiş
         </button>
       </div>
 
@@ -148,7 +148,7 @@ export default function AdminTestimonials() {
       {editingId !== null && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
           <h2 className="text-xl font-black mb-5">
-            {editingId === -1 ? "Yangi Natija" : "Natijani tahrirlash"}
+            {editingId === -1 ? "Yangi Natija" : "Natijani tahrirlaş"}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
             {/* Avatar */}
@@ -178,7 +178,7 @@ export default function AdminTestimonials() {
               </div>
               <div className="flex-1 w-full">
                 <label className="block text-xs font-bold text-gray-600 mb-1">
-                  O&apos;quvchi rasmi (ixtiyoriy)
+                  Öquvçi rasmi (ixtiyoriy)
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -193,7 +193,7 @@ export default function AdminTestimonials() {
                       onClick={() => setFormData((p: any) => ({ ...p, avatar: "" }))}
                       className="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100"
                     >
-                      O&apos;chirish
+                      Öçiriş
                     </button>
                   )}
                 </div>
@@ -215,7 +215,7 @@ export default function AdminTestimonials() {
                 className="w-full border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-primary/20 outline-none"
                 value={formData.role || ""}
                 onChange={(e) => setFormData((p: any) => ({ ...p, role: e.target.value }))}
-                placeholder="Full-Stack kurs bitiruvchisi"
+                placeholder="Full-Stack kurs bitiruvçisi"
               />
             </div>
             <div>
@@ -243,7 +243,7 @@ export default function AdminTestimonials() {
                 className="w-full border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-primary/20 outline-none h-28 resize-none"
                 value={formData.text || ""}
                 onChange={(e) => setFormData((p: any) => ({ ...p, text: e.target.value }))}
-                placeholder="Bu kursda ko'p narsalarni o'rgandim..."
+                placeholder="Bu kursda köp narsalarni örgandim..."
               />
             </div>
           </div>
@@ -260,7 +260,7 @@ export default function AdminTestimonials() {
               className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </div>
@@ -319,7 +319,7 @@ export default function AdminTestimonials() {
         ))}
         {testimonials.length === 0 && !editingId && (
           <div className="col-span-3 p-8 text-center text-gray-400 bg-white rounded-2xl border border-gray-100">
-            Hali natijalar yo&apos;q. &quot;Yangi qo&apos;shish&quot; orqali qo&apos;shing.
+            Hali natijalar yöq. &quot;Yangi qöşiş&quot; orqali qöşing.
           </div>
         )}
       </div>

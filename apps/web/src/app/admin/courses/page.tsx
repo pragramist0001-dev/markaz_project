@@ -17,15 +17,15 @@ import { API_BASE_URL, adminFetch, resolveImageUrl, uploadAdminImage } from "@/l
 import { useSiteData } from "@/context/SiteContext";
 
 const ICON_OPTIONS = ["Monitor", "Layout", "Server", "Smartphone", "BookOpen", "Code", "Users", "Globe"];
-const CATEGORY_OPTIONS = ["Dasturlash", "Mobil", "Data", "Dizayn", "Tillar", "Boshqa"];
+const CATEGORY_OPTIONS = ["Dasturlaş", "Mobil", "Data", "Dizayn", "Tillar", "Boşqa"];
 const FORMAT_OPTIONS = ["Offline / Online", "Offline", "Online"];
 const COLOR_OPTIONS = [
-  { label: "Yashil", value: "#76C043" },
-  { label: "To'q yashil", value: "#2E7D32" },
-  { label: "Ko'k", value: "#0288D1" },
-  { label: "Binafsha", value: "#9C27B0" },
+  { label: "Firuzarang (Turquoise)", value: "#009B96" },
+  { label: "Sapfir kök", value: "#0F52BA" },
+  { label: "Töq sapfir", value: "#082567" },
+  { label: "Oçiq akva", value: "#00B8AD" },
+  { label: "Binafşa", value: "#9C27B0" },
   { label: "Qizil", value: "#F44336" },
-  { label: "To'q ko'k", value: "#1565C0" },
   { label: "Jigarrang", value: "#FF6F00" },
   { label: "Pink", value: "#E91E63" },
 ];
@@ -35,10 +35,10 @@ const emptyForm = {
   duration: "6 oy",
   price: "900 000",
   iconName: "Monitor",
-  color: "#76C043",
+  color: "#009B96",
   students: "0+",
   description: "",
-  category: "Dasturlash",
+  category: "Dasturlaş",
   format: "Offline / Online",
   fullDescription: "",
   features: "",
@@ -73,7 +73,7 @@ export default function AdminCourses() {
       const res = await fetch(`${API_BASE_URL}/api/courses`, { cache: "no-store" });
       if (res.ok) setCourses(await res.json());
     } catch {
-      showStatus("error", "Kurslarni yuklashda xatolik");
+      showStatus("error", "Kurslarni yuklaşda xatolik");
     } finally {
       setLoading(false);
     }
@@ -126,27 +126,27 @@ export default function AdminCourses() {
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
-        throw new Error(e.detail || e.error || "Saqlashda xatolik");
+        throw new Error(e.detail || e.error || "Saqlaşda xatolik");
       }
       setEditingId(null);
       await fetchData();
       await refreshSiteData();
-      showStatus("success", isNew ? "Yangi kurs qo'shildi!" : "Kurs yangilandi!");
+      showStatus("success", isNew ? "Yangi kurs qöşildi!" : "Kurs yangilandi!");
     } catch (err: any) {
-      showStatus("error", err.message || "Saqlashda xatolik yuz berdi");
+      showStatus("error", err.message || "Saqlaşda xatolik yuz berdi");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+    if (!confirm("Öçirişni tasdiqlaysizmi?")) return;
     try {
       const res = await adminFetch(`/api/courses/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("O'chirishda xatolik");
+      if (!res.ok) throw new Error("Öçirişda xatolik");
       await fetchData();
       await refreshSiteData();
-      showStatus("success", "Kurs o'chirildi");
+      showStatus("success", "Kurs öçirildi");
     } catch (err: any) {
       showStatus("error", err.message);
     }
@@ -160,9 +160,9 @@ export default function AdminCourses() {
     try {
       const uploadedUrl = await uploadAdminImage(file);
       setF("image", uploadedUrl);
-      showStatus("success", "Rasm yuklandi! Endi 'Saqlash' tugmasini bosing.");
+      showStatus("success", "Rasm yuklandi! Endi 'Saqlaş' tugmasini bosing.");
     } catch (err: any) {
-      showStatus("error", err.message || "Rasmni yuklashda xatolik");
+      showStatus("error", err.message || "Rasmni yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -199,7 +199,7 @@ export default function AdminCourses() {
         <div>
           <h1 className="text-3xl font-black text-gray-900">Kurslar</h1>
           <p className="text-gray-500 mt-1">
-            Kurs nomi, rasm, narx, davomiylik, tavsif va afzalliklarini boshqaring.
+            Kurs nomi, rasm, narx, davomiylik, tavsif va afzalliklarini boşqaring.
           </p>
         </div>
         <button
@@ -230,7 +230,7 @@ export default function AdminCourses() {
       {editingId !== null && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
           <h2 className="text-xl font-black mb-6">
-            {editingId === -1 ? "Yangi Kurs" : `Tahrirlash: ${form.name}`}
+            {editingId === -1 ? "Yangi Kurs" : `Tahrirlaş: ${form.name}`}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Image */}
@@ -260,7 +260,7 @@ export default function AdminCourses() {
               </div>
               <div className="flex-1 w-full">
                 <label className="block text-xs font-bold text-gray-600 mb-1">
-                  Kurs rasmi URL (yoki chapdagi maydonga bosing)
+                  Kurs rasmi URL (yoki çapdagi maydonga bosing)
                 </label>
                 <div className="flex gap-2 mb-3">
                   <input
@@ -275,7 +275,7 @@ export default function AdminCourses() {
                       onClick={() => setF("image", "")}
                       className="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100"
                     >
-                      O&apos;chirish
+                      Öçiriş
                     </button>
                   )}
                 </div>
@@ -309,14 +309,14 @@ export default function AdminCourses() {
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                 value={form.name || ""}
                 onChange={(e) => setF("name", e.target.value)}
-                placeholder="Full-Stack Dasturlash"
+                placeholder="Full-Stack Dasturlaş"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-600 mb-1">Kategoriya</label>
               <select
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none bg-white"
-                value={form.category || "Dasturlash"}
+                value={form.category || "Dasturlaş"}
                 onChange={(e) => setF("category", e.target.value)}
               >
                 {CATEGORY_OPTIONS.map((c) => (
@@ -325,7 +325,7 @@ export default function AdminCourses() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Ta&apos;lim formati</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Taʼlim formati</label>
               <select
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none bg-white"
                 value={form.format || "Offline / Online"}
@@ -348,7 +348,7 @@ export default function AdminCourses() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">Narx (so&apos;m/oy)</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Narx (söm/oy)</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                 value={form.price || ""}
@@ -357,7 +357,7 @@ export default function AdminCourses() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">O&apos;quvchilar soni</label>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Öquvçilar soni</label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                 value={form.students || ""}
@@ -398,24 +398,24 @@ export default function AdminCourses() {
             {/* Descriptions */}
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                Qisqa tavsif (kurs kartasida ko&apos;rinadi)
+                Qisqa tavsif (kurs kartasida körinadi)
               </label>
               <input
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                 value={form.description || ""}
                 onChange={(e) => setF("description", e.target.value)}
-                placeholder="Noldan boshlab professional darajagacha o'rganing"
+                placeholder="Noldan boşlab professional darajagaça örganing"
               />
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-gray-600 mb-1">
-                To&apos;liq tavsif (kurs ichida ko&apos;rinadi)
+                Töliq tavsif (kurs içida körinadi)
               </label>
               <textarea
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none h-24 resize-none"
                 value={form.fullDescription || ""}
                 onChange={(e) => setF("fullDescription", e.target.value)}
-                placeholder="Bu kurs haqida to'liq ma'lumot..."
+                placeholder="Bu kurs haqida töliq maʼlumot..."
               />
             </div>
             <div>
@@ -426,7 +426,7 @@ export default function AdminCourses() {
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none h-32 resize-none"
                 value={form.features || ""}
                 onChange={(e) => setF("features", e.target.value)}
-                placeholder={"Real loyihalar\nSertifikat\nMentor qo'llab-quvvatlash\nJamoa loyihalari"}
+                placeholder={"Real loyihalar\nSertifikat\nMentor qöllab-quvvatlash\nJamoa loyihalari"}
               />
             </div>
             <div>
@@ -437,7 +437,7 @@ export default function AdminCourses() {
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-primary/20 outline-none h-32 resize-none"
                 value={form.requirements || ""}
                 onChange={(e) => setF("requirements", e.target.value)}
-                placeholder={"Kompyuter yoki noutbuk\nAsosiy matematika bilimlari\nO'rganishga ishtiyoq"}
+                placeholder={"Kompyuter yoki noutbuk\nAsosiy matematika bilimlari\nO'rganishga iştiyoq"}
               />
             </div>
           </div>
@@ -455,7 +455,7 @@ export default function AdminCourses() {
               className="flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </div>
@@ -526,7 +526,7 @@ export default function AdminCourses() {
                 </div>
               </div>
               <p className="text-xs text-gray-500 mb-3 line-clamp-2">
-                {course.description || <em className="text-gray-400">Tavsif yo&apos;q</em>}
+                {course.description || <em className="text-gray-400">Tavsif yöq</em>}
               </p>
               <div className="flex gap-3 text-xs text-gray-500 pt-3 border-t border-gray-100">
                 <span className="flex items-center gap-1">
@@ -537,7 +537,7 @@ export default function AdminCourses() {
                   <Users className="size-3" />
                   {course.students}
                 </span>
-                <span className="font-bold text-gray-700 ml-auto">{course.price} so&apos;m</span>
+                <span className="font-bold text-gray-700 ml-auto">{course.price} söm</span>
               </div>
             </div>
           </div>
@@ -545,7 +545,7 @@ export default function AdminCourses() {
       </div>
       {courses.length === 0 && !editingId && (
         <div className="p-8 text-center text-gray-400 bg-white rounded-2xl border">
-          Hali kurs yo&apos;q. &quot;Yangi Kurs&quot; tugmasini bosing.
+          Hali kurs yöq. &quot;Yangi Kurs&quot; tugmasini bosing.
         </div>
       )}
     </div>

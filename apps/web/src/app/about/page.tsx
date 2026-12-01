@@ -39,8 +39,8 @@ export default function AboutPage() {
   const mapSrc = getSetting("site_map_src");
 
   const stats = [
-    { value: getSetting("stat_1_value"), label: getSetting("stat_1_label") || "Bitiruvchilar", icon: Users },
-    { value: getSetting("stat_2_value"), label: getSetting("stat_2_label") || "Yo'nalishlar", icon: BookOpen },
+    { value: getSetting("stat_1_value"), label: getSetting("stat_1_label") || "Bitiruvçilar", icon: Users },
+    { value: getSetting("stat_2_value"), label: getSetting("stat_2_label") || "Yönalişlar", icon: BookOpen },
     { value: getSetting("stat_3_value"), label: getSetting("stat_3_label") || "Yillik tajriba", icon: TrendingUp },
     { value: getSetting("stat_4_value"), label: getSetting("stat_4_label") || "Coworking", icon: Clock },
   ];
@@ -63,7 +63,7 @@ export default function AboutPage() {
                 {t("about_desc")}
               </p>
               <p className="text-muted-foreground text-base md:text-lg mb-8 leading-relaxed">
-                Maqsadimiz — hududdagi yoshlarga xalqaro standartlar asosida zamonaviy IT va dizayn kasblarini o&apos;rgatish, ularni real loyihalar bilan tayyorlab, yuqori daromadli mutaxassislarga aylantirish.
+                Maqsadimiz — hududdagi yoşlarga xalqaro standartlar asosida zamonaviy IT va dizayn kasblarini örgatiş, ularni real loyihalar bilan tayyorlab, yuqori daromadli mutaxassislarga aylantiriş.
               </p>
 
               <div className="flex flex-wrap gap-3.5">
@@ -77,7 +77,7 @@ export default function AboutPage() {
                   href="/courses"
                   className="inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-card border border-border px-7 text-base font-bold text-foreground hover:border-primary hover:text-primary transition-all"
                 >
-                  Kurslarni ko&apos;rish <ArrowRight className="size-4" />
+                  Kurslarni köriş <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function AboutPage() {
                 <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-border shadow-lg bg-secondary">
                   <img
                     src={img2}
-                    alt="O'quv jarayoni"
+                    alt="Öquv jarayoni"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -135,13 +135,13 @@ export default function AboutPage() {
         <div className="container mx-auto px-4 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-3">
-              Ta&apos;lim muhiti va qadriyatlar
+              Taʼlim muhiti va qadriyatlar
             </div>
             <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-3">
-              IT Centerda o&apos;qish nimasi bilan ajralib turadi?
+              IT Centerda öqiş nimasi bilan ajralib turadi?
             </h2>
             <p className="text-muted-foreground text-base">
-              Biz shunchaki dars o&apos;tmaymiz — natija uchun barcha sharoitlarni yaratamiz.
+              Biz şunçaki dars ötmaymiz — natija uçun barça şaroitlarni yaratamiz.
             </p>
           </div>
 
@@ -150,32 +150,32 @@ export default function AboutPage() {
               {
                 icon: Clock,
                 title: "24/7 Coworking hududi",
-                desc: "O'quvchilarimiz darsdan tashqari istalgan vaqtda markazga kelib, tezkor Wi-Fi va qulay ish joyidan bepul foydalanishlari mumkin.",
+                desc: "Öquvçilarimiz darsdan taşqari istalgan vaqtda markazga kelib, tezkor Wi-Fi va qulay iş joyidan bepul foydalanişlari mumkin.",
               },
               {
                 icon: Laptop,
                 title: "Zamonaviy texnik jihozlar",
-                desc: "Barcha o'quv xonalari kuchli kompyuterlar, katta ekranlar va uzluksiz optik internet bilan ta'minlangan.",
+                desc: "Barça öquv xonalari kuçli kompyuterlar, katta ekranlar va uzluksiz optik internet bilan taʼminlangan.",
               },
               {
                 icon: Target,
                 title: "80% amaliyot, 20% nazariya",
-                desc: "Har bir mavzu real loyihalar, kod yozish va amaliy topshiriqlar orqali mustahkamlanadi.",
+                desc: "Har bir mavzu real loyihalar, kod yoziş va amaliy topşiriqlar orqali mustahkamlanadi.",
               },
               {
                 icon: Users,
-                title: "Senior mentorlar ko'magi",
-                desc: "Asosiy o'qituvchilardan tashqari, uy vazifalari va qiyin masalalarda yordam beruvchi assistant mentorlar doimo yoningizda.",
+                title: "Senior mentorlar kömagi",
+                desc: "Asosiy öqituvçilardan taşqari, uy vazifalari va qiyin masalalarda yordam beruvçi assistant mentorlar doimo yoningizda.",
               },
               {
                 icon: Briefcase,
-                title: "Karyera va ishga joylashish",
-                desc: "Kurs yakunida rezyume tayyorlash, GitHub portfolioni bezash va hamkor IT kompaniyalarga suhbatga tayyorlaymiz.",
+                title: "Karyera va işga joylaşiş",
+                desc: "Kurs yakunida rezyume tayyorlaş, GitHub portfolioni bezaş va hamkor IT kompaniyalarga suhbatga tayyorlaymiz.",
               },
               {
                 icon: ShieldCheck,
                 title: "Nazorat va muntazam imtihonlar",
-                desc: "Har oy yakunida o'zlashtirish darajasi tekshiriladi va o'quvchilarga shaxsiy tavsiyalar beriladi.",
+                desc: "Har oy yakunida özlaştiriş darajasi tekşiriladi va öquvçilarga şaxsiy tavsiyalar beriladi.",
               },
             ].map((item, idx) => (
               <div
@@ -203,10 +203,10 @@ export default function AboutPage() {
                 <Award className="size-4" /> Rasmiy hujjat
               </div>
               <h2 className="text-3xl md:text-4xl font-black mb-4 tracking-tight">
-                Bitiruvchilarga rasmiy sertifikat beriladi
+                Bitiruvçilarga rasmiy sertifikat beriladi
               </h2>
               <p className="text-slate-300 text-base leading-relaxed mb-6 max-w-xl">
-                Har bir kurs yakunida o&apos;quvchilar yakuniy loyihani himoya qiladi va bilimini tasdiqlovchi rasmiy sertifikatga ega bo&apos;ladi. Bu hujjat ishga kirishda sizning malakangizni tasdiqlaydi.
+                Har bir kurs yakunida öquvçilar yakuniy loyihani himoya qiladi va bilimini tasdiqlovçi rasmiy sertifikatga ega böladi. Bu hujjat işga kirişda sizning malakangizni tasdiqlaydi.
               </p>
               <ul className="space-y-2.5 mb-8 text-sm text-slate-200">
                 <li className="flex items-center gap-2.5">
@@ -222,7 +222,7 @@ export default function AboutPage() {
                 href="/courses"
                 className="inline-flex items-center gap-2 bg-primary text-white font-bold px-7 py-3.5 rounded-2xl hover:bg-primary/90 transition-all"
               >
-                Kurslarni tanlash <ArrowRight className="size-4" />
+                Kurslarni tanlaş <ArrowRight className="size-4" />
               </Link>
             </div>
 
@@ -243,7 +243,7 @@ export default function AboutPage() {
           <div className="flex flex-col lg:flex-row gap-6 items-stretch">
             <div className="lg:w-1/3 bg-card border border-border rounded-3xl p-8 flex flex-col justify-center space-y-6 shadow-sm">
               <h2 className="text-2xl font-black border-b border-border pb-4">
-                Bizni topish oson
+                Bizni topiş oson
               </h2>
               <div className="flex items-start gap-3.5">
                 <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -281,7 +281,7 @@ export default function AboutPage() {
                   <Clock className="size-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase">Ish vaqti</div>
+                  <div className="text-xs font-semibold text-muted-foreground uppercase">Iş vaqti</div>
                   <p className="font-bold text-sm mt-0.5">{workHours}</p>
                 </div>
               </div>

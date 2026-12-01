@@ -96,7 +96,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
                 </h2>
                 {developer.isGraduate && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full">
-                    <Award className="size-3" /> IT Center bitiruvchisi
+                    <Award className="size-3" /> IT Center bitiruvçisi
                   </span>
                 )}
               </div>
@@ -110,7 +110,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
                 <span>• {developer.format}</span>
                 {developer.expectedSalary && (
                   <span className="font-bold text-foreground">
-                    • Maosh: {developer.expectedSalary}
+                    • Maoş: {developer.expectedSalary}
                   </span>
                 )}
               </div>
@@ -133,7 +133,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
           {skills.length > 0 && (
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-1.5">
-                <Code2 className="size-4 text-primary" /> Texnik ko&apos;nikmalar
+                <Code2 className="size-4 text-primary" /> Texnik könikmalar
               </h3>
               <div className="flex flex-wrap gap-2">
                 {skills.map((sk, idx) => (
@@ -152,7 +152,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
           {experience.length > 0 && (
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-                <Briefcase className="size-4 text-primary" /> Ish tajribasi
+                <Briefcase className="size-4 text-primary" /> Iş tajribasi
               </h3>
               <div className="space-y-3">
                 {experience.map((exp, idx) => (
@@ -189,7 +189,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
                           rel="noopener noreferrer"
                           className="text-primary hover:underline inline-flex items-center gap-1 text-xs font-semibold"
                         >
-                          Ko&apos;rish <ExternalLink className="size-3" />
+                          Köriş <ExternalLink className="size-3" />
                         </a>
                       )}
                     </div>
@@ -207,7 +207,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
             {education.length > 0 && (
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-1.5">
-                  <GraduationCap className="size-4 text-primary" /> Ta&apos;lim
+                  <GraduationCap className="size-4 text-primary" /> Taʼlim
                 </h3>
                 <div className="space-y-2.5">
                   {education.map((edu, idx) => (
@@ -243,7 +243,7 @@ export function DeveloperCvModal({ developer, onClose }: DeveloperCvModalProps) 
           {/* Contact Links */}
           <div className="pt-5 border-t border-border">
             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
-              Bog&apos;lanish
+              Boğlaniş
             </h3>
             <div className="flex flex-wrap gap-2.5">
               {developer.user?.phone && (

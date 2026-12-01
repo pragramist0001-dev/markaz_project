@@ -119,7 +119,7 @@ export default function AdminJobsEmployersPage() {
       const url = await uploadAdminImage(file);
       setForm((p: any) => ({ ...p, logo: url }));
     } catch (err: any) {
-      showStatus("err", err.message || "Logo yuklashda xatolik");
+      showStatus("err", err.message || "Logo yuklaşda xatolik");
     } finally {
       setUploading(false);
     }
@@ -156,10 +156,10 @@ export default function AdminJobsEmployersPage() {
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Saqlashda xatolik");
+      if (!res.ok) throw new Error(data.error || "Saqlaşda xatolik");
       setEditingId(null);
       await loadAll();
-      showStatus("ok", isNew ? "Yangi kompaniya qo'shildi!" : "Kompaniya profili yangilandi!");
+      showStatus("ok", isNew ? "Yangi kompaniya qöşildi!" : "Kompaniya profili yangilandi!");
     } catch (err: any) {
       showStatus("err", err.message);
     } finally {
@@ -180,7 +180,7 @@ export default function AdminJobsEmployersPage() {
       );
       showStatus(
         "ok",
-        !emp.isVerified ? "Kompaniya tasdiqlandi" : "Kompaniya tasdig'i olib tashlandi"
+        !emp.isVerified ? "Kompaniya tasdiqlandi" : "Kompaniya tasdiği olib taşlandi"
       );
     }
   };
@@ -188,7 +188,7 @@ export default function AdminJobsEmployersPage() {
   const handleDelete = async (id: number) => {
     if (
       !confirm(
-        "Kompaniya va unga tegishli barcha vakansiyalarni o'chirishni tasdiqlaysizmi?"
+        "Kompaniya va unga tegişli barça vakansiyalarni öçirişni tasdiqlaysizmi?"
       )
     )
       return;
@@ -197,7 +197,7 @@ export default function AdminJobsEmployersPage() {
     });
     if (res.ok) {
       setEmployers((prev) => prev.filter((item) => item.id !== id));
-      showStatus("ok", "Kompaniya o'chirildi");
+      showStatus("ok", "Kompaniya öçirildi");
     }
   };
 
@@ -206,10 +206,10 @@ export default function AdminJobsEmployersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900">
-            Ish Beruvchi Kompaniyalar
+            Iş Beruvçi Kompaniyalar
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            TechJobs portalidagi barcha kompaniyalarni tasdiqlash, ma&apos;lumotlarini tahrirlash va yangi kompaniya qo&apos;shish.
+            Study Jobs portalidagi barça kompaniyalarni tasdiqlaş, maʼlumotlarini tahrirlaş va yangi kompaniya qöşiş.
           </p>
         </div>
         <button
@@ -244,7 +244,7 @@ export default function AdminJobsEmployersPage() {
           className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4"
         >
           <h2 className="text-lg font-black text-gray-900">
-            {editingId === -1 ? "Yangi kompaniya qo'shish" : "Kompaniyani tahrirlash"}
+            {editingId === -1 ? "Yangi kompaniya qöşiş" : "Kompaniyani tahrirlaş"}
           </h2>
 
           <div className="flex items-center gap-4">
@@ -272,7 +272,7 @@ export default function AdminJobsEmployersPage() {
               />
             </div>
             <div className="text-xs text-gray-500">
-              Kompaniya logotipini yuklash uchun chapdagi katakka bosing.
+              Kompaniya logotipini yuklaş uçun çapdagi katakka bosing.
             </div>
           </div>
 
@@ -319,7 +319,7 @@ export default function AdminJobsEmployersPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                HR / Mas&apos;ul shaxs
+                HR / Masʼul şaxs
               </label>
               <input
                 value={form.fullName}
@@ -360,7 +360,7 @@ export default function AdminJobsEmployersPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                Shahar
+                Şahar
               </label>
               <input
                 value={form.city}
@@ -416,7 +416,7 @@ export default function AdminJobsEmployersPage() {
               onClick={() => setEditingId(null)}
               className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm inline-flex items-center gap-1.5"
             >
-              <X className="size-4" /> Bekor qilish
+              <X className="size-4" /> Bekor qiliş
             </button>
             <button
               type="submit"
@@ -424,7 +424,7 @@ export default function AdminJobsEmployersPage() {
               className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Saqlash
+              Saqlaş
             </button>
           </div>
         </form>
@@ -438,7 +438,7 @@ export default function AdminJobsEmployersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Kompaniya nomi, HR ismi, email yoki shahar bo'yicha qidirish..."
+            placeholder="Kompaniya nomi, HR ismi, email yoki şahar böyiça qidiriş..."
             className="w-full h-10 pl-10 pr-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-primary"
           />
         </div>
@@ -447,7 +447,7 @@ export default function AdminJobsEmployersPage() {
           onChange={(e) => setVerifyFilter(e.target.value)}
           className="h-10 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 bg-white"
         >
-          <option value="ALL">Barcha kompaniyalar ({employers.length})</option>
+          <option value="ALL">Barça kompaniyalar ({employers.length})</option>
           <option value="verified">Tasdiqlanganlar</option>
           <option value="unverified">Tasdiqlanmaganlar</option>
         </select>
@@ -540,7 +540,7 @@ export default function AdminJobsEmployersPage() {
                       type="button"
                       onClick={() => handleOpenEdit(emp)}
                       className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                      title="Tahrirlash"
+                      title="Tahrirlaş"
                     >
                       <Edit2 className="size-4" />
                     </button>
@@ -548,7 +548,7 @@ export default function AdminJobsEmployersPage() {
                       type="button"
                       onClick={() => handleDelete(emp.id)}
                       className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                      title="O'chirish"
+                      title="Öçiriş"
                     >
                       <Trash2 className="size-4" />
                     </button>
