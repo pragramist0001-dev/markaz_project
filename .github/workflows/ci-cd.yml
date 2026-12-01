@@ -88,7 +88,7 @@ jobs:
           tags: markaz-server:ci-${{ github.sha }}
 
       - name: Scan Backend container image with Trivy (HIGH report)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: markaz-server:ci-${{ github.sha }}
           severity: "HIGH"
@@ -97,7 +97,7 @@ jobs:
           exit-code: "0"
 
       - name: Scan Backend container image with Trivy (CRITICAL gate)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: markaz-server:ci-${{ github.sha }}
           severity: "CRITICAL"
@@ -129,7 +129,7 @@ jobs:
           tags: markaz-web:ci-${{ github.sha }}
 
       - name: Scan Frontend container image with Trivy (HIGH report)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: markaz-web:ci-${{ github.sha }}
           severity: "HIGH"
@@ -138,7 +138,7 @@ jobs:
           exit-code: "0"
 
       - name: Scan Frontend container image with Trivy (CRITICAL gate)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: markaz-web:ci-${{ github.sha }}
           severity: "CRITICAL"
