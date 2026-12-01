@@ -26,8 +26,7 @@ jobs:
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
-        # NOTE: For private repos set GITLEAKS_LICENSE secret.
-        # continue-on-error allows the pipeline to proceed while you review findings.
+        # For private repos, set GITLEAKS_LICENSE secret; continue-on-error avoids blocking if unset.
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,29 +39,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20 (required for TypeScript autobuild)
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install dependencies (autobuild needs them)
-        run: npm ci
-
       - name: Initialize CodeQL for JavaScript/TypeScript
         uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
-          # Explicitly point CodeQL at both app roots
-          source-root: .
 
-      - name: Build TypeScript source for CodeQL
-        run: |
-          npm --workspace=apps/server run build
-          cd apps/web && npx tsc --noEmit || true
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
+        # Avoids 403 failure on private repositories without GitHub Advanced Security
+        continue-on-error: true
         with:
           category: "/language:javascript-typescript"
 
@@ -73,12 +61,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy vulnerability & misconfiguration scan
+      - name: Print Trivy vulnerability & misconfiguration table
         uses: aquasecurity/trivy-action@0.29.0
         with:
           scan-type: "fs"
           scan-ref: "."
-          # "secret" scanner removed: Gitleaks job handles secret detection
+          scanners: "vuln,misconfig"
+          severity: "CRITICAL,HIGH"
+          format: "table"
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Generate Trivy SARIF report
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
           scanners: "vuln,misconfig"
           severity: "CRITICAL,HIGH"
           format: "sarif"
@@ -88,5 +86,6 @@ jobs:
       - name: Upload Trivy SARIF report
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: "trivy-fs.sarif"

@@ -19,22 +19,26 @@ export function GlobalLoader() {
       return;
     }
 
-    // Lock body scroll briefly while splash is active
-    document.body.style.overflow = "hidden";
+    // Show quick entrance only once per browser tab session so navigation/reloads feel instant
+    try {
+      if (sessionStorage.getItem("itc_splash_seen")) {
+        setPhase("done");
+        return;
+      }
+      sessionStorage.setItem("itc_splash_seen", "1");
+    } catch {}
 
     const openTimer = setTimeout(() => {
       setPhase("opening");
-      document.body.style.overflow = "";
-    }, 900);
+    }, 320);
 
     const doneTimer = setTimeout(() => {
       setPhase("done");
-    }, 1450);
+    }, 620);
 
     return () => {
       clearTimeout(openTimer);
       clearTimeout(doneTimer);
-      document.body.style.overflow = "";
     };
   }, [isAdmin]);
 

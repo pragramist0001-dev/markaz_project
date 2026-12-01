@@ -645,16 +645,22 @@ export default function Home() {
               <img
                 src={aboutImg1}
                 alt="IT Center muhiti"
+                loading="lazy"
+                decoding="async"
                 className="rounded-2xl w-full h-40 sm:h-56 object-cover border border-border"
               />
               <img
                 src={aboutImg2}
                 alt="IT Center dars jarayoni"
+                loading="lazy"
+                decoding="async"
                 className="rounded-2xl w-full h-40 sm:h-56 object-cover sm:mt-6 border border-border"
               />
               <img
                 src={aboutImg3}
                 alt="IT Center coworking"
+                loading="lazy"
+                decoding="async"
                 className="rounded-2xl w-full h-36 sm:h-44 object-cover sm:-mt-2 border border-border"
               />
               <div className="rounded-2xl bg-secondary border border-border p-4 sm:p-6 flex flex-col justify-center sm:mt-4">
@@ -704,6 +710,8 @@ export default function Home() {
                       <img
                         src={mentorImg}
                         alt={m.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
@@ -788,6 +796,8 @@ export default function Home() {
                       <img
                         src={resolveImageUrl(post.image)}
                         alt={post.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     )}
@@ -940,6 +950,8 @@ export default function Home() {
               <img
                 src={contactImg}
                 alt="IT Center"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover absolute inset-0"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent" />

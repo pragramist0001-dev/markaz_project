@@ -10,6 +10,8 @@ const backendUrl = (
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  compress: true,
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },

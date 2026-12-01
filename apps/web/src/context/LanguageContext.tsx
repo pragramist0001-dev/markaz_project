@@ -306,7 +306,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
     setMounted(true);
     refreshContent();
-    const onFocus = () => refreshContent();
+
+    let lastFetch = Date.now();
+    const onFocus = () => {
+      if (Date.now() - lastFetch > 60_000) {
+        lastFetch = Date.now();
+        refreshContent();
+      }
+    };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [refreshContent]);
@@ -318,26 +325,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const t = (key: string): string => {
     // Return dynamic translation if exists, otherwise fallback to static
-    if (dynamicTranslations[key] && dynamicTranslations[key][lang]) {
+    if (mounted && dynamicTranslations[key] && dynamicTranslations[key][lang]) {
       return dynamicTranslations[key][lang];
     }
+    const activeLang: Language = mounted ? lang : 'uz';
     // @ts-ignore
-    return translations[lang][key] || key;
+    return translations[activeLang][key] || key;
   };
 
-  if (!mounted) {
-    return (
-      <LanguageContext.Provider value={{ lang: 'uz', setLang: handleSetLang, refreshContent, t: (key) => {
-        // @ts-ignore
-        return translations['uz'][key] || key;
-      }}}>
-        <div className="invisible">{children}</div>
-      </LanguageContext.Provider>
-    );
-  }
-
   return (
-    <LanguageContext.Provider value={{ lang, setLang: handleSetLang, refreshContent, t }}>
+    <LanguageContext.Provider value={{ lang: mounted ? lang : 'uz', setLang: handleSetLang, refreshContent, t }}>
       {children}
     </LanguageContext.Provider>
   );

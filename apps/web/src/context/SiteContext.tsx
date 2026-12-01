@@ -217,8 +217,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshSiteData();
+    let lastFetch = Date.now();
     const onFocus = () => {
-      refreshSiteData();
+      if (Date.now() - lastFetch > 60_000) {
+        lastFetch = Date.now();
+        refreshSiteData();
+      }
     };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
