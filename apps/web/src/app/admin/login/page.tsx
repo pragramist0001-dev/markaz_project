@@ -44,8 +44,10 @@ export default function AdminLogin() {
       if (res.ok && data.token) {
         setAdminSession(data.token);
         router.push("/admin");
-      } else {
+      } else if (res.status === 401) {
         setError("Notöğri login yoki parol!");
+      } else {
+        setError(data?.error || `Server xatoligi (${res.status}). Qayta urinib köring.`);
       }
     } catch {
       setError("Server bilan ulanişda xatolik. Server işlab turganligini tekşiring.");

@@ -89,6 +89,11 @@ export function Footer() {
               <img
                 src={logoSrc}
                 alt="IT Center Surxondaryo"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith("/logo.jpg")) {
+                    e.currentTarget.src = "/logo.jpg";
+                  }
+                }}
                 className="h-16 md:h-20 w-auto object-contain rounded-xl"
               />
             </Link>

@@ -100,6 +100,11 @@ export function GlobalLoader() {
             <img
               src={logoSrc}
               alt="IT Center Surxondaryo"
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith("/logo.jpg")) {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
               className="w-full h-full object-contain rounded-xl"
             />
           </div>

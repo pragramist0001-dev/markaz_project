@@ -5,7 +5,8 @@ import path from 'path';
 import fs from 'fs';
 import prisma, { initDatabase } from './db';
 import { createRateLimiter, getJwtSecret, securityHeaders } from './middleware/security';
-import authRoutes from './routes/auth';
+import authRoutes, { ensureDefaultAdmin } from './routes/auth';
+import { seedInitialData } from './seedDefault';
 import contentRoutes from './routes/content';
 import coursesRoutes from './routes/courses';
 import mentorsRoutes from './routes/mentors';
@@ -44,15 +45,32 @@ const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('CORS policy blocked this origin'));
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '')
+      .toString()
+      .split(',')[0]
+      .trim();
+
+    let isSameHost = false;
+    if (origin && rawHost) {
+      try {
+        isSameHost = new URL(origin).host === rawHost;
+      } catch {
+        isSameHost = false;
       }
-    },
-    credentials: true,
+    }
+
+    if (
+      !origin ||
+      allowedOrigins.length === 0 ||
+      isSameHost ||
+      allowedOrigins.includes(origin)
+    ) {
+      callback(null, { origin: true, credentials: true });
+    } else {
+      callback(new Error('CORS policy blocked this origin'));
+    }
   })
 );
 
@@ -80,6 +98,7 @@ app.use(
     maxAge: '7d',
     setHeaders: (res) => {
       res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     },
   })
 );
@@ -131,7 +150,9 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
 
 if (process.env.NODE_ENV !== 'test') {
   initDatabase()
-    .then(() => {
+    .then(async () => {
+      await ensureDefaultAdmin();
+      await seedInitialData();
       const server = app.listen(port, () => {
         console.log(`Server is running on port ${port}`);
       });

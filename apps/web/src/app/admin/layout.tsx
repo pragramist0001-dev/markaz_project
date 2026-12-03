@@ -152,6 +152,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <img
             src={activeArea === "jobs" ? "/Jobs_logo.png" : logoSrc}
             alt="Logo"
+            onError={(e) => {
+              const fallback = activeArea === "jobs" ? "/Jobs_logo.png" : "/logo.jpg";
+              if (!e.currentTarget.src.endsWith(fallback)) {
+                e.currentTarget.src = fallback;
+              }
+            }}
             className="h-9 w-auto rounded-lg object-contain border border-gray-200 bg-white px-1 shrink-0"
           />
           <div className="min-w-0">
@@ -232,6 +238,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <img
               src={activeArea === "jobs" ? "/Jobs_logo.png" : logoSrc}
               alt="Logo"
+              onError={(e) => {
+                const fallback = activeArea === "jobs" ? "/Jobs_logo.png" : "/logo.jpg";
+                if (!e.currentTarget.src.endsWith(fallback)) {
+                  e.currentTarget.src = fallback;
+                }
+              }}
               className="h-10 w-auto rounded-xl object-contain border border-gray-200 bg-white px-1 shrink-0"
             />
             <div className="min-w-0">

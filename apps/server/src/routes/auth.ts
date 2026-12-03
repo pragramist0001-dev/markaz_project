@@ -12,7 +12,7 @@ const loginLimiter = createRateLimiter({
   message: 'Juda köp kiriş urinişi. 15 daqiqadan keyin qayta urining.',
 });
 
-async function ensureDefaultAdmin() {
+export async function ensureDefaultAdmin() {
   const count = await prisma.admin.count();
   if (count === 0) {
     const initUser = process.env.ADMIN_INIT_USERNAME?.trim() || 'admin';
