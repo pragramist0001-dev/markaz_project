@@ -37,12 +37,21 @@ export function AmbientBackdrop() {
         }}
       />
 
-      {/* Mid-page warm Serenade / soft Aqua accent */}
+      {/* Mid-page warm Serenade / New Year champagne glow */}
       <div
-        className="hidden sm:block absolute top-[45%] left-[18%] w-[460px] h-[460px] rounded-full blur-[130px] opacity-55 dark:opacity-15"
+        className="hidden sm:block absolute top-[42%] left-[18%] w-[460px] h-[460px] rounded-full blur-[130px] opacity-55 dark:opacity-18"
         style={{
           background:
-            "radial-gradient(circle, var(--serenade-glow, #FFF4E8) 0%, var(--accent) 45%, transparent 75%)",
+            "radial-gradient(circle, rgba(253, 230, 138, 0.55) 0%, var(--serenade-glow, #FFF4E8) 38%, var(--accent) 68%, transparent 80%)",
+        }}
+      />
+
+      {/* Festive subtle golden star sparkle top-center */}
+      <div
+        className="hidden md:block absolute -top-20 left-[42%] w-[380px] h-[380px] rounded-full blur-[120px] opacity-25 dark:opacity-15"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, transparent 70%)",
         }}
       />
 

@@ -15,6 +15,7 @@ import {
   ArrowRight,
   Briefcase,
   ExternalLink,
+  Snowflake,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -34,6 +35,7 @@ export function Navbar() {
   const { lang, setLang, t } = useLanguage();
   const { getSetting, getSettingImage } = useSiteData();
   const [isDark, setIsDark] = useState(false);
+  const [snowOn, setSnowOn] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -51,8 +53,22 @@ export function Navbar() {
       setIsDark(true);
     }
 
+    const savedSnow = localStorage.getItem("itc_snow");
+    if (savedSnow === "off") {
+      setSnowOn(false);
+    }
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const toggleSnow = () => {
+    const next = !snowOn;
+    setSnowOn(next);
+    try {
+      localStorage.setItem("itc_snow", next ? "on" : "off");
+      window.dispatchEvent(new CustomEvent("itc-snow-toggle", { detail: next }));
+    } catch {}
+  };
 
   const toggleTheme = () => {
     const nextDark = !isDark;
@@ -69,12 +85,17 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-all duration-300 border-b ${
+        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-all duration-300 border-b relative ${
           scrolled
             ? "bg-background/95 backdrop-blur-xl border-border shadow-sm"
             : "bg-background/85 backdrop-blur-md border-border/50"
         }`}
       >
+        {/* Festive Winter & New Year top shimmer accent */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400 via-primary to-amber-300 opacity-85"
+        />
         <div className="container mx-auto px-4 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
           {/* Left: Logo */}
           <Link className="flex items-center gap-3 shrink-0 py-1" href="/">
@@ -165,6 +186,21 @@ export function Navbar() {
               </div>
             </div>
 
+            {/* Winter Snow Toggle */}
+            <button
+              type="button"
+              onClick={toggleSnow}
+              aria-label={snowOn ? "Qor effektini öçiriş" : "Qor effektini yoqiş"}
+              title={snowOn ? "Qor effekti yoqilgan" : "Qor effekti öçirilgan"}
+              className={`p-2.5 rounded-xl transition-colors border ${
+                snowOn
+                  ? "bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-400/30 hover:bg-sky-500/20"
+                  : "hover:bg-secondary text-muted-foreground hover:text-foreground border-border/50"
+              }`}
+            >
+              <Snowflake className={`size-4.5 ${snowOn ? "animate-pulse" : ""}`} />
+            </button>
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -177,7 +213,7 @@ export function Navbar() {
             {/* CTA Button */}
             <Link
               href="/#contact-form"
-              className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-primary text-white text-sm font-bold shadow-md shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
+              className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-md shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
             >
               {t("cta_enroll")} <ArrowRight className="size-4" />
             </Link>

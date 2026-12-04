@@ -1,0 +1,78 @@
+services:
+  server:
+    image: "pragramist0001/markaz_project:${SERVER_TAG:-server}"
+    container_name: itcenter_server
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: "file:/app/data/prod.db"
+      UPLOADS_DIR: "/app/uploads"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET env variable is required}"
+      ADMIN_INIT_USERNAME: "${ADMIN_INIT_USERNAME:-admin}"
+      ADMIN_INIT_PASSWORD: "${ADMIN_INIT_PASSWORD:-admin123}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-}"
+      TG_BOT_TOKEN: "${TG_BOT_TOKEN:-}"
+      TG_CHAT_ID: "${TG_CHAT_ID:-}"
+    volumes:
+      - itcenter_db:/app/data
+      - itcenter_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/api/ready"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  web:
+    image: "pragramist0001/markaz_project:${WEB_TAG:-web}"
+    container_name: itcenter_web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      BACKEND_URL: "http://server:5000"
+      NEXT_PUBLIC_SITE_URL: "${NEXT_PUBLIC_SITE_URL:-http://localhost}"
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: itcenter_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+
+volumes:
+  itcenter_db:
+  itcenter_uploads:

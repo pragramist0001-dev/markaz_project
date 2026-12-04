@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { SiteProvider } from "@/context/SiteContext";
 import { GlobalLoader } from "@/components/GlobalLoader";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
+import { WinterSnowOverlay } from "@/components/WinterSnowOverlay";
 import SiteShell from "@/components/SiteShell";
 
 const nunito = Nunito({
@@ -61,6 +62,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col relative">
         <AmbientBackdrop />
+        <WinterSnowOverlay />
         <LanguageProvider>
           <SiteProvider>
             <GlobalLoader />

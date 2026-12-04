@@ -14,6 +14,7 @@ import {
   Moon,
   Sun,
   Globe,
+  Snowflake,
 } from "lucide-react";
 import {
   clearPortalSession,
@@ -37,6 +38,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
   const [user, setUser] = useState<any>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
 
   const handleTabNav = (tab: "vacancies" | "developers") => {
     setMobileOpen(false);
@@ -53,6 +55,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
       document.documentElement.classList.add("dark");
       setIsDark(true);
     }
+    setSnowEnabled(localStorage.getItem("itc_snow") !== "off");
   }, []);
 
   useEffect(() => {
@@ -91,6 +94,13 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
     }
   };
 
+  const toggleSnow = () => {
+    const next = !snowEnabled;
+    setSnowEnabled(next);
+    localStorage.setItem("itc_snow", next ? "on" : "off");
+    window.dispatchEvent(new CustomEvent("itc-snow-toggle", { detail: next }));
+  };
+
   const handleLogout = () => {
     clearPortalSession();
     setUser(null);
@@ -102,6 +112,8 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
+      {/* Qişki mavsum • Yangi yil bezak çiziği */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-sky-400/70 via-primary to-amber-300/80 dark:from-cyan-400/70 dark:via-sky-300 dark:to-amber-300/80" />
       <div className="container mx-auto px-4 lg:px-8 h-18 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4 lg:gap-6">
           <Link
@@ -177,6 +189,21 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
             </div>
           </div>
 
+          {/* Qor yog'işini yoqiş/öçiriş */}
+          <button
+            type="button"
+            onClick={toggleSnow}
+            aria-label={snowEnabled ? "Qor effektini öçiriş" : "Qor effektini yoqiş"}
+            title={snowEnabled ? "Qişki qor: yoqilgan" : "Qişki qor: öçirilgan"}
+            className={`p-2.5 rounded-xl border transition-colors ${
+              snowEnabled
+                ? "border-sky-400/40 bg-sky-500/10 text-sky-600 dark:text-cyan-300"
+                : "border-border text-muted-foreground hover:bg-secondary"
+            }`}
+          >
+            <Snowflake className="size-4" />
+          </button>
+
           {/* Dark/Light Toggle */}
           <button
             type="button"
@@ -193,7 +220,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
               <>
                 <Link
                   href={cabinetHref}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors"
                 >
                   {user.role === "employer" ? (
                     <Building2 className="size-4" />
@@ -223,7 +250,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
                 </Link>
                 <Link
                   href="/jobs/auth?mode=register"
-                  className="px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors"
                 >
                   {jt.register}
                 </Link>
@@ -281,7 +308,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
                 type="button"
                 onClick={() => setLang(l)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase ${
-                  lang === l ? "bg-primary text-white" : "bg-secondary text-muted-foreground"
+                  lang === l ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                 }`}
               >
                 {l}
@@ -294,7 +321,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
               <Link
                 href={cabinetHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white text-sm font-bold"
+                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold"
               >
                 {jt.cabinet}
               </Link>
@@ -321,7 +348,7 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
               <Link
                 href="/jobs/auth?mode=register"
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white text-sm font-bold"
+                className="flex-1 text-center py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold"
               >
                 {jt.register}
               </Link>

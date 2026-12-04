@@ -77,11 +77,12 @@ export async function proxyToBackend(
       status: upstream.status,
       headers: responseHeaders,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Upstream unreachable";
     return NextResponse.json(
       {
         error: "Backend API bilan ulanib bölmadi",
-        detail: err?.message || "Upstream unreachable",
+        detail: message,
       },
       { status: 502 }
     );

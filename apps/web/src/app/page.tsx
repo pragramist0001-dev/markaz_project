@@ -24,6 +24,8 @@ import {
   Building2,
   CheckCircle2,
   Eye,
+  Snowflake,
+  Sparkles,
 } from "lucide-react";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { DirectionsMarquee } from "@/components/DirectionsMarquee";
@@ -179,7 +181,7 @@ export default function Home() {
 
   const fallbackMentors = [
     { id: 1, name: "Alişer", role: "Mobile Developer", tag: "Flutter & Dart", experience: "3+ yil", students: "120+", image: null, colorGradient: "from-[#009B96] to-[#0F52BA]" },
-    { id: 2, name: "Azizbek", role: "Full-Stack & DevOps", tag: "Front-end · Back-end", experience: "5+ yil", students: "200+", image: "/techer_1.jpg", colorGradient: "from-[#0F52BA] to-[#082567]" },
+    { id: 2, name: "Azizbek", role: "Full-Stack & DevOps", tag: "Front-end · Back-end", experience: "5+ yil", students: "200+", image: null, colorGradient: "from-[#0F52BA] to-[#082567]" },
     { id: 3, name: "Sardor", role: "Data Scientist", tag: "Python & AI", experience: "4+ yil", students: "90+", image: null, colorGradient: "from-[#00B8AD] to-[#0F52BA]" },
     { id: 4, name: "Diyorbek", role: "UI/UX Designer", tag: "Figma & Design", experience: "4+ yil", students: "80+", image: null, colorGradient: "from-[#082567] to-[#009B96]" },
   ];
@@ -220,13 +222,20 @@ export default function Home() {
   return (
     <main className="flex-1 overflow-x-hidden">
       {/* ─── 1. EDITORIAL HERO ─── */}
-      <section className="bg-secondary/35 border-b border-border/70 py-12 lg:py-20">
+      <section className="bg-secondary/30 backdrop-blur-[2px] border-b border-border/70 py-12 lg:py-20 relative">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-primary mb-5 tracking-wide uppercase">
-                <span className="size-2 rounded-full bg-primary" />
-                {heroTopLabel}
+              <div className="flex flex-wrap items-center gap-2.5 mb-5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500/15 via-primary/15 to-amber-400/20 border border-primary/25 text-xs font-extrabold text-primary">
+                  <Snowflake className="size-3.5 text-sky-500 dark:text-sky-300" />
+                  Yangi yil • Qişki mavsum
+                  <Sparkles className="size-3.5 text-amber-500 dark:text-amber-300" />
+                </span>
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground tracking-wide uppercase">
+                  <span className="size-2 rounded-full bg-primary" />
+                  {heroTopLabel}
+                </div>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black tracking-tight leading-[1.08] text-foreground mb-5">
@@ -242,7 +251,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-3 mb-12">
                 <Link
                   href="#contact-form"
-                  className="h-12 px-7 bg-primary text-white font-bold rounded-xl inline-flex items-center gap-2 hover:bg-primary/90 transition-colors text-sm sm:text-base"
+                  className="h-12 px-7 bg-primary text-primary-foreground font-bold rounded-xl inline-flex items-center gap-2 hover:bg-primary/90 transition-colors text-sm sm:text-base shadow-lg shadow-primary/20"
                 >
                   {t("cta_enroll")} <ArrowRight className="size-4" />
                 </Link>

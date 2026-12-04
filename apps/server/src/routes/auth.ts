@@ -13,14 +13,28 @@ const loginLimiter = createRateLimiter({
 });
 
 export async function ensureDefaultAdmin() {
+  const initUser = process.env.ADMIN_INIT_USERNAME?.trim() || 'admin';
+  const initPass = process.env.ADMIN_INIT_PASSWORD?.trim() || 'admin123';
   const count = await prisma.admin.count();
   if (count === 0) {
-    const initUser = process.env.ADMIN_INIT_USERNAME?.trim() || 'admin';
-    const initPass = process.env.ADMIN_INIT_PASSWORD?.trim() || 'admin123';
     const hashedPassword = await bcrypt.hash(initPass, 10);
     await prisma.admin.create({
       data: { username: initUser, password: hashedPassword },
     });
+    return;
+  }
+
+  // If DB was initialized earlier with the old docker-compose placeholder password,
+  // migrate it seamlessly to the configured ADMIN_INIT_PASSWORD (never overwrites user-chosen passwords).
+  if (initPass !== 'ChangeMeStrongPass!2026') {
+    const existing = await prisma.admin.findUnique({ where: { username: initUser } });
+    if (existing && (await bcrypt.compare('ChangeMeStrongPass!2026', existing.password))) {
+      const hashedPassword = await bcrypt.hash(initPass, 10);
+      await prisma.admin.update({
+        where: { id: existing.id },
+        data: { password: hashedPassword },
+      });
+    }
   }
 }
 
