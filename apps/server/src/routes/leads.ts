@@ -2,6 +2,7 @@ import { Router } from "express";
 import prisma from "../db";
 import { authenticateAdmin } from "../middleware/auth";
 import { createRateLimiter, escapeHtml } from "../middleware/security";
+import { sendTelegramHtml } from "../utils/telegram";
 
 const router = Router();
 const leadSubmitLimiter = createRateLimiter({
@@ -28,58 +29,23 @@ router.post("/", leadSubmitLimiter, async (req, res) => {
       data: { name: cleanName, phone: cleanPhone, course: cleanCourse },
     });
 
-    // Send to Telegram using admin DB settings or env config
-    try {
-      const tgSettings = await prisma.siteSettings.findMany({
-        where: { key: { in: ["tg_bot_token", "tg_chat_id"] } },
-      });
-      const tgMap: Record<string, string> = {};
-      for (const s of tgSettings) {
-        if (s.value?.trim()) tgMap[s.key] = s.value.trim();
-      }
-      const botToken = tgMap.tg_bot_token || process.env.TG_BOT_TOKEN || "";
-      const chatId = tgMap.tg_chat_id || process.env.TG_CHAT_ID || "";
+    // Send to Telegram using admin DB settings or env config (bounded timeout)
+    if (process.env.NODE_ENV !== "test") {
+      try {
+        const message = `🔔 <b>Saytdan yangi mijoz!</b>\n\n👤 Ism: ${escapeHtml(
+          cleanName
+        )}\n📞 Tel: ${escapeHtml(cleanPhone)}\n📚 Yönaliş: ${escapeHtml(cleanCourse)}`;
 
-      if (process.env.NODE_ENV !== "test") {
-        if (!botToken || !chatId) {
+        const tgResult = await sendTelegramHtml(message);
+        if (!tgResult.ok) {
           console.warn(
-            "Telegram TG_BOT_TOKEN or TG_CHAT_ID is not configured. Lead saved to DB only."
+            "[leads] Telegram xabar yuborilmadi:",
+            tgResult.errors.join("; ")
           );
-        } else {
-          const message = `🔔 <b>Saytdan yangi mijoz!</b>\n\n👤 Ism: ${escapeHtml(
-            cleanName
-          )}\n📞 Tel: ${escapeHtml(cleanPhone)}\n📚 Yönaliş: ${escapeHtml(cleanCourse)}`;
-
-          const chatIds = chatId
-            .split(",")
-            .map((id) => id.trim())
-            .filter(Boolean);
-
-          for (const targetChatId of chatIds) {
-            const tgRes = await fetch(
-              `https://api.telegram.org/bot${botToken}/sendMessage`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  chat_id: targetChatId,
-                  text: message,
-                  parse_mode: "HTML",
-                }),
-              }
-            );
-            const tgData = await tgRes.json().catch(() => null);
-            if (!tgRes.ok || !tgData?.ok) {
-              console.error(
-                `Telegram API error for chat ${targetChatId}:`,
-                tgData || tgRes.statusText
-              );
-            }
-          }
         }
+      } catch (tgError) {
+        console.error("Failed to send telegram message:", tgError);
       }
-    } catch (tgError) {
-      console.error("Failed to send telegram message:", tgError);
     }
 
     res.json({ success: true, lead });

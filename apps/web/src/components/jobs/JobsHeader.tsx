@@ -23,6 +23,7 @@ import {
 import { API_BASE_URL } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
 import { JOBS_TEXT } from "@/lib/jobsI18n";
+import { SantaHat } from "@/components/SantaHat";
 
 interface JobsHeaderProps {
   activeTab?: "vacancies" | "developers";
@@ -111,15 +112,16 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
     user?.role === "employer" ? "/jobs/employer" : "/jobs/developer";
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
+    <header className="sticky top-0 z-40 bg-background/95 border-b border-border">
       {/* Qişki mavsum • Yangi yil bezak çiziği */}
       <div className="h-[2px] w-full bg-gradient-to-r from-sky-400/70 via-primary to-amber-300/80 dark:from-cyan-400/70 dark:via-sky-300 dark:to-amber-300/80" />
       <div className="container mx-auto px-4 lg:px-8 h-18 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4 lg:gap-6">
           <Link
             href="/jobs"
-            className="flex items-center gap-2.5 shrink-0 bg-white px-2.5 py-1 rounded-xl border border-border/70 shadow-sm hover:opacity-95 transition-opacity"
+            className="relative flex items-center gap-2.5 shrink-0 bg-white px-2.5 py-1 rounded-xl border border-border/70 shadow-sm hover:opacity-95 transition-opacity"
           >
+            <SantaHat className="absolute -top-3.5 -right-3 w-11 h-10 rotate-12 z-10" />
             <img
               src="/Jobs_logo.png"
               alt="Study Jobs"

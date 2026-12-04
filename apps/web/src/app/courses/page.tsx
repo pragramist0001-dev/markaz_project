@@ -62,7 +62,10 @@ export default function CoursesPage() {
     <main className="flex-1 py-12 bg-secondary/20 min-h-screen">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 gap-5">
+        <div
+          className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 gap-5"
+          data-aos="fade-up"
+        >
           <div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2">
               Barça Kurslar
@@ -80,7 +83,7 @@ export default function CoursesPage() {
                   onClick={() => setFormatFilter(fmt)}
                   className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${
                     formatFilter === fmt
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -103,14 +106,14 @@ export default function CoursesPage() {
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-2 mb-9">
+        <div className="flex flex-wrap gap-2 mb-9" data-aos="fade-up" data-aos-delay="60">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveFilter(cat)}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                 activeFilter === cat
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-card border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -132,6 +135,8 @@ export default function CoursesPage() {
                 <Link
                   href={`/courses/${course.id}`}
                   key={course.id || i}
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(i * 60, 240)}
                   className="group bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex flex-col relative"
                 >
                   {courseImg ? (
@@ -219,7 +224,7 @@ export default function CoursesPage() {
                 setActiveFilter("Barçasi");
                 setFormatFilter("Hammasi");
               }}
-              className="px-6 py-2.5 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
+              className="px-6 py-2.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
             >
               Filterni tozalaş
             </button>

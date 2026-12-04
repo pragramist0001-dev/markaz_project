@@ -17,6 +17,7 @@ services:
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET env variable is required}"
       ADMIN_INIT_USERNAME: "${ADMIN_INIT_USERNAME:-admin}"
       ADMIN_INIT_PASSWORD: "${ADMIN_INIT_PASSWORD:-admin123}"
+      ADMIN_RESET_ON_BOOT: "${ADMIN_RESET_ON_BOOT:-false}"
       CORS_ORIGINS: "${CORS_ORIGINS:-}"
       TG_BOT_TOKEN: "${TG_BOT_TOKEN:-}"
       TG_CHAT_ID: "${TG_CHAT_ID:-}"

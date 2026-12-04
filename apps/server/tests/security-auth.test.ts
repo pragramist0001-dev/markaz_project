@@ -92,4 +92,16 @@ describe('Security Middleware & Admin Auth Guards', () => {
       expect(ttlHours).toBe(24);
     }
   });
+
+  it('trims whitespace around admin username on login', async () => {
+    const admin = await prisma.admin.findFirst();
+    const res = await request(app)
+      .post('/api/admin/login')
+      .send({
+        username: `  ${admin?.username || 'admin'}  `,
+        password: process.env.ADMIN_INIT_PASSWORD || 'admin123',
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeDefined();
+  });
 });

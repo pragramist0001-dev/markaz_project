@@ -12,9 +12,20 @@ const loginLimiter = createRateLimiter({
   message: 'Juda köp kiriş urinişi. 15 daqiqadan keyin qayta urining.',
 });
 
+const PLACEHOLDER_PASSWORDS = new Set([
+  'ChangeMeStrongPass!2026',
+  'REPLACE_WITH_STRONG_PASSWORD',
+  'replace-with-strong-password',
+]);
+
 export async function ensureDefaultAdmin() {
   const initUser = process.env.ADMIN_INIT_USERNAME?.trim() || 'admin';
-  const initPass = process.env.ADMIN_INIT_PASSWORD?.trim() || 'admin123';
+  const rawInitPass = process.env.ADMIN_INIT_PASSWORD?.trim();
+  const initPass =
+    !rawInitPass || PLACEHOLDER_PASSWORDS.has(rawInitPass)
+      ? 'admin123'
+      : rawInitPass;
+
   const count = await prisma.admin.count();
   if (count === 0) {
     const hashedPassword = await bcrypt.hash(initPass, 10);
@@ -24,24 +35,46 @@ export async function ensureDefaultAdmin() {
     return;
   }
 
-  // If DB was initialized earlier with the old docker-compose placeholder password,
-  // migrate it seamlessly to the configured ADMIN_INIT_PASSWORD (never overwrites user-chosen passwords).
-  if (initPass !== 'ChangeMeStrongPass!2026') {
-    const existing = await prisma.admin.findUnique({ where: { username: initUser } });
-    if (existing && (await bcrypt.compare('ChangeMeStrongPass!2026', existing.password))) {
+  // Optional explicit reset on boot when recovering access on an existing server volume
+  if (process.env.ADMIN_RESET_ON_BOOT === 'true') {
+    const hashedPassword = await bcrypt.hash(initPass, 10);
+    await prisma.admin.upsert({
+      where: { username: initUser },
+      update: { password: hashedPassword },
+      create: { username: initUser, password: hashedPassword },
+    });
+    return;
+  }
+
+  // Migrate old template/default passwords seamlessly without overwriting custom admin passwords
+  const existing = await prisma.admin.findUnique({ where: { username: initUser } });
+  if (!existing) return;
+
+  for (const oldPlaceholder of PLACEHOLDER_PASSWORDS) {
+    if (await bcrypt.compare(oldPlaceholder, existing.password)) {
       const hashedPassword = await bcrypt.hash(initPass, 10);
       await prisma.admin.update({
         where: { id: existing.id },
         data: { password: hashedPassword },
       });
+      return;
     }
+  }
+
+  if (initPass !== 'admin123' && (await bcrypt.compare('admin123', existing.password))) {
+    const hashedPassword = await bcrypt.hash(initPass, 10);
+    await prisma.admin.update({
+      where: { id: existing.id },
+      data: { password: hashedPassword },
+    });
   }
 }
 
 router.post('/login', loginLimiter, async (req, res) => {
   try {
-    const { username, password } = req.body;
-    if (!username || !password) {
+    const cleanUsername = String(req.body?.username ?? '').trim();
+    const rawPassword = String(req.body?.password ?? '');
+    if (!cleanUsername || !rawPassword) {
       res.status(400).json({ error: 'Login va parolni kiriting' });
       return;
     }
@@ -49,19 +82,21 @@ router.post('/login', loginLimiter, async (req, res) => {
     await ensureDefaultAdmin();
 
     const admin = await prisma.admin.findUnique({
-      where: { username: String(username) },
+      where: { username: cleanUsername },
     });
 
     if (!admin) {
+      console.warn(`[auth] Admin login failed (user_not_found): username="${cleanUsername}"`);
       res.status(401).json({ error: 'Invalid credentials' });
       return;
     }
 
     const isMatch = admin.password.startsWith('$2')
-      ? await bcrypt.compare(String(password), admin.password)
-      : admin.password === String(password);
+      ? await bcrypt.compare(rawPassword, admin.password)
+      : admin.password === rawPassword;
 
     if (!isMatch) {
+      console.warn(`[auth] Admin login failed (password_mismatch): username="${cleanUsername}"`);
       res.status(401).json({ error: 'Invalid credentials' });
       return;
     }

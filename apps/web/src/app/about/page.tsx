@@ -22,6 +22,7 @@ import {
 import { useSiteData } from "@/context/SiteContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { CertificatePreview } from "@/components/CertificatePreview";
+import { LazyMapEmbed } from "@/components/LazyMapEmbed";
 
 export default function AboutPage() {
   const { t } = useLanguage();
@@ -46,7 +47,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="flex-1 bg-background">
+    <main className="flex-1">
       {/* ─── 1. HERO HEADER ─── */}
       <section className="relative pt-14 pb-16 lg:pt-20 lg:pb-24 bg-secondary/35 border-b border-border/70">
         <div className="container mx-auto px-4 lg:px-8 relative z-10">
@@ -69,7 +70,7 @@ export default function AboutPage() {
               <div className="flex flex-wrap gap-3.5">
                 <Link
                   href="/#contact-form"
-                  className="inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-base font-bold text-white shadow-lg shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
+                  className="inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-base font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
                 >
                   Bepul konsultatsiya <Send className="size-4" />
                 </Link>
@@ -115,6 +116,8 @@ export default function AboutPage() {
             {stats.map((s, i) => (
               <div
                 key={i}
+                data-aos="fade-up"
+                data-aos-delay={Math.min(i * 70, 210)}
                 className="bg-card border border-border rounded-2xl p-6 shadow-sm flex items-center gap-4"
               >
                 <div className="size-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -132,8 +135,8 @@ export default function AboutPage() {
 
       {/* ─── 2. VALUES & LEARNING ECOSYSTEM ─── */}
       <section className="py-20 bg-secondary/30 border-b border-border/60">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+          <div className="text-center max-w-2xl mx-auto mb-14" data-aos="fade-up">
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-3">
               Taʼlim muhiti va qadriyatlar
             </div>
@@ -180,7 +183,9 @@ export default function AboutPage() {
             ].map((item, idx) => (
               <div
                 key={idx}
-                className="bg-card border border-border rounded-3xl p-7 hover:border-primary/40 hover:shadow-lg transition-all"
+                data-aos="fade-up"
+                data-aos-delay={Math.min(idx * 60, 300)}
+                className="bg-card border border-border rounded-2xl p-7 hover:border-primary/40 hover:shadow-md transition-all"
               >
                 <div className="size-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
                   <item.icon className="size-6" />
@@ -194,10 +199,12 @@ export default function AboutPage() {
       </section>
 
       {/* ─── 3. CERTIFICATE SHOWCASE ─── */}
-      <section className="py-20 bg-background">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="bg-slate-950 text-white rounded-3xl p-8 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative overflow-hidden">
-            <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-primary/20 blur-[120px] rounded-full pointer-events-none" />
+      <section className="py-20 bg-background/55">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+          <div
+            className="bg-slate-950 text-white rounded-3xl p-8 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative overflow-hidden border border-white/10"
+            data-aos="fade-up"
+          >
             <div className="lg:col-span-7 relative z-10">
               <div className="inline-flex items-center gap-2 bg-white/10 text-primary text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full mb-5">
                 <Award className="size-4" /> Rasmiy hujjat
@@ -220,7 +227,7 @@ export default function AboutPage() {
               </ul>
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-2 bg-primary text-white font-bold px-7 py-3.5 rounded-2xl hover:bg-primary/90 transition-all"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-7 py-3.5 rounded-2xl hover:bg-primary/90 transition-all"
               >
                 Kurslarni tanlaş <ArrowRight className="size-4" />
               </Link>
@@ -239,7 +246,7 @@ export default function AboutPage() {
 
       {/* ─── 4. LOCATION & CONTACT INFO ─── */}
       <section className="py-16 bg-secondary/30 border-t border-border/60">
-        <div className="container mx-auto px-4 lg:px-8">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="flex flex-col lg:flex-row gap-6 items-stretch">
             <div className="lg:w-1/3 bg-card border border-border rounded-3xl p-8 flex flex-col justify-center space-y-6 shadow-sm">
               <h2 className="text-2xl font-black border-b border-border pb-4">
@@ -288,15 +295,7 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:w-2/3 rounded-3xl overflow-hidden border border-border shadow-sm min-h-[280px] sm:min-h-[380px] bg-card">
-              <iframe
-                src={mapSrc}
-                width="100%"
-                height="100%"
-                className="w-full h-[280px] sm:h-[380px] lg:h-full border-0"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+              <LazyMapEmbed src={mapSrc} className="h-[280px] sm:h-[380px] lg:h-full" />
             </div>
           </div>
         </div>

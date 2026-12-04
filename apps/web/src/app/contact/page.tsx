@@ -72,11 +72,8 @@ export default function ContactPage() {
 
   return (
     <main className="flex-1 py-16 bg-secondary/15 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-primary/5 blur-[120px] rounded-bl-full -z-10" />
-      <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-primary/5 blur-[120px] rounded-tr-full -z-10" />
-
       <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-        <div className="text-center mb-14 max-w-2xl mx-auto">
+        <div className="text-center mb-14 max-w-2xl mx-auto" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full mb-3">
             Aloqa markazi
           </div>
@@ -89,7 +86,7 @@ export default function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-          <div className="md:col-span-2 space-y-4">
+          <div className="md:col-span-2 space-y-4" data-aos="fade-up">
             <div className="bg-card border border-border rounded-2xl p-6 flex items-start gap-4 shadow-sm">
               <div className="size-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                 <MapPin className="size-5" />
@@ -141,8 +138,12 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="md:col-span-3 bg-card border border-border rounded-3xl p-8 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-emerald-400" />
+          <div
+            className="md:col-span-3 bg-card border border-border rounded-2xl p-8 shadow-sm relative overflow-hidden"
+            data-aos="fade-up"
+            data-aos-delay="100"
+          >
+            <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
             <h3 className="text-2xl font-black mb-2">Bepul konsultatsiya oliş</h3>
             <p className="text-sm text-muted-foreground mb-6">
               Raqamingizni qoldiring — operatorimiz 15 daqiqa içida boğlanadi.
@@ -222,7 +223,7 @@ export default function ContactPage() {
                 <p className="text-red-500 text-sm font-bold text-center">{error}</p>
               )}
               {success && (
-                <p className="text-green-600 bg-green-50 border border-green-200 rounded-xl py-2.5 px-4 text-sm font-bold text-center">
+                <p className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl py-2.5 px-4 text-sm font-bold text-center">
                   Sörovingiz muvaffaqiyatli yuborildi! Tez orada aloqaga çiqamiz.
                 </p>
               )}
@@ -230,7 +231,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 rounded-2xl bg-primary text-white font-bold flex items-center justify-center gap-2 text-base shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-2 text-base hover:bg-primary/90 transition-all disabled:opacity-50"
               >
                 {loading ? (
                   "Yuborilmoqda..."

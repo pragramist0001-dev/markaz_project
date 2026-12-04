@@ -212,6 +212,9 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       console.error("Failed to load site data:", error);
     } finally {
       setLoading(false);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("itc-aos-refresh"));
+      }
     }
   }, []);
 

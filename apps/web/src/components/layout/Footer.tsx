@@ -218,9 +218,6 @@ export function Footer() {
             {t("footer_rights")}
           </p>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-sky-200">
-              ❄️ Qişki mavsum • Yangi yil bilan!
-            </span>
             <Link
               href="/about"
               className="text-slate-400 hover:text-primary text-xs sm:text-sm font-medium transition-colors"

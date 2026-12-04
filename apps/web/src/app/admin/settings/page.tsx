@@ -82,6 +82,12 @@ export default function AdminSettings() {
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [tgStatus, setTgStatus] = useState<{
+    configured: boolean;
+    source: string;
+    chatId: string;
+  } | null>(null);
+  const [testingTg, setTestingTg] = useState(false);
 
   // Credentials form
   const [credForm, setCredForm] = useState({
@@ -113,6 +119,10 @@ export default function AdminSettings() {
         }
         setSettings((prev) => ({ ...prev, ...cleaned }));
       }
+      const tgRes = await adminFetch("/api/settings/telegram-status");
+      if (tgRes.ok) {
+        setTgStatus(await tgRes.json());
+      }
     } catch {
       showStatus("error", "Sozlamalarni yuklaşda xatolik yuz berdi");
     } finally {
@@ -132,6 +142,8 @@ export default function AdminSettings() {
         throw new Error(err.error || "Saqlaşda xatolik");
       }
       await refreshSiteData();
+      const tgRes = await adminFetch("/api/settings/telegram-status");
+      if (tgRes.ok) setTgStatus(await tgRes.json());
       showStatus("success", "Barça sozlamalar va bölimlar saqlandi!");
     } catch (err: any) {
       showStatus("error", err.message || "Saqlaşda xatolik yuz berdi");
@@ -163,6 +175,30 @@ export default function AdminSettings() {
       showStatus("error", err.message || "Rasmni yuklaşda xatolik yuz berdi");
     } finally {
       setUploadingKey(null);
+    }
+  };
+
+  const handleTestTelegram = async () => {
+    setTestingTg(true);
+    try {
+      const res = await adminFetch("/api/settings/test-telegram", {
+        method: "POST",
+        body: JSON.stringify({
+          botToken: settings.tg_bot_token || "",
+          chatId: settings.tg_chat_id || "",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Telegramga xabar yuborib bölmadi");
+      }
+      const tgRes = await adminFetch("/api/settings/telegram-status");
+      if (tgRes.ok) setTgStatus(await tgRes.json());
+      showStatus("success", "Test xabari Telegram botga muvaffaqiyatli yuborildi!");
+    } catch (err: any) {
+      showStatus("error", err.message || "Telegram xatosi");
+    } finally {
+      setTestingTg(false);
     }
   };
 
@@ -864,8 +900,23 @@ export default function AdminSettings() {
               <Bot className="size-5 text-primary" /> Telegram Xabarnoma Sozlamalari
             </h2>
             <p className="text-xs text-gray-500">
-              Saytdan kelgan yangi arizalar qaysi Telegram bot va çatga yuborilişini şu yerdan boşqaring (böş qoldirilsa standart sozlamalar işlaydi).
+              Saytdan kelgan yangi arizalar qaysi Telegram bot va çatga yuborilişini şu yerdan boşqaring.
             </p>
+            {tgStatus && (
+              <div
+                className={`rounded-xl px-3.5 py-2.5 text-xs font-bold border ${
+                  tgStatus.configured
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : "bg-amber-50 border-amber-200 text-amber-800"
+                }`}
+              >
+                {tgStatus.configured
+                  ? `Telegram ulangan (${
+                      tgStatus.source === "env" ? "server .env orqali" : "admin bazasi orqali"
+                    }${tgStatus.chatId ? ` • Chat ID: ${tgStatus.chatId}` : ""})`
+                  : "Telegram hali sozlanmagan — Bot Token va Chat ID kiriting (yoki server .env ga yozing)."}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Telegram Chat ID</label>
               <input
@@ -882,12 +933,23 @@ export default function AdminSettings() {
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                 value={settings.tg_bot_token || ""}
                 onChange={(e) => set("tg_bot_token", e.target.value)}
-                placeholder="Yangi bot token (ixtiyoriy)"
+                placeholder="BotFather dan olingan token"
               />
             </div>
-            <p className="text-[11px] text-gray-400">
-              Özgarişlarni qöllaş uçun yuqoridagi &quot;Hammasini saqlaş&quot; tugmasini bosing.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleTestTelegram}
+                disabled={testingTg}
+                className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-colors disabled:opacity-50"
+              >
+                {testingTg ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}
+                Saqlaş va Test xabar yuboriş
+              </button>
+              <p className="text-[11px] text-gray-400">
+                Yoki &quot;Hammasini saqlaş&quot; ni bosing.
+              </p>
+            </div>
           </div>
 
           <form
@@ -919,7 +981,7 @@ export default function AdminSettings() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Yangi parol (kamida 4 belgi)</label>
+              <label className="block text-xs font-bold text-gray-700 mb-1">Yangi parol (kamida 6 belgi)</label>
               <input
                 type="password"
                 className="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"

@@ -6,17 +6,51 @@ import { usePathname } from "next/navigation";
 interface Flake {
   x: number;
   y: number;
-  r: number;
+  size: number;
   speedY: number;
   drift: number;
   phase: number;
   opacity: number;
-  crystal: boolean;
+}
+
+function createSnowflakeSprite(color: string): HTMLCanvasElement {
+  const sprite = document.createElement("canvas");
+  sprite.width = 36;
+  sprite.height = 36;
+  const sctx = sprite.getContext("2d");
+  if (!sctx) return sprite;
+
+  const cx = 18;
+  const cy = 18;
+  const r = 14;
+  sctx.strokeStyle = color;
+  sctx.lineWidth = 1.8;
+  sctx.lineCap = "round";
+  sctx.beginPath();
+
+  const branchOffset = r * 0.52;
+  const branchLen = r * 0.38;
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    sctx.moveTo(cx, cy);
+    sctx.lineTo(cx + cos * r, cy + sin * r);
+
+    const bx = cx + cos * branchOffset;
+    const by = cy + sin * branchOffset;
+    sctx.moveTo(bx, by);
+    sctx.lineTo(bx + Math.cos(a - 0.58) * branchLen, by + Math.sin(a - 0.58) * branchLen);
+    sctx.moveTo(bx, by);
+    sctx.lineTo(bx + Math.cos(a + 0.58) * branchLen, by + Math.sin(a + 0.58) * branchLen);
+  }
+  sctx.stroke();
+  return sprite;
 }
 
 /**
- * Lightweight, GPU-friendly winter snowfall canvas overlay for public & Study Jobs pages.
- * Automatically disabled on /admin routes, when document is hidden, or when user disables snow.
+ * Ultra-fast pre-rendered snowflake sprite overlay (~25fps, zero per-frame vector stroking).
  */
 export function WinterSnowOverlay() {
   const pathname = usePathname();
@@ -40,8 +74,7 @@ export function WinterSnowOverlay() {
   const isAdmin = pathname?.startsWith("/admin");
 
   useEffect(() => {
-    if (isAdmin || !enabled) return;
-    if (typeof window === "undefined") return;
+    if (isAdmin || !enabled || typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = canvasRef.current;
@@ -49,51 +82,36 @@ export function WinterSnowOverlay() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const lightSprite = createSnowflakeSprite("#0284C7");
+    const darkSprite = createSnowflakeSprite("#F0F9FF");
+
     let width = window.innerWidth;
     let height = window.innerHeight;
     let flakes: Flake[] = [];
     let animId = 0;
     let lastTime = 0;
-    const frameInterval = 33; // ~30fps smooth gentle snow
+    const frameInterval = 40; // ~25fps smooth & zero lag
 
     const makeFlake = (startRandomY: boolean): Flake => ({
       x: Math.random() * width,
-      y: startRandomY ? Math.random() * height : -12,
-      r: 1.4 + Math.random() * 2.8,
-      speedY: 0.45 + Math.random() * 0.95,
-      drift: (Math.random() - 0.5) * 0.35,
+      y: startRandomY ? Math.random() * height : -24,
+      size: 13 + Math.random() * 13,
+      speedY: 0.75 + Math.random() * 1.1,
+      drift: (Math.random() - 0.5) * 0.45,
       phase: Math.random() * Math.PI * 2,
-      opacity: 0.35 + Math.random() * 0.5,
-      crystal: Math.random() > 0.84,
+      opacity: 0.55 + Math.random() * 0.4,
     });
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = width < 640 ? 24 : 42;
+      canvas.width = width;
+      canvas.height = height;
+      const count = width < 640 ? 12 : 22;
       flakes = Array.from({ length: count }, () => makeFlake(true));
     };
 
     resize();
-
-    const drawCrystal = (x: number, y: number, r: number) => {
-      ctx.beginPath();
-      for (let i = 0; i < 3; i++) {
-        const a = (i * Math.PI) / 3;
-        const dx = Math.cos(a) * r * 1.45;
-        const dy = Math.sin(a) * r * 1.45;
-        ctx.moveTo(x - dx, y - dy);
-        ctx.lineTo(x + dx, y + dy);
-      }
-      ctx.stroke();
-    };
 
     const tick = (ts: number) => {
       animId = requestAnimationFrame(tick);
@@ -102,34 +120,25 @@ export function WinterSnowOverlay() {
 
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.classList.contains("dark");
+      const sprite = isDark ? darkSprite : lightSprite;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.phase += 0.02;
+        f.phase += 0.03;
         f.y += f.speedY;
-        f.x += f.drift + Math.sin(f.phase) * 0.35;
+        f.x += f.drift + Math.sin(f.phase) * 0.45;
 
-        if (f.y > height + 14) {
+        if (f.y > height + 24) {
           flakes[i] = makeFlake(false);
           continue;
         }
-        if (f.x > width + 10) f.x = -10;
-        if (f.x < -10) f.x = width + 10;
+        if (f.x > width + 20) f.x = -20;
+        if (f.x < -20) f.x = width + 20;
 
-        ctx.save();
-        ctx.globalAlpha = isDark ? f.opacity * 0.85 : f.opacity * 0.72;
-        if (f.crystal) {
-          ctx.strokeStyle = isDark ? "#A5F3FC" : "#0EA5E9";
-          ctx.lineWidth = 1;
-          drawCrystal(f.x, f.y, f.r);
-        } else {
-          ctx.fillStyle = isDark ? "#E0F7FA" : "#38BDF8";
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        ctx.globalAlpha = isDark ? f.opacity : f.opacity * 0.72;
+        ctx.drawImage(sprite, f.x, f.y, f.size, f.size);
       }
+      ctx.globalAlpha = 1;
     };
 
     animId = requestAnimationFrame(tick);

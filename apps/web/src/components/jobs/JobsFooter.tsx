@@ -71,9 +71,6 @@ export function JobsFooter() {
 
         <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <span>© 2026 IT Center Surxondaryo • Study Jobs</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/20 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-200">
-            ❄️ Qişki mavsum • Yangi yil bilan!
-          </span>
           <span>Iş topiş va IT mutaxassislarni tanlaş platformasi</span>
         </div>
       </div>

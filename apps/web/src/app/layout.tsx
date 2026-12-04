@@ -66,11 +66,11 @@ export default function RootLayout({
         <LanguageProvider>
           <SiteProvider>
             <GlobalLoader />
-            <AOSInit />
             {/* SiteShell conditionally shows Navbar/Footer/SocialSidebar — hides them on /admin routes */}
             <SiteShell>
               {children}
             </SiteShell>
+            <AOSInit />
           </SiteProvider>
         </LanguageProvider>
       </body>

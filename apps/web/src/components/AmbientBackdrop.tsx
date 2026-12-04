@@ -1,16 +1,170 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+interface NodePoint {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+}
+
 /**
- * Fixed, non-interactive ambient backdrop layer rendered behind page content.
- * Adapts automatically between Light Mode (Turquoise Sapphire Serenade)
- * and Dark Mode (Obsidian Cyan-Indigo) via CSS variables.
+ * Lightweight animated geometric constellation mesh behind public & Study Jobs pages (~24fps).
  */
 export function AmbientBackdrop() {
   const pathname = usePathname();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isAdmin = pathname?.startsWith("/admin");
 
-  if (pathname?.startsWith("/admin")) {
+  useEffect(() => {
+    if (isAdmin || typeof window === "undefined") return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let nodes: NodePoint[] = [];
+    let animId = 0;
+    let lastTime = 0;
+    const frameInterval = 42; // ~24fps ultra smooth
+    const mouse = { x: -9999, y: -9999 };
+
+    const initNodes = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+
+      const count = width < 640 ? 14 : width < 1024 ? 20 : 26;
+      nodes = Array.from({ length: count }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.25 + Math.random() * 0.4;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.6 + Math.random() * 1.2,
+        };
+      });
+    };
+
+    initNodes();
+
+    const drawFrame = (move: boolean) => {
+      ctx.clearRect(0, 0, width, height);
+      const isDark = document.documentElement.classList.contains("dark");
+      const maxDist = width < 640 ? 130 : 170;
+      const mouseDist = 175;
+
+      const dotColor = isDark ? "16, 185, 129" : "0, 155, 150";
+      const lineColor = isDark ? "20, 184, 166" : "15, 82, 186";
+      const dotAlpha = isDark ? 0.8 : 0.42;
+      const lineMaxAlpha = isDark ? 0.28 : 0.14;
+
+      if (move) {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x <= 0 || n.x >= width) n.vx *= -1;
+          if (n.y <= 0 || n.y >= height) n.vy *= -1;
+          n.x = Math.max(0, Math.min(width, n.x));
+          n.y = Math.max(0, Math.min(height, n.y));
+        }
+      }
+
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < maxDist * maxDist) {
+            const alpha = (1 - Math.sqrt(d2) / maxDist) * lineMaxAlpha;
+            ctx.strokeStyle = `rgba(${lineColor}, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+
+        const mdx = a.x - mouse.x;
+        const mdy = a.y - mouse.y;
+        const md2 = mdx * mdx + mdy * mdy;
+        if (md2 < mouseDist * mouseDist) {
+          const alpha = (1 - Math.sqrt(md2) / mouseDist) * (lineMaxAlpha * 1.35);
+          ctx.strokeStyle = `rgba(${dotColor}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = `rgba(${dotColor}, ${dotAlpha})`;
+      ctx.beginPath();
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        ctx.moveTo(n.x + n.r, n.y);
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    };
+
+    if (reduceMotion) {
+      const onResizeStatic = () => {
+        initNodes();
+        drawFrame(false);
+      };
+      drawFrame(false);
+      window.addEventListener("resize", onResizeStatic);
+      return () => window.removeEventListener("resize", onResizeStatic);
+    }
+
+    const tick = (ts: number) => {
+      animId = requestAnimationFrame(tick);
+      if (document.hidden || ts - lastTime < frameInterval) return;
+      lastTime = ts;
+      drawFrame(true);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+
+    const onMouseLeave = () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    };
+
+    animId = requestAnimationFrame(tick);
+    window.addEventListener("resize", initNodes);
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("mouseleave", onMouseLeave);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", initNodes);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseleave", onMouseLeave);
+    };
+  }, [isAdmin]);
+
+  if (isAdmin) {
     return null;
   }
 
@@ -19,70 +173,21 @@ export function AmbientBackdrop() {
       aria-hidden="true"
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
     >
-      {/* Top-left Turquoise / Cyan glow orb */}
       <div
-        className="absolute -top-36 -left-32 w-[540px] h-[540px] rounded-full blur-[110px] opacity-45 dark:opacity-28 animate-ambient-drift"
+        className="absolute -top-44 -left-40 w-[680px] h-[680px] rounded-full opacity-25 dark:opacity-20"
         style={{
           background:
-            "radial-gradient(circle, var(--turquoise, #00E0CD) 0%, var(--primary) 42%, transparent 72%)",
+            "radial-gradient(circle, var(--turquoise, #00E0CD) 0%, var(--primary) 28%, transparent 66%)",
         }}
       />
-
-      {/* Top-right Sapphire / Indigo glow orb */}
       <div
-        className="absolute top-[10%] -right-40 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30 dark:opacity-25 animate-ambient-drift-reverse"
+        className="absolute top-[8%] -right-44 w-[640px] h-[640px] rounded-full opacity-20 dark:opacity-18"
         style={{
           background:
-            "radial-gradient(circle, var(--sapphire, #0F52BA) 0%, #6366F1 45%, transparent 74%)",
+            "radial-gradient(circle, var(--sapphire, #0F52BA) 0%, #6366F1 30%, transparent 66%)",
         }}
       />
-
-      {/* Mid-page warm Serenade / New Year champagne glow */}
-      <div
-        className="hidden sm:block absolute top-[42%] left-[18%] w-[460px] h-[460px] rounded-full blur-[130px] opacity-55 dark:opacity-18"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(253, 230, 138, 0.55) 0%, var(--serenade-glow, #FFF4E8) 38%, var(--accent) 68%, transparent 80%)",
-        }}
-      />
-
-      {/* Festive subtle golden star sparkle top-center */}
-      <div
-        className="hidden md:block absolute -top-20 left-[42%] w-[380px] h-[380px] rounded-full blur-[120px] opacity-25 dark:opacity-15"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Bottom-right soft Aqua / Teal aura */}
-      <div
-        className="absolute -bottom-44 right-[10%] w-[520px] h-[520px] rounded-full blur-[120px] opacity-35 dark:opacity-22 animate-ambient-drift"
-        style={{
-          background:
-            "radial-gradient(circle, var(--accent) 0%, var(--primary) 40%, transparent 72%)",
-        }}
-      />
-
-      {/* Subtle architectural corner rings */}
-      <svg
-        className="absolute -top-24 right-[6%] w-[420px] h-[420px] text-primary opacity-[0.055] dark:opacity-[0.07]"
-        viewBox="0 0 400 400"
-        fill="none"
-      >
-        <circle cx="200" cy="200" r="185" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
-        <circle cx="200" cy="200" r="135" stroke="currentColor" strokeWidth="1" />
-        <circle cx="200" cy="200" r="85" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
-      </svg>
-
-      <svg
-        className="hidden md:block absolute bottom-[12%] -left-24 w-[360px] h-[360px] text-ring opacity-[0.05] dark:opacity-[0.06]"
-        viewBox="0 0 400 400"
-        fill="none"
-      >
-        <circle cx="200" cy="200" r="170" stroke="currentColor" strokeWidth="1" strokeDasharray="5 9" />
-        <circle cx="200" cy="200" r="110" stroke="currentColor" strokeWidth="1" />
-      </svg>
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
 }

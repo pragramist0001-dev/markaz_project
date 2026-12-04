@@ -59,7 +59,10 @@ export default function BlogPage() {
     <main className="flex-1 py-12 lg:py-16 bg-secondary/25 min-h-screen">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 mb-8">
+        <div
+          className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 mb-8"
+          data-aos="fade-up"
+        >
           <div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground mb-2">
               Blog va Tadbirlar
@@ -90,7 +93,7 @@ export default function BlogPage() {
               onClick={() => setActiveCat(cat)}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                 activeCat === cat
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-card border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -117,7 +120,7 @@ export default function BlogPage() {
                   setActiveCat("Barçasi");
                   setSearchQuery("");
                 }}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm"
+                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm"
               >
                 Barçasini körsatiş
               </button>
@@ -129,6 +132,7 @@ export default function BlogPage() {
             {featuredPost && (
               <Link
                 href={`/blog/${featuredPost.slug || featuredPost.id}`}
+                data-aos="fade-up"
                 className="group grid grid-cols-1 lg:grid-cols-12 bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 hover:shadow-md transition-all"
               >
                 <div className="lg:col-span-6 h-64 lg:h-[360px] bg-secondary overflow-hidden relative">
@@ -189,10 +193,12 @@ export default function BlogPage() {
             {/* Grid */}
             {gridPosts.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {gridPosts.map((post) => (
+                {gridPosts.map((post, idx) => (
                   <Link
                     key={post.id}
                     href={`/blog/${post.slug || post.id}`}
+                    data-aos="fade-up"
+                    data-aos-delay={Math.min(idx * 70, 210)}
                     className="group bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex flex-col"
                   >
                     <div className="h-48 bg-secondary overflow-hidden relative">

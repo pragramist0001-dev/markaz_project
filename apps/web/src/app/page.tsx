@@ -24,11 +24,11 @@ import {
   Building2,
   CheckCircle2,
   Eye,
-  Snowflake,
-  Sparkles,
 } from "lucide-react";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { DirectionsMarquee } from "@/components/DirectionsMarquee";
+import { MentorPortrait } from "@/components/MentorPortrait";
+import { LazyMapEmbed } from "@/components/LazyMapEmbed";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   DEFAULT_FAQS,
@@ -222,20 +222,13 @@ export default function Home() {
   return (
     <main className="flex-1 overflow-x-hidden">
       {/* ─── 1. EDITORIAL HERO ─── */}
-      <section className="bg-secondary/30 backdrop-blur-[2px] border-b border-border/70 py-12 lg:py-20 relative">
+      <section className="bg-secondary/35 border-b border-border/70 py-12 lg:py-20 relative">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-2.5 mb-5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500/15 via-primary/15 to-amber-400/20 border border-primary/25 text-xs font-extrabold text-primary">
-                  <Snowflake className="size-3.5 text-sky-500 dark:text-sky-300" />
-                  Yangi yil • Qişki mavsum
-                  <Sparkles className="size-3.5 text-amber-500 dark:text-amber-300" />
-                </span>
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground tracking-wide uppercase">
-                  <span className="size-2 rounded-full bg-primary" />
-                  {heroTopLabel}
-                </div>
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground tracking-wide uppercase mb-5">
+                <span className="size-2 rounded-full bg-primary" />
+                {heroTopLabel}
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black tracking-tight leading-[1.08] text-foreground mb-5">
@@ -311,8 +304,8 @@ export default function Home() {
 
       {/* ─── 2. OFFLINE & ONLINE FORMATS ─── */}
       <section className="py-16 lg:py-20 bg-background/55 border-b border-border/60">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10" data-aos="fade-up">
             <div>
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
                 {getSetting("formats_title")}
@@ -325,7 +318,11 @@ export default function Home() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Offline Card */}
-            <div className="bg-card border border-border rounded-2xl p-7 sm:p-9 flex flex-col justify-between">
+            <div
+              className="bg-card border border-border rounded-2xl p-7 sm:p-9 flex flex-col justify-between"
+              data-aos="fade-up"
+              data-aos-delay="60"
+            >
               <div>
                 <div className="flex items-center justify-between gap-4 mb-5">
                   <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -353,14 +350,18 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleSelectFormatAndScroll("Offline")}
-                className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-secondary hover:bg-primary hover:text-white text-foreground font-bold text-sm inline-flex items-center gap-2 transition-colors"
+                className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-secondary hover:bg-primary hover:text-primary-foreground text-foreground font-bold text-sm inline-flex items-center gap-2 transition-colors"
               >
                 Offline kurslarni köriş <ArrowRight className="size-4" />
               </button>
             </div>
 
             {/* Online Card */}
-            <div className="bg-[#081A45] dark:bg-[#0D1528] text-white border border-primary/20 rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-lg">
+            <div
+              className="bg-[#081A45] dark:bg-[#0D1528] text-white border border-primary/20 rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-lg"
+              data-aos="fade-up"
+              data-aos-delay="120"
+            >
               <div>
                 <div className="flex items-center justify-between gap-4 mb-5">
                   <div className="size-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
@@ -388,7 +389,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleSelectFormatAndScroll("Online")}
-                className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-sm inline-flex items-center gap-2 transition-colors"
+                className="w-full sm:w-auto self-start px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm inline-flex items-center gap-2 transition-colors"
               >
                 Online kurslarni köriş <ArrowRight className="size-4" />
               </button>
@@ -399,8 +400,8 @@ export default function Home() {
 
       {/* ─── 3. COURSES CATALOG (FORMAT + CATEGORY FILTERS) ─── */}
       <section id="courses-section" className="py-16 lg:py-24 bg-background/50">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8" data-aos="fade-up">
             <div>
               <h2 className="text-3xl md:text-4xl font-black tracking-tight">
                 {t("course_title_2")}
@@ -439,7 +440,7 @@ export default function Home() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     selectedCategory === cat
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-secondary/70 text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
@@ -465,6 +466,8 @@ export default function Home() {
                   <Link
                     href={`/courses/${course.id || "f" + (i + 1)}`}
                     key={course.id || i}
+                    data-aos="fade-up"
+                    data-aos-delay={Math.min(i * 60, 240)}
                     className="group bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex flex-col relative"
                   >
                     {courseImg ? (
@@ -569,9 +572,9 @@ export default function Home() {
 
       {/* ─── 4. WHY US (ASYMMETRIC EDITORIAL LAYOUT) ─── */}
       <section className="py-16 lg:py-20 bg-secondary/35 border-y border-border/70">
-        <div className="container mx-auto px-4 lg:px-8">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5" data-aos="fade-up">
               <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">
                 {getSetting("process_title")}
               </h2>
@@ -590,6 +593,8 @@ export default function Home() {
               {processSteps.map((item, idx) => (
                 <div
                   key={item.num || idx}
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(idx * 70, 210)}
                   className="bg-card border border-border rounded-2xl p-6"
                 >
                   <span className="text-xs font-black text-primary tracking-wider">
@@ -620,9 +625,9 @@ export default function Home() {
 
       {/* ─── 6. ABOUT CENTER & GALLERY ─── */}
       <section className="py-16 lg:py-24 bg-background/50">
-        <div className="container mx-auto px-4 lg:px-8">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
+            <div data-aos="fade-up">
               <h2 className="text-3xl md:text-4xl font-black mb-4 leading-tight tracking-tight">
                 {t("about_title")}
               </h2>
@@ -644,13 +649,13 @@ export default function Home() {
               </ul>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 bg-secondary hover:bg-primary hover:text-white text-foreground font-bold px-6 py-3 rounded-xl transition-colors text-sm"
+                className="inline-flex items-center gap-2 bg-secondary hover:bg-primary hover:text-primary-foreground text-foreground font-bold px-6 py-3 rounded-xl transition-colors text-sm"
               >
                 {t("about_more")} <ArrowRight className="size-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4" data-aos="fade-left" data-aos-delay="100">
               <img
                 src={aboutImg1}
                 alt="IT Center muhiti"
@@ -687,8 +692,8 @@ export default function Home() {
 
       {/* ─── 7. MENTORS ─── */}
       <section className="py-16 lg:py-24 bg-secondary/35 border-y border-border/70" id="mentors">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10" data-aos="fade-up">
             <div>
               <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
                 {t("mentor_title")}
@@ -706,35 +711,22 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {mentors.slice(0, 4).map((m, i) => {
-              const mentorImg = resolveImageUrl(m.image);
-              return (
-                <Link
-                  href={`/mentors/${m.id}`}
-                  key={m.id || i}
-                  className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md transition-all"
-                >
-                  <div className="h-64 bg-secondary overflow-hidden relative">
-                    {mentorImg ? (
-                      <img
-                        src={mentorImg}
-                        alt={m.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div
-                        className={`w-full h-full bg-gradient-to-br ${
-                          m.colorGradient || "from-[#009B96] to-[#0F52BA]"
-                        } flex items-center justify-center`}
-                      >
-                        <span className="text-white font-black text-5xl">
-                          {m.name?.[0] || "M"}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+            {mentors.slice(0, 4).map((m, i) => (
+              <Link
+                href={`/mentors/${m.id}`}
+                key={m.id || i}
+                data-aos="fade-up"
+                data-aos-delay={Math.min(i * 70, 210)}
+                className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md transition-all"
+              >
+                <div className="h-64 bg-secondary overflow-hidden relative">
+                  <MentorPortrait
+                    name={m.name}
+                    role={m.role}
+                    image={m.image}
+                    className="group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
 
                   <div className="p-5">
                     <div className="text-xs font-semibold text-primary mb-1">{m.tag}</div>
@@ -753,15 +745,14 @@ export default function Home() {
                     </div>
                   </div>
                 </Link>
-              );
-            })}
+              ))}
           </div>
         </div>
       </section>
 
       {/* ─── 8. TESTIMONIALS ─── */}
-      <section className="py-16 lg:py-24 bg-[#081A45]/95 dark:bg-[#0B1222]/90 backdrop-blur-sm text-white">
-        <div className="container mx-auto px-4 lg:px-8">
+      <section className="py-16 lg:py-24 bg-[#081A45] dark:bg-[#0B1222] text-white">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="max-w-2xl mb-8">
             <h2 className="text-3xl md:text-4xl font-black text-white mb-3 tracking-tight">
               {t("testi_title")}
@@ -775,8 +766,8 @@ export default function Home() {
       {/* ─── 8.5. BLOG & EVENTS PREVIEW ─── */}
       {blogPosts.length > 0 && (
         <section className="py-16 lg:py-20 bg-secondary/25 border-b border-border/60">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10" data-aos="fade-up">
               <div>
                 <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
                   Markaz blogi va tadbirlar
@@ -794,10 +785,12 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {blogPosts.slice(0, 3).map((post) => (
+              {blogPosts.slice(0, 3).map((post, idx) => (
                 <Link
                   key={post.id}
                   href={`/blog/${post.slug || post.id}`}
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(idx * 80, 160)}
                   className="group bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex flex-col"
                 >
                   <div className="h-48 bg-secondary overflow-hidden relative">
@@ -841,7 +834,7 @@ export default function Home() {
 
       {/* ─── 9. FAQ ACCORDION ─── */}
       <section className="py-16 lg:py-20 bg-background/55">
-        <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
+        <div className="container mx-auto px-4 lg:px-8 max-w-4xl" data-aos="fade-up">
           <div className="mb-10">
             <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
               {getSetting("faq_title")}
@@ -882,7 +875,7 @@ export default function Home() {
 
       {/* ─── 10. MAP ─── */}
       <section className="py-16 bg-secondary/35 border-t border-border/70">
-        <div className="container mx-auto px-4 lg:px-8">
+        <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="mb-8">
             <h2 className="text-3xl md:text-4xl font-black mb-2 tracking-tight">
               {t("map_title")}
@@ -936,15 +929,7 @@ export default function Home() {
             </div>
 
             <div className="lg:w-2/3 rounded-2xl overflow-hidden border border-border min-h-[280px] sm:min-h-[380px] bg-card">
-              <iframe
-                src={siteMapSrc}
-                width="100%"
-                height="100%"
-                className="w-full h-[280px] sm:h-[380px] lg:h-full border-0"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+              <LazyMapEmbed src={siteMapSrc} className="h-[280px] sm:h-[380px] lg:h-full" />
             </div>
           </div>
         </div>
@@ -952,7 +937,7 @@ export default function Home() {
 
       {/* ─── 11. CONTACT / REGISTRATION FORM ─── */}
       <section id="contact-form" className="py-16 lg:py-24 bg-background/55 border-t border-border/70">
-        <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
+        <div className="container mx-auto px-4 lg:px-8 max-w-5xl" data-aos="fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-card rounded-2xl overflow-hidden border border-border shadow-lg">
             {/* Left Image */}
             <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-[480px]">
@@ -1051,7 +1036,7 @@ export default function Home() {
                   <p className="text-red-500 text-sm font-bold">{formError}</p>
                 )}
                 {formSuccess && (
-                  <p className="text-green-700 bg-green-50 border border-green-200 rounded-xl py-2.5 px-4 text-sm font-bold">
+                  <p className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl py-2.5 px-4 text-sm font-bold">
                     Sörovingiz yuborildi! Tez orada aloqaga çiqamiz.
                   </p>
                 )}
@@ -1059,7 +1044,7 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="w-full h-12 rounded-xl bg-primary text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   {formLoading ? (
                     "Yuborilmoqda..."

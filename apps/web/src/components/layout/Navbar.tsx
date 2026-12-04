@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSiteData } from "@/context/SiteContext";
+import { SantaHat } from "@/components/SantaHat";
 
 const getNavLinks = (t: (key: string) => string) => [
   { href: "/", label: t("nav_home") },
@@ -85,20 +86,16 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-all duration-300 border-b relative ${
+        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-colors duration-200 border-b relative ${
           scrolled
-            ? "bg-background/95 backdrop-blur-xl border-border shadow-sm"
-            : "bg-background/85 backdrop-blur-md border-border/50"
+            ? "bg-background/95 border-border shadow-sm"
+            : "bg-background/90 border-border/50"
         }`}
       >
-        {/* Festive Winter & New Year top shimmer accent */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400 via-primary to-amber-300 opacity-85"
-        />
         <div className="container mx-auto px-4 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
           {/* Left: Logo */}
-          <Link className="flex items-center gap-3 shrink-0 py-1" href="/">
+          <Link className="relative inline-flex items-center gap-3 shrink-0 py-1" href="/">
+            <SantaHat className="absolute -top-4 -right-3.5 sm:-top-5 sm:-right-4 w-13 h-11 sm:w-16 sm:h-14 rotate-12 z-10" />
             <img
               src={logoSrc}
               alt="IT Center Surxondaryo"
