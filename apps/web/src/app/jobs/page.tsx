@@ -382,7 +382,7 @@ function TechJobsPortalInner() {
       <JobsHeader activeTab={activeTab} onSelectTab={scrollToCatalog} />
 
       {/* Hero + Dual Action Cards */}
-      <section className="bg-background/60 backdrop-blur-[2px] border-b border-border py-10 lg:py-14">
+      <section className="bg-background/60 border-b border-border py-10 lg:py-14">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-3xl mb-8">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-3">
@@ -433,7 +433,7 @@ function TechJobsPortalInner() {
                 <button
                   type="button"
                   onClick={() => scrollToCatalog("vacancies")}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold inline-flex items-center gap-2 hover:bg-primary/90 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center gap-2 hover:bg-primary/90 transition-colors"
                 >
                   {jt.cardJobBtnPrimary} ({vacancies.length}) <ArrowRight className="size-4" />
                 </button>
@@ -464,7 +464,7 @@ function TechJobsPortalInner() {
                 <button
                   type="button"
                   onClick={() => scrollToCatalog("developers")}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold inline-flex items-center gap-2 hover:bg-primary/90 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center gap-2 hover:bg-primary/90 transition-colors"
                 >
                   {jt.cardTalentBtnPrimary} ({developers.length}) <ArrowRight className="size-4" />
                 </button>

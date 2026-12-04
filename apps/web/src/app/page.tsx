@@ -220,7 +220,7 @@ export default function Home() {
   };
 
   return (
-    <main className="flex-1 overflow-x-hidden">
+    <main className="flex-1 overflow-x-clip">
       {/* ─── 1. EDITORIAL HERO ─── */}
       <section className="bg-secondary/35 border-b border-border/70 py-12 lg:py-20 relative">
         <div className="container mx-auto px-4 lg:px-8">
@@ -655,7 +655,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4" data-aos="fade-left" data-aos-delay="100">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4" data-aos="fade-up" data-aos-delay="100">
               <img
                 src={aboutImg1}
                 alt="IT Center muhiti"

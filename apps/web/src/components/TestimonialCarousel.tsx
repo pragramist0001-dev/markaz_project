@@ -55,7 +55,7 @@ export const TestimonialCarousel = ({
               key={item.id || i}
               className="flex-[0_0_100%] min-w-0 md:flex-[0_0_50%] lg:flex-[0_0_33.333%] pl-6"
             >
-              <div className="bg-white/[0.06] backdrop-blur-md border border-white/10 p-7 rounded-3xl relative h-full flex flex-col hover:border-primary/50 hover:-translate-y-1.5 transition-all duration-300">
+              <div className="bg-white/[0.08] border border-white/10 p-7 rounded-3xl relative h-full flex flex-col hover:border-primary/50 hover:-translate-y-1.5 transition-all duration-300">
                 <Quote className="absolute top-6 right-6 size-10 text-primary/20" />
                 <div className="flex items-center gap-1 mb-5 text-amber-400">
                   {[1, 2, 3, 4, 5].map((star) => (

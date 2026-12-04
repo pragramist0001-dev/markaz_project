@@ -43,7 +43,7 @@ export default function AdminLogin() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.token) {
         setAdminSession(data.token);
-        router.push("/admin");
+        router.replace("/admin");
       } else if (res.status === 401) {
         setError("Notöğri login yoki parol!");
       } else {

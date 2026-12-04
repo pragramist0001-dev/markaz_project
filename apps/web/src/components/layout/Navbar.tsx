@@ -94,8 +94,8 @@ export function Navbar() {
       >
         <div className="container mx-auto px-4 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
           {/* Left: Logo */}
-          <Link className="relative inline-flex items-center gap-3 shrink-0 py-1" href="/">
-            <SantaHat className="absolute -top-4 -right-3.5 sm:-top-5 sm:-right-4 w-13 h-11 sm:w-16 sm:h-14 rotate-12 z-10" />
+          <Link className="relative inline-flex items-center gap-2 shrink-0 py-1" href="/">
+            <SantaHat className="absolute -top-3.5 -right-2.5 sm:-top-5 sm:-right-4 w-11 h-10 sm:w-16 sm:h-14 rotate-12 z-10" />
             <img
               src={logoSrc}
               alt="IT Center Surxondaryo"
@@ -104,7 +104,7 @@ export function Navbar() {
                   e.currentTarget.src = "/logo.jpg";
                 }
               }}
-              className="h-13 sm:h-16 md:h-20 w-auto max-w-[170px] sm:max-w-[240px] object-contain rounded-xl"
+              className="h-12 sm:h-16 md:h-20 w-auto max-w-[138px] sm:max-w-[230px] object-contain rounded-xl"
             />
           </Link>
 
@@ -195,7 +195,7 @@ export function Navbar() {
                   : "hover:bg-secondary text-muted-foreground hover:text-foreground border-border/50"
               }`}
             >
-              <Snowflake className={`size-4.5 ${snowOn ? "animate-pulse" : ""}`} />
+              <Snowflake className="size-4.5" />
             </button>
 
             {/* Theme Toggle */}
