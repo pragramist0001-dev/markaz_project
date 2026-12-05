@@ -98,7 +98,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build Backend Docker image for Trivy scan
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/server/Dockerfile
@@ -124,7 +124,7 @@ jobs:
           exit-code: "1"
 
       - name: Build and push Backend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/server/Dockerfile
@@ -137,7 +137,7 @@ jobs:
 
       - name: Push Backend image to Docker Hub
         if: steps.dockerhub.outputs.enabled == 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/server/Dockerfile
@@ -148,7 +148,7 @@ jobs:
           cache-from: type=gha
 
       - name: Build Frontend Docker image for Trivy scan
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
@@ -177,7 +177,7 @@ jobs:
           exit-code: "1"
 
       - name: Build and push Frontend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
@@ -193,7 +193,7 @@ jobs:
 
       - name: Push Frontend image to Docker Hub
         if: steps.dockerhub.outputs.enabled == 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
