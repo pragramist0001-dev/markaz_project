@@ -111,7 +111,8 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   social_telegram: "https://t.me/it_park_surxandaryo",
   social_instagram: "https://www.instagram.com/ict.uzbekistan/",
   social_youtube: "https://youtube.com/@ictuzbekistan?si=5i_D-AC_Ws99hlNo",
-  support_telegram: "https://t.me/it_park_surxandaryo",
+  support_telegram: "https://t.me/it_park_surxondaryo",
+  admin_tg_username: "@it_park_surxondaryo",
   // Formats section
   formats_title: "Sizga qulay formatda öqing",
   formats_desc:

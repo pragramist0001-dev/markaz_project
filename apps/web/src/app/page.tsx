@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { DirectionsMarquee } from "@/components/DirectionsMarquee";
-import { MentorPortrait } from "@/components/MentorPortrait";
+import { MentorsCarousel } from "@/components/MentorsCarousel";
 import { LazyMapEmbed } from "@/components/LazyMapEmbed";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -710,43 +710,11 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {mentors.slice(0, 4).map((m, i) => (
-              <Link
-                href={`/mentors/${m.id}`}
-                key={m.id || i}
-                data-aos="fade-up"
-                data-aos-delay={Math.min(i * 70, 210)}
-                className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md transition-all"
-              >
-                <div className="h-64 bg-secondary overflow-hidden relative">
-                  <MentorPortrait
-                    name={m.name}
-                    role={m.role}
-                    image={m.image}
-                    className="group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-
-                  <div className="p-5">
-                    <div className="text-xs font-semibold text-primary mb-1">{m.tag}</div>
-                    <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">
-                      {m.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4">{m.role}</p>
-
-                    <div className="flex items-center justify-between pt-3 border-t border-border/60 text-xs text-muted-foreground">
-                      <span>
-                        {t("mentor_exp")}: <strong className="text-foreground">{m.experience}</strong>
-                      </span>
-                      <span>
-                        {t("mentor_students")}: <strong className="text-foreground">{m.students}</strong>
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-          </div>
+          <MentorsCarousel
+            mentors={mentors}
+            expLabel={t("mentor_exp")}
+            studentsLabel={t("mentor_students")}
+          />
         </div>
       </section>
 

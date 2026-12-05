@@ -38,6 +38,19 @@ next-env.d.ts
 # prisma and database
 dev.db
 dev.db-journal
+dev.db-shm
+dev.db-wal
+*.db
+*.db-shm
+*.db-wal
 
 # build outputs
 dist/
+
+# expo & mobile native builds
+.expo/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab

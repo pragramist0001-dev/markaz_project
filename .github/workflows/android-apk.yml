@@ -1,0 +1,106 @@
+name: Build Android APK & Play Store AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: "Production site URL"
+        required: false
+        default: "https://itparktermiz.duckdns.org"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  build-android:
+    name: Build IT Center Android APK & AAB
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Run TypeScript check
+        working-directory: mobile
+        run: npx tsc --noEmit
+
+      - name: Prebuild Android native project
+        working-directory: mobile
+        env:
+          CI: "1"
+          EXPO_PUBLIC_SITE_URL: ${{ github.event.inputs.site_url || 'https://itparktermiz.duckdns.org' }}
+        run: npx expo prebuild --platform android
+
+      - name: Configure Play Store release keystore (if secrets provided)
+        working-directory: mobile/android/app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            cat <<EOF > ../gradle.properties.signing
+          ITCENTER_UPLOAD_STORE_FILE=release.keystore
+          ITCENTER_UPLOAD_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
+          ITCENTER_UPLOAD_KEY_ALIAS=$ANDROID_KEY_ALIAS
+          ITCENTER_UPLOAD_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}
+          EOF
+            cat ../gradle.properties.signing >> ../gradle.properties
+            node -e '
+              const fs = require("fs");
+              let g = fs.readFileSync("build.gradle", "utf8");
+              g = g.replace(
+                /signingConfigs\s*\{/,
+                "signingConfigs {\n        release {\n            storeFile file(ITCENTER_UPLOAD_STORE_FILE)\n            storePassword ITCENTER_UPLOAD_STORE_PASSWORD\n            keyAlias ITCENTER_UPLOAD_KEY_ALIAS\n            keyPassword ITCENTER_UPLOAD_KEY_PASSWORD\n        }"
+              );
+              g = g.replace(
+                /(release\s*\{[\s\S]*?)signingConfig signingConfigs\.debug/,
+                "$1signingConfig signingConfigs.release"
+              );
+              fs.writeFileSync("build.gradle", g);
+            '
+            echo "Configured Play Store release keystore signing."
+          else
+            echo "Play Store keystore secrets not set; using debug signing for preview APK testing."
+          fi
+
+      - name: Build standalone Release APK & Play Store AAB
+        working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_SITE_URL: ${{ github.event.inputs.site_url || 'https://itparktermiz.duckdns.org' }}
+        run: ./gradlew assembleRelease bundleRelease
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IT-Center-Surxondaryo-APK
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IT-Center-Surxondaryo-PlayStore-AAB
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30

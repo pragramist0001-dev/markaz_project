@@ -33,13 +33,15 @@ export function MentorPortrait({
 
   if (src) {
     return (
-      <img
-        src={src}
-        alt={name || "Mentor"}
-        loading="lazy"
-        decoding="async"
-        className={`w-full h-full object-cover object-top ${className}`}
-      />
+      <div className="relative w-full h-full bg-[#060B15] flex items-center justify-center overflow-hidden">
+        <img
+          src={src}
+          alt={name || "Mentor"}
+          loading="lazy"
+          decoding="async"
+          className={`w-full h-full object-contain object-center ${className}`}
+        />
+      </div>
     );
   }
 

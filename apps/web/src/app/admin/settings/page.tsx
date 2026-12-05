@@ -546,7 +546,8 @@ export default function AdminSettings() {
               </h2>
               <div className="space-y-4">
                 {[
-                  { key: "support_telegram", label: "Savollar uçun Admin Telegram (@username yoki URL)", placeholder: "@it_park_surxondaryo" },
+                  { key: "admin_tg_username", label: "Suzuvçi Telegram tugmasi (Admin shaxsiy @username)", placeholder: "@it_park_surxondaryo" },
+                  { key: "support_telegram", label: "Footer Bog'laniş Telegram (@username yoki URL)", placeholder: "@it_park_surxondaryo" },
                   { key: "social_telegram", label: "Telegram kanal / guruh URL", placeholder: "https://t.me/..." },
                   { key: "social_instagram", label: "Instagram sahifa URL", placeholder: "https://www.instagram.com/ict.uzbekistan/" },
                   { key: "social_youtube", label: "YouTube kanal URL", placeholder: "https://youtube.com/@ictuzbekistan?si=5i_D-AC_Ws99hlNo" },
