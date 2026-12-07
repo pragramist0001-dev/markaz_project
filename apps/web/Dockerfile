@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 ARG NEXT_PUBLIC_SITE_URL=http://localhost
@@ -16,7 +16,7 @@ RUN npm ci --workspace=apps/web --include-workspace-root
 COPY apps/web ./apps/web
 RUN npm --workspace=apps/web run build
 
-FROM node:20-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
