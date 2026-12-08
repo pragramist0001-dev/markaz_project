@@ -143,8 +143,8 @@ jobs:
           file: apps/server/Dockerfile
           push: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_project:server
-            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_project:server-${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_loyihasi:server
+            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_loyihasi:server-${{ github.sha }}
           cache-from: type=gha
 
       - name: Build Frontend Docker image for Trivy scan
@@ -202,8 +202,8 @@ jobs:
             NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://itparktermiz.duckdns.org' }}
             BACKEND_URL=http://server:5000
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_project:web
-            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_project:web-${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_loyihasi:web
+            ${{ vars.DOCKERHUB_USERNAME || 'pragramist0001' }}/markaz_loyihasi:web-${{ github.sha }}
           cache-from: type=gha
 
   deploy-kubernetes:
