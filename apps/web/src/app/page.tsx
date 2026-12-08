@@ -358,26 +358,26 @@ export default function Home() {
 
             {/* Online Card */}
             <div
-              className="bg-[#081A45] dark:bg-[#0D1528] text-white border border-primary/20 rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-lg"
+              className="bg-gradient-to-br from-teal-50/90 via-card to-sky-50/80 dark:from-[#0F1D36] dark:via-[#0D1528] dark:to-[#0A1324] text-foreground border border-primary/25 rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-sm"
               data-aos="fade-up"
               data-aos-delay="120"
             >
               <div>
                 <div className="flex items-center justify-between gap-4 mb-5">
-                  <div className="size-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
+                  <div className="size-11 rounded-xl bg-primary/15 text-primary flex items-center justify-center">
                     <Laptop className="size-5" />
                   </div>
-                  <span className="text-xs font-bold text-emerald-300 bg-white/10 px-3 py-1 rounded-full">
+                  <span className="text-xs font-bold text-teal-700 dark:text-emerald-300 bg-teal-500/10 dark:bg-white/10 px-3 py-1 rounded-full">
                     {getSetting("online_badge")}
                   </span>
                 </div>
-                <h3 className="text-2xl font-black text-white mb-2">
+                <h3 className="text-2xl font-black text-foreground mb-2">
                   {getSetting("online_title")}
                 </h3>
-                <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
                   {getSetting("online_desc")}
                 </p>
-                <ul className="space-y-2.5 text-sm text-slate-200 mb-8">
+                <ul className="space-y-2.5 text-sm text-foreground/90 mb-8">
                   {onlineBullets.map((b, idx) => (
                     <li key={idx} className="flex items-center gap-2.5">
                       <Check className="size-4 text-primary shrink-0" />
@@ -719,13 +719,13 @@ export default function Home() {
       </section>
 
       {/* ─── 8. TESTIMONIALS ─── */}
-      <section className="py-16 lg:py-24 bg-[#081A45] dark:bg-[#0B1222] text-white">
+      <section className="py-16 lg:py-24 bg-slate-100/80 dark:bg-[#0B1222] text-foreground border-y border-border/50">
         <div className="container mx-auto px-4 lg:px-8" data-aos="fade-up">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-3 tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mb-3 tracking-tight">
               {t("testi_title")}
             </h2>
-            <p className="text-slate-400 text-base">{t("testi_desc")}</p>
+            <p className="text-muted-foreground text-base">{t("testi_desc")}</p>
           </div>
           <TestimonialCarousel testimonials={testimonials} />
         </div>

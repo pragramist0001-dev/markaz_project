@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Plus, Edit2, Trash2, Save, X, Upload, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { API_BASE_URL, adminFetch, resolveImageUrl, uploadAdminImage } from "@/lib/api";
 import { useSiteData } from "@/context/SiteContext";
@@ -33,16 +33,12 @@ export default function AdminMentors() {
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const showStatus = (type: "success" | "error", text: string) => {
+  const showStatus = useCallback((type: "success" | "error", text: string) => {
     setStatusMsg({ type, text });
     setTimeout(() => setStatusMsg(null), 4000);
-  };
+  }, []);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/mentors`, { cache: "no-store" });
       if (res.ok) setMentors(await res.json());
@@ -51,7 +47,11 @@ export default function AdminMentors() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showStatus]);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   const setF = (key: string, val: any) => setForm((p: any) => ({ ...p, [key]: val }));
 

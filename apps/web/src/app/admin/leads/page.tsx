@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Trash2, Phone, CheckCircle, Loader2, Search } from "lucide-react";
 import { adminFetch } from "@/lib/api";
 
@@ -9,11 +9,7 @@ export default function AdminLeads() {
   const [statusFilter, setStatusFilter] = useState("Barçasi");
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await adminFetch("/api/leads");
       if (res.ok) setLeads(await res.json());
@@ -22,7 +18,11 @@ export default function AdminLeads() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   const updateStatus = async (id: number, status: string) => {
     const res = await adminFetch(`/api/leads/${id}`, {

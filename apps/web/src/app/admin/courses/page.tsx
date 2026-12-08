@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Plus,
   Edit2,
@@ -59,16 +59,12 @@ export default function AdminCourses() {
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const showStatus = (type: "success" | "error", text: string) => {
+  const showStatus = useCallback((type: "success" | "error", text: string) => {
     setStatusMsg({ type, text });
     setTimeout(() => setStatusMsg(null), 4000);
-  };
+  }, []);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/courses`, { cache: "no-store" });
       if (res.ok) setCourses(await res.json());
@@ -77,7 +73,11 @@ export default function AdminCourses() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showStatus]);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   const setF = (key: string, val: any) => setForm((p: any) => ({ ...p, [key]: val }));
 

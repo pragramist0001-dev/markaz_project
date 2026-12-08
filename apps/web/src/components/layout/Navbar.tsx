@@ -86,7 +86,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-colors duration-200 border-b relative ${
+        className={`h-20 sm:h-24 flex items-center sticky top-0 z-50 transition-colors duration-200 border-b ${
           scrolled
             ? "bg-background/95 border-border shadow-sm"
             : "bg-background/90 border-border/50"
@@ -130,7 +130,7 @@ export function Navbar() {
               href="/jobs"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl text-sm font-bold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-all inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-sm font-bold text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground transition-all inline-flex items-center gap-1.5"
             >
               <Briefcase className="size-3.5" />
               <span>Study Jobs</span>
@@ -265,7 +265,7 @@ export function Navbar() {
                     key={l}
                     onClick={() => setLang(l)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase ${
-                      lang === l ? "bg-primary text-white" : "bg-secondary text-muted-foreground"
+                      lang === l ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                     }`}
                   >
                     {l}
@@ -283,7 +283,7 @@ export function Navbar() {
             <Link
               href="/#contact-form"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-white text-base font-bold"
+              className="mt-3 flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-primary-foreground text-base font-bold"
             >
               {t("cta_enroll")} <ArrowRight className="size-4" />
             </Link>

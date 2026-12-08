@@ -55,23 +55,23 @@ export const TestimonialCarousel = ({
               key={item.id || i}
               className="flex-[0_0_100%] min-w-0 md:flex-[0_0_50%] lg:flex-[0_0_33.333%] pl-6"
             >
-              <div className="bg-white/[0.08] border border-white/10 p-7 rounded-3xl relative h-full flex flex-col hover:border-primary/50 hover:-translate-y-1.5 transition-all duration-300">
+              <div className="bg-card dark:bg-white/[0.06] border border-border/80 dark:border-white/10 p-7 rounded-3xl relative h-full flex flex-col shadow-sm hover:shadow-md hover:border-primary/50 hover:-translate-y-1.5 transition-all duration-300">
                 <Quote className="absolute top-6 right-6 size-10 text-primary/20" />
                 <div className="flex items-center gap-1 mb-5 text-amber-400">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
                       className={`size-4 ${
-                        star <= rating ? "fill-amber-400 text-amber-400" : "text-white/20"
+                        star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-300 dark:text-white/20"
                       }`}
                     />
                   ))}
                 </div>
-                <p className="text-base leading-relaxed mb-7 text-slate-200 flex-1">
+                <p className="text-base leading-relaxed mb-7 text-foreground/85 dark:text-slate-200 flex-1">
                   &quot;{item.text}&quot;
                 </p>
-                <div className="flex items-center gap-3.5 mt-auto pt-4 border-t border-white/10">
-                  <div className="size-12 rounded-full bg-primary/20 border border-primary/30 overflow-hidden flex items-center justify-center font-bold text-lg text-primary shrink-0">
+                <div className="flex items-center gap-3.5 mt-auto pt-4 border-t border-border/60 dark:border-white/10">
+                  <div className="size-12 rounded-full bg-primary/15 border border-primary/30 overflow-hidden flex items-center justify-center font-bold text-lg text-primary shrink-0">
                     {avatarUrl ? (
                       <img
                         src={avatarUrl}
@@ -83,8 +83,8 @@ export const TestimonialCarousel = ({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm">{item.name}</h4>
-                    <p className="text-xs text-slate-400">{item.role}</p>
+                    <h4 className="font-bold text-foreground text-sm">{item.name}</h4>
+                    <p className="text-xs text-muted-foreground">{item.role}</p>
                   </div>
                 </div>
               </div>

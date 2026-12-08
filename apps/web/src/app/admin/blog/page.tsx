@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Plus,
   Edit2,
@@ -44,16 +44,12 @@ export default function AdminBlogPage() {
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchPosts();
-  }, []);
-
-  const showStatus = (type: "success" | "error", text: string) => {
+  const showStatus = useCallback((type: "success" | "error", text: string) => {
     setStatusMsg({ type, text });
     setTimeout(() => setStatusMsg(null), 4000);
-  };
+  }, []);
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       const res = await adminFetch("/api/blog/admin/all");
       if (res.ok) setPosts(await res.json());
@@ -62,7 +58,11 @@ export default function AdminBlogPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showStatus]);
+
+  useEffect(() => {
+    void fetchPosts();
+  }, [fetchPosts]);
 
   const setF = (key: string, val: any) => setForm((p: any) => ({ ...p, [key]: val }));
 

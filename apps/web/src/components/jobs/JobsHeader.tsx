@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Briefcase,
   ArrowLeft,
   User,
   Building2,
@@ -51,18 +50,20 @@ export function JobsHeader({ activeTab, onSelectTab }: JobsHeaderProps) {
   };
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("app_theme");
-    if (savedTheme === "dark") {
-      document.documentElement.classList.add("dark");
-      setIsDark(true);
-    }
-    setSnowEnabled(localStorage.getItem("itc_snow") !== "off");
+    queueMicrotask(() => {
+      const savedTheme = localStorage.getItem("app_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        setIsDark(true);
+      }
+      setSnowEnabled(localStorage.getItem("itc_snow") !== "off");
+    });
   }, []);
 
   useEffect(() => {
     const token = getPortalToken();
     if (!token) {
-      setUser(null);
+      queueMicrotask(() => setUser(null));
       return;
     }
     fetch(`${API_BASE_URL}/api/jobs-portal/me`, {

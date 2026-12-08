@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Save, Loader2, Search, CheckCircle2, AlertCircle } from "lucide-react";
 import { API_BASE_URL, adminFetch } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
@@ -104,16 +104,12 @@ export default function AdminContent() {
   const [search, setSearch] = useState("");
   const [activeCat, setActiveCat] = useState("all");
 
-  useEffect(() => {
-    fetchContent();
-  }, []);
-
-  const showStatus = (type: "success" | "error", text: string) => {
+  const showStatus = useCallback((type: "success" | "error", text: string) => {
     setStatusMsg({ type, text });
     setTimeout(() => setStatusMsg(null), 4000);
-  };
+  }, []);
 
-  const fetchContent = async () => {
+  const fetchContent = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/content`, { cache: "no-store" });
       if (res.ok) {
@@ -125,7 +121,11 @@ export default function AdminContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showStatus]);
+
+  useEffect(() => {
+    void fetchContent();
+  }, [fetchContent]);
 
   const handleChange = (key: string, lang: string, val: string) => {
     setContent((prev) => ({

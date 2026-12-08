@@ -67,7 +67,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#081A45] dark:bg-[#050811] text-slate-100 relative overflow-hidden border-t border-white/10">
+    <footer className="bg-slate-900 dark:bg-[#050811] text-slate-100 relative overflow-hidden border-t border-white/10">
       {/* Subtle floating icons */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.03] overflow-hidden">
         <Code className="absolute top-[15%] left-[10%] size-24" />
@@ -191,7 +191,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="size-10 rounded-xl bg-white/10 hover:bg-primary flex items-center justify-center text-slate-200 hover:text-white transition-all"
+                    className="size-10 rounded-xl bg-white/10 hover:bg-primary flex items-center justify-center text-slate-200 hover:text-primary-foreground transition-all"
                   >
                     <s.icon className="size-4.5" />
                   </a>

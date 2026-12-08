@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Save,
   Upload,
@@ -97,16 +97,12 @@ export default function AdminSettings() {
   });
   const [savingCreds, setSavingCreds] = useState(false);
 
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const showStatus = (type: "success" | "error", text: string) => {
+  const showStatus = useCallback((type: "success" | "error", text: string) => {
     setStatusMsg({ type, text });
     setTimeout(() => setStatusMsg(null), 4500);
-  };
+  }, []);
 
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     try {
       const res = await adminFetch("/api/settings/admin");
       if (res.ok) {
@@ -128,7 +124,11 @@ export default function AdminSettings() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showStatus]);
+
+  useEffect(() => {
+    void fetchSettings();
+  }, [fetchSettings]);
 
   const handleSaveAll = async () => {
     setSaving(true);

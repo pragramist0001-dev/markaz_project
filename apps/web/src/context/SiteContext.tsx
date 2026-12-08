@@ -220,16 +220,24 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshSiteData();
+    let active = true;
+    const syncSiteData = async () => {
+      if (!active) return;
+      await refreshSiteData();
+    };
+    void Promise.resolve().then(syncSiteData);
     let lastFetch = Date.now();
     const onFocus = () => {
       if (Date.now() - lastFetch > 60_000) {
         lastFetch = Date.now();
-        refreshSiteData();
+        void refreshSiteData();
       }
     };
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onFocus);
+    };
   }, [refreshSiteData]);
 
   const getSetting = useCallback(

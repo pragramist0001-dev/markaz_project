@@ -1,4 +1,4 @@
-import { Users, FileText, CheckCircle, Clock } from "lucide-react";
+import { Users, Clock } from "lucide-react";
 
 export default function MentorDashboard() {
   return (

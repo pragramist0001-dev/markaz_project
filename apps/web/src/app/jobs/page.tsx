@@ -45,7 +45,7 @@ function TechJobsPortalInner() {
   const [activeTab, setActiveTab] = useState<"vacancies" | "developers">(urlTab);
 
   useEffect(() => {
-    setActiveTab(urlTab);
+    queueMicrotask(() => setActiveTab(urlTab));
     if (searchParams.get("tab")) {
       const el = document.getElementById("portal-catalog");
       if (el) {
@@ -213,7 +213,7 @@ function TechJobsPortalInner() {
     e.preventDefault();
     if (!selectedJob) return;
     if (!getPortalToken()) {
-      window.location.href = "/jobs/auth?mode=register&role=developer";
+      router.push("/jobs/auth?mode=register&role=developer");
       return;
     }
     setApplying(true);

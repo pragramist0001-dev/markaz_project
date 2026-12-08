@@ -300,22 +300,31 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem('app_lang') as Language;
-    if (saved && (saved === 'uz' || saved === 'ru' || saved === 'en')) {
-      setLang(saved);
-    }
-    setMounted(true);
-    refreshContent();
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const saved = localStorage.getItem('app_lang') as Language | null;
+      if (saved && (saved === 'uz' || saved === 'ru' || saved === 'en')) {
+        setLang(saved);
+      }
+      setMounted(true);
+    });
+    void Promise.resolve().then(() => {
+      if (active) void refreshContent();
+    });
 
     let lastFetch = Date.now();
     const onFocus = () => {
       if (Date.now() - lastFetch > 60_000) {
         lastFetch = Date.now();
-        refreshContent();
+        void refreshContent();
       }
     };
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+    };
   }, [refreshContent]);
 
   const handleSetLang = (newLang: Language) => {
@@ -329,8 +338,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       return dynamicTranslations[key][lang];
     }
     const activeLang: Language = mounted ? lang : 'uz';
-    // @ts-ignore
-    return translations[activeLang][key] || key;
+    const dict = translations[activeLang] as Record<string, string>;
+    return dict[key] || key;
   };
 
   return (
