@@ -1,8 +1,8 @@
 param(
-  [string]$Repository = "pragramist0001/markaz_project",
+  [string]$Repository = "pragramist0001/markaz_loyihasi",
   [string]$ServerTag = "server",
   [string]$WebTag = "web",
-  [string]$SiteUrl = "https://itcenter.uz",
+  [string]$SiteUrl = "https://itparktermiz.duckdns.org",
   [string]$Platform = "linux/amd64"
 )
 

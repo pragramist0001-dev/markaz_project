@@ -1,6 +1,6 @@
 services:
   server:
-    image: "pragramist0001/markaz_project:${SERVER_TAG:-server}"
+    image: "pragramist0001/markaz_loyihasi:${SERVER_TAG:-server}"
     container_name: itcenter_server
     restart: unless-stopped
     security_opt:
@@ -34,7 +34,7 @@ services:
           memory: 512M
 
   web:
-    image: "pragramist0001/markaz_project:${WEB_TAG:-web}"
+    image: "pragramist0001/markaz_loyihasi:${WEB_TAG:-web}"
     container_name: itcenter_web
     restart: unless-stopped
     security_opt:

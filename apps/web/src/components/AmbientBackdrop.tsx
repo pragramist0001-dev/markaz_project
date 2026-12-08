@@ -65,10 +65,10 @@ export function AmbientBackdrop() {
       const maxDist = width < 640 ? 130 : 170;
       const mouseDist = 175;
 
-      const dotColor = isDark ? "16, 185, 129" : "0, 155, 150";
-      const lineColor = isDark ? "20, 184, 166" : "15, 82, 186";
-      const dotAlpha = isDark ? 0.8 : 0.42;
-      const lineMaxAlpha = isDark ? 0.28 : 0.14;
+      const dotColor = isDark ? "16, 185, 129" : "13, 148, 136";
+      const lineColor = isDark ? "20, 184, 166" : "100, 116, 139";
+      const dotAlpha = isDark ? 0.8 : 0.35;
+      const lineMaxAlpha = isDark ? 0.28 : 0.12;
 
       if (move) {
         for (let i = 0; i < nodes.length; i++) {
@@ -174,14 +174,14 @@ export function AmbientBackdrop() {
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
     >
       <div
-        className="absolute -top-44 -left-40 w-[680px] h-[680px] rounded-full opacity-25 dark:opacity-20"
+        className="hidden dark:block absolute -top-44 -left-40 w-[680px] h-[680px] rounded-full opacity-20"
         style={{
           background:
             "radial-gradient(circle, var(--turquoise, #00E0CD) 0%, var(--primary) 28%, transparent 66%)",
         }}
       />
       <div
-        className="absolute top-[8%] -right-44 w-[640px] h-[640px] rounded-full opacity-20 dark:opacity-18"
+        className="hidden dark:block absolute top-[8%] -right-44 w-[640px] h-[640px] rounded-full opacity-18"
         style={{
           background:
             "radial-gradient(circle, var(--sapphire, #0F52BA) 0%, #6366F1 30%, transparent 66%)",

@@ -219,7 +219,7 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <Link
-              href="/about"
+              href="/privacy"
               className="text-slate-400 hover:text-primary text-xs sm:text-sm font-medium transition-colors"
             >
               {t("footer_privacy")}
