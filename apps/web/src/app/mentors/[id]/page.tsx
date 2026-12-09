@@ -47,6 +47,20 @@ function parseJsonArray(raw: unknown): string[] {
   }
 }
 
+function normalizeSocialUrl(raw: unknown, prefix: string): string | null {
+  if (typeof raw !== "string") return null;
+  const v = raw.trim();
+  if (!v) return null;
+  const lower = v.toLowerCase();
+  if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("vbscript:")) {
+    return null;
+  }
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.startsWith("@")) return `${prefix}${v.slice(1)}`;
+  if (/^(t\.me|telegram\.me|instagram\.com|github\.com)\//i.test(v)) return `https://${v}`;
+  return `${prefix}${v}`;
+}
+
 export default function MentorProfilePage() {
   const params = useParams();
   const id = params?.id as string;
@@ -89,7 +103,14 @@ export default function MentorProfilePage() {
   const skills = parseJsonArray(mentor.skills);
   const courses = parseJsonArray(mentor.courses);
   const ratingNum = parseFloat(mentor.rating) || 5;
-  const hasSocials = mentor.github || mentor.instagram || mentor.telegram || mentor.email;
+  const githubUrl = normalizeSocialUrl(mentor.github, "https://github.com/");
+  const instagramUrl = normalizeSocialUrl(mentor.instagram, "https://instagram.com/");
+  const telegramUrl = normalizeSocialUrl(mentor.telegram, "https://t.me/");
+  const emailAddress =
+    typeof mentor.email === "string" && mentor.email.includes("@")
+      ? mentor.email.trim()
+      : null;
+  const hasSocials = githubUrl || instagramUrl || telegramUrl || emailAddress;
 
   return (
     <main className="min-h-screen pt-10 pb-20">
@@ -159,9 +180,9 @@ export default function MentorProfilePage() {
                     Aloqa va tarmoqlar
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {mentor.github && (
+                    {githubUrl && (
                       <a
-                        href={mentor.github}
+                        href={githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="GitHub"
@@ -170,9 +191,9 @@ export default function MentorProfilePage() {
                         <GithubIcon />
                       </a>
                     )}
-                    {mentor.instagram && (
+                    {instagramUrl && (
                       <a
-                        href={mentor.instagram}
+                        href={instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Instagram"
@@ -181,9 +202,9 @@ export default function MentorProfilePage() {
                         <InstagramIcon />
                       </a>
                     )}
-                    {mentor.telegram && (
+                    {telegramUrl && (
                       <a
-                        href={mentor.telegram}
+                        href={telegramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Telegram"
@@ -192,9 +213,9 @@ export default function MentorProfilePage() {
                         <TelegramIcon />
                       </a>
                     )}
-                    {mentor.email && (
+                    {emailAddress && (
                       <a
-                        href={`mailto:${mentor.email}`}
+                        href={`mailto:${emailAddress}`}
                         aria-label="Email"
                         className="size-10 rounded-xl bg-secondary/70 border border-border flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                       >

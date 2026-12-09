@@ -14,15 +14,16 @@ export function GlobalLoader() {
   const siteName = getSetting("site_name") || "IT Center Surxondaryo";
 
   useEffect(() => {
-    if (isAdmin) {
-      setPhase("done");
+    // Skip duplicate web splash inside React Native app (native loader handles startup)
+    if (isAdmin || (typeof window !== "undefined" && "ReactNativeWebView" in window)) {
+      queueMicrotask(() => setPhase("done"));
       return;
     }
 
     // Show clean branded entrance once per tab session so navigation stays instant
     try {
       if (sessionStorage.getItem("itc_splash_seen")) {
-        setPhase("done");
+        queueMicrotask(() => setPhase("done"));
         return;
       }
       sessionStorage.setItem("itc_splash_seen", "1");
@@ -30,11 +31,11 @@ export function GlobalLoader() {
 
     const openTimer = setTimeout(() => {
       setPhase("opening");
-    }, 520);
+    }, 180);
 
     const doneTimer = setTimeout(() => {
       setPhase("done");
-    }, 920);
+    }, 420);
 
     return () => {
       clearTimeout(openTimer);

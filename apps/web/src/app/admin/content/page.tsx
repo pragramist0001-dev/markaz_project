@@ -124,7 +124,7 @@ export default function AdminContent() {
   }, [showStatus]);
 
   useEffect(() => {
-    void fetchContent();
+    void Promise.resolve().then(() => fetchContent());
   }, [fetchContent]);
 
   const handleChange = (key: string, lang: string, val: string) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -91,7 +91,7 @@ export default function EmployerCabinetPage() {
     setTimeout(() => setStatusMsg(null), 4000);
   };
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
     try {
       const [meRes, vacRes, appRes, devRes] = await Promise.all([
         portalFetch("/api/jobs-portal/me"),
@@ -136,15 +136,15 @@ export default function EmployerCabinetPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [router]);
 
   useEffect(() => {
     if (!getPortalToken()) {
       router.replace("/jobs/auth?mode=login");
       return;
     }
-    loadAll();
-  }, [router]);
+    void Promise.resolve().then(() => loadAll());
+  }, [router, loadAll]);
 
   const handleSaveJob = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const logoSrc = getSettingImage("site_logo", "/logo.jpg");
 
   useEffect(() => {
-    setMobileNavOpen(false);
+    queueMicrotask(() => setMobileNavOpen(false));
   }, [pathname]);
 
   useEffect(() => {

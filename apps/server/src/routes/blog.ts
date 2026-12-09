@@ -122,6 +122,9 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
     });
     res.json(post);
   } catch (error: any) {
+    if (error?.code === 'P2002') {
+      return res.status(409).json({ error: 'Bu slug allaqachon mavjud' });
+    }
     res.status(500).json({ error: 'Maqola yaratişda xatolik', detail: error.message });
   }
 });
@@ -129,7 +132,7 @@ router.post('/', authenticateAdmin, async (req: any, res: any) => {
 // Admin: Update blog post
 router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
   const id = Number(req.params.id);
-  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid post ID' });
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid post ID' });
   try {
     const {
       title,
@@ -144,6 +147,10 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
       isFeatured,
       isPublished,
     } = req.body;
+
+    if (!title || !String(title).trim()) {
+      return res.status(400).json({ error: 'Sarlavha majburiy' });
+    }
 
     const post = await prisma.blogPost.update({
       where: { id },
@@ -164,6 +171,7 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
     res.json(post);
   } catch (error: any) {
     if (error?.code === 'P2025') return res.status(404).json({ error: 'Maqola topilmadi' });
+    if (error?.code === 'P2002') return res.status(409).json({ error: 'Bu slug allaqachon mavjud' });
     res.status(500).json({ error: 'Maqolani yangilaşda xatolik', detail: error.message });
   }
 });
@@ -171,7 +179,7 @@ router.put('/:id', authenticateAdmin, async (req: any, res: any) => {
 // Admin: Delete blog post
 router.delete('/:id', authenticateAdmin, async (req: any, res: any) => {
   const id = Number(req.params.id);
-  if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid post ID' });
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid post ID' });
   try {
     await prisma.blogPost.delete({ where: { id } });
     res.json({ success: true });

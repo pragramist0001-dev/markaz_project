@@ -55,12 +55,7 @@ export default function Home() {
     getSetting,
     getSettingImage,
     getSettingJson,
-    refreshSiteData,
   } = useSiteData();
-
-  useEffect(() => {
-    refreshSiteData();
-  }, [refreshSiteData]);
 
   const [currentImage, setCurrentImage] = useState(0);
   const [selectedFormat, setSelectedFormat] = useState<"Hammasi" | "Offline" | "Online">("Hammasi");

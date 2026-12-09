@@ -127,7 +127,7 @@ export default function AdminSettings() {
   }, [showStatus]);
 
   useEffect(() => {
-    void fetchSettings();
+    void Promise.resolve().then(() => fetchSettings());
   }, [fetchSettings]);
 
   const handleSaveAll = async () => {

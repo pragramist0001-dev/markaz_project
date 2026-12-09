@@ -32,7 +32,7 @@ export default function AdminTestimonials() {
   }, [showStatus]);
 
   useEffect(() => {
-    void fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [fetchData]);
 
   const handleSave = async () => {

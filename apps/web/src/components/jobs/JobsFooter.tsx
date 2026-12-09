@@ -6,9 +6,8 @@ import { Phone, Send, ArrowRight } from "lucide-react";
 import { useSiteData } from "@/context/SiteContext";
 
 export function JobsFooter() {
-  const { getSetting, getSettingImage } = useSiteData();
+  const { getSetting } = useSiteData();
 
-  const logoSrc = getSettingImage("site_logo", "/logo.jpg");
   const slogan = getSetting("site_slogan");
   const phone = getSetting("site_phone");
   const supportTgRaw = getSetting("support_telegram");

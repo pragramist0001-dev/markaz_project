@@ -76,7 +76,7 @@ export default function AdminCourses() {
   }, [showStatus]);
 
   useEffect(() => {
-    void fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [fetchData]);
 
   const setF = (key: string, val: any) => setForm((p: any) => ({ ...p, [key]: val }));

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
   Users,
@@ -29,7 +29,7 @@ export default function AdminDashboard() {
   const [recentLeads, setRecentLeads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
       const [cRes, mRes, tRes, lRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/courses`, { cache: "no-store" }),
@@ -58,11 +58,11 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    void Promise.resolve().then(() => loadDashboard());
+  }, [loadDashboard]);
 
   const markLeadSeen = async (id: number) => {
     const res = await adminFetch(`/api/leads/${id}`, {

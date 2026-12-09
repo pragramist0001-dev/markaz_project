@@ -21,7 +21,7 @@ export default function AdminLeads() {
   }, []);
 
   useEffect(() => {
-    void fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [fetchData]);
 
   const updateStatus = async (id: number, status: string) => {

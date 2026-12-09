@@ -15,7 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { WebView, type WebViewNavigation } from "react-native-webview";
+import { WebView, type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
 import type {
   ShouldStartLoadRequest,
   WebViewHttpErrorEvent,
@@ -29,7 +29,7 @@ const BASE_URL = (
   process.env.EXPO_PUBLIC_SITE_URL || "https://itparktermiz.duckdns.org"
 ).replace(/\/$/, "");
 
-type TabKey = "home" | "courses" | "mentors" | "jobs" | "admin";
+type TabKey = "home" | "courses" | "mentors" | "jobs";
 
 interface NavTab {
   key: TabKey;
@@ -68,14 +68,194 @@ const TABS: NavTab[] = [
     icon: "briefcase-outline",
     activeIcon: "briefcase",
   },
-  {
-    key: "admin",
-    label: "Admin",
-    path: "/admin",
-    icon: "shield-checkmark-outline",
-    activeIcon: "shield-checkmark",
-  },
 ];
+
+interface ThemePalette {
+  rootBg: string;
+  surfaceBg: string;
+  tabBarBg: string;
+  tabBarBorder: string;
+  tabActiveBg: string;
+  tabActiveTint: string;
+  tabInactiveTint: string;
+  progressTrack: string;
+  progressFill: string;
+  loaderTitle: string;
+  loaderSub: string;
+  ringTrack: string;
+  cardShadow: string;
+  errorTitle: string;
+  errorDesc: string;
+  buttonBg: string;
+  buttonText: string;
+}
+
+const LIGHT_THEME: ThemePalette = {
+  rootBg: "#F8FAFC",
+  surfaceBg: "#FFFFFF",
+  tabBarBg: "#FFFFFF",
+  tabBarBorder: "#E2E8F0",
+  tabActiveBg: "rgba(13, 148, 136, 0.12)",
+  tabActiveTint: "#0D9488",
+  tabInactiveTint: "#64748B",
+  progressTrack: "#E2E8F0",
+  progressFill: "#0D9488",
+  loaderTitle: "#0F172A",
+  loaderSub: "#475569",
+  ringTrack: "rgba(15, 23, 42, 0.08)",
+  cardShadow: "#0D9488",
+  errorTitle: "#0F172A",
+  errorDesc: "#475569",
+  buttonBg: "#0D9488",
+  buttonText: "#FFFFFF",
+};
+
+const DARK_THEME: ThemePalette = {
+  rootBg: "#070B14",
+  surfaceBg: "#0E1525",
+  tabBarBg: "#0B1220",
+  tabBarBorder: "rgba(148, 163, 184, 0.16)",
+  tabActiveBg: "rgba(34, 211, 238, 0.14)",
+  tabActiveTint: "#22D3EE",
+  tabInactiveTint: "#94A3B8",
+  progressTrack: "#151F33",
+  progressFill: "#22D3EE",
+  loaderTitle: "#F8FAFC",
+  loaderSub: "#94A3B8",
+  ringTrack: "rgba(148, 163, 184, 0.16)",
+  cardShadow: "#22D3EE",
+  errorTitle: "#F8FAFC",
+  errorDesc: "#94A3B8",
+  buttonBg: "#22D3EE",
+  buttonText: "#04121E",
+};
+
+const BRIDGE_BEFORE_LOAD = `
+(function() {
+  try {
+    var saved = localStorage.getItem("app_theme");
+    var isDark = saved === "dark";
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: "THEME_CHANGE", isDark: isDark }));
+    }
+  } catch (e) {}
+  true;
+})();
+`;
+
+const BRIDGE_AFTER_LOAD = `
+(function() {
+  if (window.__itcRnBridgeInstalled) {
+    try {
+      var isDarkNow = document.documentElement.classList.contains("dark") || localStorage.getItem("app_theme") === "dark";
+      window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: "THEME_CHANGE", isDark: isDarkNow }));
+    } catch (e) {}
+    return true;
+  }
+  window.__itcRnBridgeInstalled = true;
+
+  function postTheme() {
+    try {
+      var isDark = document.documentElement.classList.contains("dark") || localStorage.getItem("app_theme") === "dark";
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "THEME_CHANGE", isDark: isDark }));
+      }
+    } catch (e) {}
+  }
+
+  postTheme();
+  try {
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: "APP_READY" }));
+    }
+  } catch (e) {}
+
+  try {
+    var observer = new MutationObserver(function() { postTheme(); });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
+
+  window.addEventListener("storage", postTheme);
+
+  // Prevent context menu on logo & detect 700ms long-press on header logo to open Admin
+  var holdTimer = null;
+  var startX = 0;
+  var startY = 0;
+  var longPressed = false;
+
+  function findLogoLink(target) {
+    if (!target || !target.closest) return null;
+    var headerLogo = target.closest('header a[href="/"]');
+    if (headerLogo) return headerLogo;
+    return null;
+  }
+
+  function applyNoCallout() {
+    try {
+      var logos = document.querySelectorAll('header a[href="/"], header a[href="/"] img');
+      for (var i = 0; i < logos.length; i++) {
+        logos[i].style.webkitTouchCallout = "none";
+        logos[i].style.webkitUserSelect = "none";
+        logos[i].style.userSelect = "none";
+      }
+    } catch (e) {}
+  }
+  applyNoCallout();
+
+  document.addEventListener("touchstart", function(ev) {
+    var logoEl = findLogoLink(ev.target);
+    if (!logoEl) return;
+    applyNoCallout();
+    var touch = ev.touches && ev.touches[0];
+    startX = touch ? touch.clientX : 0;
+    startY = touch ? touch.clientY : 0;
+    longPressed = false;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function() {
+      longPressed = true;
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_ADMIN" }));
+      }
+    }, 700);
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(ev) {
+    if (!holdTimer) return;
+    var touch = ev.touches && ev.touches[0];
+    if (!touch) return;
+    if (Math.abs(touch.clientX - startX) > 12 || Math.abs(touch.clientY - startY) > 12) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }, { passive: true });
+
+  document.addEventListener("touchcancel", function() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }, { passive: true });
+
+  document.addEventListener("click", function(ev) {
+    if (longPressed && findLogoLink(ev.target)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      longPressed = false;
+    }
+  }, true);
+
+  document.addEventListener("contextmenu", function(ev) {
+    if (findLogoLink(ev.target)) {
+      ev.preventDefault();
+    }
+  }, true);
+
+  true;
+})();
+`;
 
 function isInternalUrl(rawUrl: string): boolean {
   if (!rawUrl || rawUrl.startsWith("about:") || rawUrl.startsWith("blob:") || rawUrl.startsWith("data:")) {
@@ -97,15 +277,18 @@ function isInternalUrl(rawUrl: string): boolean {
   }
 }
 
-function getTabForUrl(rawUrl: string): TabKey {
+function getTabForUrl(rawUrl: string): TabKey | null {
   try {
     const { pathname } = new URL(rawUrl);
-    if (pathname.startsWith("/admin")) return "admin";
+    if (pathname.startsWith("/admin")) return null;
     if (pathname.startsWith("/jobs")) return "jobs";
     if (pathname.startsWith("/mentors")) return "mentors";
     if (pathname.startsWith("/courses")) return "courses";
-  } catch {}
-  return "home";
+    if (pathname === "/") return "home";
+    return null;
+  } catch {
+    return "home";
+  }
 }
 
 function openExternalUrlSafely(rawUrl: string): void {
@@ -115,7 +298,6 @@ function openExternalUrlSafely(rawUrl: string): void {
     return;
   }
 
-  // Handle Android intent:// fallback URLs safely
   if (lower.startsWith("intent://")) {
     const fallbackMatch = rawUrl.match(/S\.browser_fallback_url=([^;]+)/);
     if (fallbackMatch && fallbackMatch[1]) {
@@ -130,9 +312,10 @@ function openExternalUrlSafely(rawUrl: string): void {
 
 interface BrandedLoaderProps {
   visible: boolean;
+  theme: ThemePalette;
 }
 
-function BrandedLoader({ visible }: BrandedLoaderProps) {
+function BrandedLoader({ visible, theme }: BrandedLoaderProps) {
   const [rendered, setRendered] = useState(visible);
   const fadeAnim = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const spinAnim = useRef(new Animated.Value(0)).current;
@@ -143,7 +326,7 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
     const spinLoop = Animated.loop(
       Animated.timing(spinAnim, {
         toValue: 1,
-        duration: 1300,
+        duration: 1200,
         easing: Easing.linear,
         useNativeDriver: true,
       })
@@ -153,13 +336,13 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
       Animated.sequence([
         Animated.timing(pulseAnim, {
           toValue: 1.06,
-          duration: 900,
+          duration: 850,
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
-          duration: 900,
+          duration: 850,
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
@@ -170,7 +353,7 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
       Animated.sequence([
         Animated.timing(barAnim, {
           toValue: 1,
-          duration: 1100,
+          duration: 1050,
           easing: Easing.inOut(Easing.cubic),
           useNativeDriver: true,
         }),
@@ -198,13 +381,13 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
       setRendered(true);
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 150,
+        duration: 160,
         useNativeDriver: true,
       }).start();
     } else {
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 320,
+        duration: 340,
         easing: Easing.out(Easing.ease),
         useNativeDriver: true,
       }).start(({ finished }) => {
@@ -228,34 +411,100 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
   return (
     <Animated.View
       pointerEvents={visible ? "auto" : "none"}
-      style={[styles.loaderOverlay, { opacity: fadeAnim }]}
+      style={[
+        styles.loaderOverlay,
+        { backgroundColor: theme.rootBg, opacity: fadeAnim },
+      ]}
     >
       <View style={styles.loaderStage}>
         <Animated.View style={[styles.ringWrapper, { transform: [{ scale: pulseAnim }] }]}>
-          <View style={styles.ringTrack} />
+          <Animated.View
+            style={{
+              position: "absolute",
+              top: -12,
+              left: -18,
+              opacity: 0.72,
+              transform: [{ rotate: spin }],
+            }}
+          >
+            <Ionicons name="snow-outline" size={16} color={theme.tabActiveTint} />
+          </Animated.View>
+          <Animated.View
+            style={{
+              position: "absolute",
+              top: 6,
+              right: -22,
+              opacity: 0.65,
+              transform: [{ rotate: spin }],
+            }}
+          >
+            <Ionicons name="snow-outline" size={13} color="#38BDF8" />
+          </Animated.View>
+          <Animated.View
+            style={{
+              position: "absolute",
+              bottom: -6,
+              left: -16,
+              opacity: 0.55,
+              transform: [{ rotate: spin }],
+            }}
+          >
+            <Ionicons name="snow-outline" size={12} color="#38BDF8" />
+          </Animated.View>
+          <Animated.View
+            style={{
+              position: "absolute",
+              bottom: 4,
+              right: -18,
+              opacity: 0.7,
+              transform: [{ rotate: spin }],
+            }}
+          >
+            <Ionicons name="snow-outline" size={15} color={theme.progressFill} />
+          </Animated.View>
+          <View style={[styles.ringTrack, { borderColor: theme.ringTrack }]} />
           <Animated.View
             style={[
               styles.ringSpinner,
-              { transform: [{ rotate: spin }] },
+              {
+                borderTopColor: theme.progressFill,
+                borderRightColor: theme.tabActiveTint,
+                transform: [{ rotate: spin }],
+              },
             ]}
           />
-          <View style={styles.logoCard}>
+          <View
+            style={[
+              styles.logoCard,
+              {
+                shadowColor: theme.cardShadow,
+                borderColor: theme.ringTrack,
+              },
+            ]}
+          >
             <Image
               source={require("./assets/icon.png")}
               style={styles.logoImage}
-              resizeMode="contain"
+              resizeMode="cover"
             />
           </View>
         </Animated.View>
 
-        <Text style={styles.loaderBrand}>IT CENTER SURXONDARYO</Text>
-        <Text style={styles.loaderSubtext}>Yuklanmoqda...</Text>
+        <Text style={[styles.loaderBrand, { color: theme.loaderTitle }]}>
+          IT CENTER SURXONDARYO
+        </Text>
+        <Text style={[styles.loaderSubtext, { color: theme.loaderSub }]}>
+          Yangi yil • Taʼlim va Karyera Portali
+        </Text>
 
-        <View style={styles.loaderBarTrack}>
+        <View style={[styles.loaderBarTrack, { backgroundColor: theme.ringTrack }]}>
           <Animated.View
             style={[
               styles.loaderBarFill,
-              { transform: [{ translateX: barTranslate }] },
+              {
+                backgroundColor: theme.progressFill,
+                transform: [{ translateX: barTranslate }],
+              },
             ]}
           />
         </View>
@@ -264,32 +513,141 @@ function BrandedLoader({ visible }: BrandedLoaderProps) {
   );
 }
 
+interface AnimatedTabItemProps {
+  tab: NavTab;
+  isActive: boolean;
+  theme: ThemePalette;
+  onPress: () => void;
+}
+
+function AnimatedTabItem({ tab, isActive, theme, onPress }: AnimatedTabItemProps) {
+  const scaleAnim = useRef(new Animated.Value(isActive ? 1.06 : 1)).current;
+  const pillOpacity = useRef(new Animated.Value(isActive ? 1 : 0)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(scaleAnim, {
+        toValue: isActive ? 1.08 : 1,
+        friction: 7,
+        tension: 120,
+        useNativeDriver: true,
+      }),
+      Animated.timing(pillOpacity, {
+        toValue: isActive ? 1 : 0,
+        duration: 200,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [isActive, scaleAnim, pillOpacity]);
+
+  const handlePressIn = () => {
+    Animated.spring(pressScale, {
+      toValue: 0.92,
+      friction: 8,
+      tension: 180,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(pressScale, {
+      toValue: 1,
+      friction: 6,
+      tension: 150,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      style={styles.tabItem}
+      accessibilityRole="button"
+      accessibilityLabel={tab.label}
+    >
+      <Animated.View style={[styles.tabContentWrap, { transform: [{ scale: pressScale }] }]}>
+        <Animated.View
+          style={[
+            styles.tabPill,
+            {
+              backgroundColor: theme.tabActiveBg,
+              opacity: pillOpacity,
+            },
+          ]}
+        />
+        <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+          <Ionicons
+            name={isActive ? tab.activeIcon : tab.icon}
+            size={21}
+            color={isActive ? theme.tabActiveTint : theme.tabInactiveTint}
+          />
+        </Animated.View>
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.tabLabel,
+            {
+              color: isActive ? theme.tabActiveTint : theme.tabInactiveTint,
+              fontWeight: isActive ? "800" : "600",
+            },
+          ]}
+        >
+          {tab.label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 function MobileAppShell() {
   const webViewRef = useRef<WebView<{}>>(null);
   const [canGoBack, setCanGoBack] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>("home");
+  const [activeTab, setActiveTab] = useState<TabKey | null>("home");
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  const shellFade = useRef(new Animated.Value(0)).current;
+  const tabBarSlide = useRef(new Animated.Value(20)).current;
+
+  const theme = isDark ? DARK_THEME : LIGHT_THEME;
 
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
-  }, []);
+    Animated.parallel([
+      Animated.timing(shellFade, {
+        toValue: 1,
+        duration: 320,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.spring(tabBarSlide, {
+        toValue: 0,
+        friction: 8,
+        tension: 90,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [shellFade, tabBarSlide]);
 
-  // Fallback timeout so splash loader never hangs indefinitely on slow connections
   useEffect(() => {
     if (!initialLoading) return;
     const timer = setTimeout(() => {
       setInitialLoading(false);
-    }, 8000);
+    }, 3500);
     return () => clearTimeout(timer);
   }, [initialLoading]);
 
-  const navigateToPath = useCallback(
-    (tab: NavTab) => {
-      setActiveTab(tab.key);
-      const target = `${BASE_URL}${tab.path}`;
+  const navigateToUrl = useCallback(
+    (path: string, tabKey: TabKey | null) => {
+      setActiveTab(tabKey);
+      const target = `${BASE_URL}${path}`;
       if (hasError) {
         setHasError(false);
         setLoading(true);
@@ -312,13 +670,13 @@ function MobileAppShell() {
         return true;
       }
       if (activeTab !== "home") {
-        navigateToPath(TABS[0]);
+        navigateToUrl("/", "home");
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [canGoBack, activeTab, navigateToPath]);
+  }, [canGoBack, activeTab, navigateToUrl]);
 
   const handleNavChange = useCallback((nav: WebViewNavigation) => {
     setCanGoBack(nav.canGoBack);
@@ -342,6 +700,22 @@ function MobileAppShell() {
     return false;
   }, []);
 
+  const handleWebMessage = useCallback(
+    (event: WebViewMessageEvent) => {
+      try {
+        const msg = JSON.parse(event.nativeEvent.data);
+        if (msg?.type === "THEME_CHANGE" && typeof msg.isDark === "boolean") {
+          setIsDark(msg.isDark);
+        } else if (msg?.type === "APP_READY") {
+          setInitialLoading(false);
+        } else if (msg?.type === "OPEN_ADMIN") {
+          navigateToUrl("/admin", null);
+        }
+      } catch {}
+    },
+    [navigateToUrl]
+  );
+
   const handleRetry = useCallback(() => {
     setHasError(false);
     setLoading(true);
@@ -350,26 +724,46 @@ function MobileAppShell() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <StatusBar style="light" />
+    <SafeAreaView
+      style={[styles.root, { backgroundColor: theme.rootBg }]}
+      edges={["top", "bottom"]}
+    >
+      <StatusBar style={isDark ? "light" : "dark"} />
 
-      {/* Top thin loading progress bar for in-app navigation */}
+      {/* Top thin loading progress bar for navigation */}
       {!initialLoading && loading && progress > 0 && progress < 1 && (
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+        <View style={[styles.progressTrack, { backgroundColor: theme.progressTrack }]}>
+          <View
+            style={[
+              styles.progressFill,
+              {
+                backgroundColor: theme.progressFill,
+                width: `${Math.round(progress * 100)}%`,
+              },
+            ]}
+          />
         </View>
       )}
 
-      <View style={styles.webviewContainer}>
+      <Animated.View
+        style={[
+          styles.webviewContainer,
+          { backgroundColor: theme.rootBg, opacity: shellFade },
+        ]}
+      >
         <WebView<{}>
           ref={webViewRef}
           source={{ uri: `${BASE_URL}/` }}
-          style={styles.webview}
+          style={[styles.webview, { backgroundColor: theme.rootBg }]}
           javaScriptEnabled
           domStorageEnabled
           sharedCookiesEnabled
           thirdPartyCookiesEnabled
           cacheEnabled
+          cacheMode="LOAD_DEFAULT"
+          overScrollMode="never"
+          bounces={false}
+          textZoom={100}
           pullToRefreshEnabled
           allowsBackForwardNavigationGestures
           allowsFullscreenVideo
@@ -378,16 +772,23 @@ function MobileAppShell() {
           mixedContentMode="compatibility"
           setSupportMultipleWindows={false}
           originWhitelist={["https://*", "http://*", "about:*", "blob:*", "data:*"]}
+          injectedJavaScriptBeforeContentLoaded={BRIDGE_BEFORE_LOAD}
+          injectedJavaScript={BRIDGE_AFTER_LOAD}
+          onMessage={handleWebMessage}
           onLoadStart={() => {
             setLoading(true);
             setHasError(false);
           }}
-          onLoadProgress={({ nativeEvent }: WebViewProgressEvent) =>
-            setProgress(nativeEvent.progress)
-          }
+          onLoadProgress={({ nativeEvent }: WebViewProgressEvent) => {
+            setProgress(nativeEvent.progress);
+            if (nativeEvent.progress >= 0.78) {
+              setInitialLoading(false);
+            }
+          }}
           onLoadEnd={() => {
             setLoading(false);
             setInitialLoading(false);
+            webViewRef.current?.injectJavaScript(BRIDGE_AFTER_LOAD);
           }}
           onNavigationStateChange={handleNavChange}
           onShouldStartLoadWithRequest={handleShouldStartLoad}
@@ -423,53 +824,58 @@ function MobileAppShell() {
         />
 
         {/* Branded Native Loader Overlay */}
-        <BrandedLoader visible={initialLoading && !hasError} />
+        <BrandedLoader visible={initialLoading && !hasError} theme={theme} />
 
         {/* Offline / Error State */}
         {hasError && (
-          <View style={styles.centerOverlay}>
-            <View style={styles.errorIconWrap}>
-              <Ionicons name="cloud-offline-outline" size={44} color="#10B981" />
+          <View style={[styles.centerOverlay, { backgroundColor: theme.rootBg }]}>
+            <View style={[styles.errorIconWrap, { backgroundColor: theme.tabActiveBg }]}>
+              <Ionicons
+                name="cloud-offline-outline"
+                size={42}
+                color={theme.tabActiveTint}
+              />
             </View>
-            <Text style={styles.errorTitle}>Server bilan ulanib boʼlmadi</Text>
-            <Text style={styles.errorDesc}>
-              Internet aloqangizni tekshiring va qayta urinib koʼring.
+            <Text style={[styles.errorTitle, { color: theme.errorTitle }]}>
+              Server bilan ulanib boʼlmadi
             </Text>
-            <Pressable style={styles.retryBtn} onPress={handleRetry}>
-              <Ionicons name="refresh" size={18} color="#04121E" />
-              <Text style={styles.retryBtnText}>Qayta yuklash</Text>
+            <Text style={[styles.errorDesc, { color: theme.errorDesc }]}>
+              Internet aloqangizni tekşiring va qayta urinib koʼring.
+            </Text>
+            <Pressable
+              style={[styles.retryBtn, { backgroundColor: theme.buttonBg }]}
+              onPress={handleRetry}
+            >
+              <Ionicons name="refresh" size={18} color={theme.buttonText} />
+              <Text style={[styles.retryBtnText, { color: theme.buttonText }]}>
+                Qayta yuklaş
+              </Text>
             </Pressable>
           </View>
         )}
-      </View>
+      </Animated.View>
 
-      {/* Bottom native navigation bar */}
-      <View style={styles.tabBar}>
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              onPress={() => navigateToPath(tab)}
-              style={styles.tabItem}
-              accessibilityRole="button"
-              accessibilityLabel={tab.label}
-            >
-              <Ionicons
-                name={isActive ? tab.activeIcon : tab.icon}
-                size={21}
-                color={isActive ? "#10B981" : "#94A3B8"}
-              />
-              <Text
-                numberOfLines={1}
-                style={[styles.tabLabel, isActive && styles.tabLabelActive]}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {/* Modern Adaptive Bottom Navigation Bar (without Admin tab; Admin opens via logo long-press) */}
+      <Animated.View
+        style={[
+          styles.tabBar,
+          {
+            backgroundColor: theme.tabBarBg,
+            borderTopColor: theme.tabBarBorder,
+            transform: [{ translateY: tabBarSlide }],
+          },
+        ]}
+      >
+        {TABS.map((tab) => (
+          <AnimatedTabItem
+            key={tab.key}
+            tab={tab}
+            isActive={activeTab === tab.key}
+            theme={theme}
+            onPress={() => navigateToUrl(tab.path, tab.key)}
+          />
+        ))}
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -485,28 +891,22 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#070D19",
   },
   progressTrack: {
     height: 3,
     width: "100%",
-    backgroundColor: "#0F172A",
   },
   progressFill: {
     height: 3,
-    backgroundColor: "#10B981",
   },
   webviewContainer: {
     flex: 1,
-    backgroundColor: "#070D19",
   },
   webview: {
     flex: 1,
-    backgroundColor: "#070D19",
   },
   loaderOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#070D19",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 20,
@@ -529,7 +929,6 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 2.5,
-    borderColor: "rgba(148, 163, 184, 0.16)",
   },
   ringSpinner: {
     position: "absolute",
@@ -537,39 +936,35 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 3,
-    borderTopColor: "#10B981",
-    borderRightColor: "#22D3EE",
     borderBottomColor: "transparent",
     borderLeftColor: "transparent",
   },
   logoCard: {
-    width: 82,
-    height: 82,
-    borderRadius: 22,
-    backgroundColor: "#FFFFFF",
+    width: 84,
+    height: 84,
+    borderRadius: 24,
+    backgroundColor: "#07101E",
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
-    padding: 8,
+    padding: 0,
     overflow: "hidden",
-    shadowColor: "#10B981",
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.28,
     shadowRadius: 16,
-    elevation: 6,
+    elevation: 8,
   },
   logoImage: {
     width: "100%",
     height: "100%",
-    borderRadius: 14,
+    borderRadius: 22,
   },
   loaderBrand: {
-    color: "#F8FAFC",
     fontSize: 13,
     fontWeight: "800",
     letterSpacing: 2.2,
     textAlign: "center",
   },
   loaderSubtext: {
-    color: "#94A3B8",
     fontSize: 12,
     fontWeight: "600",
     marginTop: 6,
@@ -579,18 +974,15 @@ const styles = StyleSheet.create({
     width: 150,
     height: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(148, 163, 184, 0.18)",
     overflow: "hidden",
   },
   loaderBarFill: {
     width: 68,
     height: 3,
     borderRadius: 999,
-    backgroundColor: "#10B981",
   },
   centerOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#070D19",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 28,
@@ -601,26 +993,22 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: "rgba(16, 185, 129, 0.12)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
   },
   errorTitle: {
-    color: "#F8FAFC",
     fontSize: 19,
     fontWeight: "800",
     textAlign: "center",
   },
   errorDesc: {
-    color: "#94A3B8",
     fontSize: 14,
     textAlign: "center",
     lineHeight: 20,
   },
   retryBtn: {
     marginTop: 10,
-    backgroundColor: "#10B981",
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 12,
@@ -629,34 +1017,43 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   retryBtnText: {
-    color: "#04121E",
     fontSize: 14,
     fontWeight: "800",
   },
   tabBar: {
-    height: 62,
-    backgroundColor: "#0B1222",
+    height: 66,
     borderTopWidth: 1,
-    borderTopColor: "#1E293B",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    paddingHorizontal: 4,
+    paddingHorizontal: 8,
+    paddingBottom: 4,
+    shadowColor: "#000000",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: -2 },
+    elevation: 10,
   },
   tabItem: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    height: "100%",
+  },
+  tabContentWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 14,
     paddingVertical: 6,
+    borderRadius: 16,
+    position: "relative",
     gap: 3,
   },
-  tabLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#94A3B8",
+  tabPill: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
   },
-  tabLabelActive: {
-    color: "#10B981",
-    fontWeight: "800",
+  tabLabel: {
+    fontSize: 11,
   },
 });

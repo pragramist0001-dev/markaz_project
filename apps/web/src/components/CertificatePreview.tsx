@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X, ZoomIn } from "lucide-react";
 
@@ -10,17 +10,19 @@ interface CertificatePreviewProps {
   className?: string;
 }
 
+const subscribeNoop = () => () => {};
+
 export function CertificatePreview({
   src,
   alt = "Sertifikat namunasi",
   className = "",
 }: CertificatePreviewProps) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     if (!open) return;

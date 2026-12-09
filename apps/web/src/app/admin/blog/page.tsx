@@ -61,7 +61,7 @@ export default function AdminBlogPage() {
   }, [showStatus]);
 
   useEffect(() => {
-    void fetchPosts();
+    void Promise.resolve().then(() => fetchPosts());
   }, [fetchPosts]);
 
   const setF = (key: string, val: any) => setForm((p: any) => ({ ...p, [key]: val }));

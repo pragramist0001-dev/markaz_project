@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { API_BASE_URL, resolveImageUrl } from "@/lib/api";
 
 export interface FaqItem {
@@ -184,39 +184,46 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [testimonials, setTestimonials] = useState<any[]>([]);
   const [blogPosts, setBlogPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const inFlightRef = useRef<Promise<void> | null>(null);
 
   const refreshSiteData = useCallback(async () => {
-    try {
-      const [settingsRes, coursesRes, mentorsRes, testimonialsRes, blogRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/settings`, { cache: "no-store" }),
-        fetch(`${API_BASE_URL}/api/courses`, { cache: "no-store" }),
-        fetch(`${API_BASE_URL}/api/mentors`, { cache: "no-store" }),
-        fetch(`${API_BASE_URL}/api/testimonials`, { cache: "no-store" }),
-        fetch(`${API_BASE_URL}/api/blog`, { cache: "no-store" }),
-      ]);
+    if (inFlightRef.current) return inFlightRef.current;
+    const run = (async () => {
+      try {
+        const [settingsRes, coursesRes, mentorsRes, testimonialsRes, blogRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/settings`, { cache: "no-store" }),
+          fetch(`${API_BASE_URL}/api/courses`, { cache: "no-store" }),
+          fetch(`${API_BASE_URL}/api/mentors`, { cache: "no-store" }),
+          fetch(`${API_BASE_URL}/api/testimonials`, { cache: "no-store" }),
+          fetch(`${API_BASE_URL}/api/blog`, { cache: "no-store" }),
+        ]);
 
-      if (settingsRes.ok) {
-        const data = await settingsRes.json();
-        const cleaned: Record<string, string> = {};
-        for (const [k, v] of Object.entries(data || {})) {
-          if (typeof v === "string" && v.trim() !== "") {
-            cleaned[k] = v;
+        if (settingsRes.ok) {
+          const data = await settingsRes.json();
+          const cleaned: Record<string, string> = {};
+          for (const [k, v] of Object.entries(data || {})) {
+            if (typeof v === "string" && v.trim() !== "") {
+              cleaned[k] = v;
+            }
           }
+          setSettings({ ...DEFAULT_SITE_SETTINGS, ...cleaned });
         }
-        setSettings({ ...DEFAULT_SITE_SETTINGS, ...cleaned });
+        if (coursesRes.ok) setCourses(await coursesRes.json());
+        if (mentorsRes.ok) setMentors(await mentorsRes.json());
+        if (testimonialsRes.ok) setTestimonials(await testimonialsRes.json());
+        if (blogRes.ok) setBlogPosts(await blogRes.json());
+      } catch (error) {
+        console.error("Failed to load site data:", error);
+      } finally {
+        setLoading(false);
+        inFlightRef.current = null;
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("itc-aos-refresh"));
+        }
       }
-      if (coursesRes.ok) setCourses(await coursesRes.json());
-      if (mentorsRes.ok) setMentors(await mentorsRes.json());
-      if (testimonialsRes.ok) setTestimonials(await testimonialsRes.json());
-      if (blogRes.ok) setBlogPosts(await blogRes.json());
-    } catch (error) {
-      console.error("Failed to load site data:", error);
-    } finally {
-      setLoading(false);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("itc-aos-refresh"));
-      }
-    }
+    })();
+    inFlightRef.current = run;
+    return run;
   }, []);
 
   useEffect(() => {

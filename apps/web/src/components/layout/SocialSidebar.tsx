@@ -1,26 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useSiteData } from "@/context/SiteContext";
+
+const subscribe = () => () => {};
+
+function safeHttpUrl(raw: string): string | null {
+  const v = (raw || "").trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v;
+  return null;
+}
 
 export function SocialSidebar() {
   const { getSetting } = useSiteData();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) return null;
 
-  const igUrl = getSetting("social_instagram");
-  const tgUrl = getSetting("social_telegram");
-  const ytUrl = getSetting("social_youtube");
+  const igUrl = safeHttpUrl(getSetting("social_instagram"));
+  const tgUrl = safeHttpUrl(getSetting("social_telegram"));
+  const ytUrl = safeHttpUrl(getSetting("social_youtube"));
+
+  if (!igUrl && !tgUrl && !ytUrl) return null;
 
   return (
     <div className="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-end gap-1.5 md:gap-2">
-      <a
-        href={igUrl}
+      {igUrl && (
+        <a
+          href={igUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Instagram"
@@ -35,7 +47,9 @@ export function SocialSidebar() {
           Instagram
         </span>
       </a>
+      )}
 
+      {tgUrl && (
       <a
         href={tgUrl}
         target="_blank"
@@ -52,7 +66,9 @@ export function SocialSidebar() {
           Telegram
         </span>
       </a>
+      )}
 
+      {ytUrl && (
       <a
         href={ytUrl}
         target="_blank"
@@ -69,6 +85,7 @@ export function SocialSidebar() {
           YouTube
         </span>
       </a>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Users,
@@ -17,7 +17,7 @@ import {
   ExternalLink,
   Snowflake,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSiteData } from "@/context/SiteContext";
 import { SantaHat } from "@/components/SantaHat";
@@ -33,12 +33,15 @@ const getNavLinks = (t: (key: string) => string) => [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { lang, setLang, t } = useLanguage();
   const { getSetting, getSettingImage } = useSiteData();
   const [isDark, setIsDark] = useState(false);
   const [snowOn, setSnowOn] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const logoHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const logoHeldRef = useRef(false);
 
   const navLinks = getNavLinks(t);
   const logoSrc = getSettingImage("site_logo", "/logo.jpg");
@@ -48,16 +51,18 @@ export function Navbar() {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
 
-    const savedTheme = localStorage.getItem("app_theme");
-    if (savedTheme === "dark") {
-      document.documentElement.classList.add("dark");
-      setIsDark(true);
-    }
+    queueMicrotask(() => {
+      const savedTheme = localStorage.getItem("app_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        setIsDark(true);
+      }
 
-    const savedSnow = localStorage.getItem("itc_snow");
-    if (savedSnow === "off") {
-      setSnowOn(false);
-    }
+      const savedSnow = localStorage.getItem("itc_snow");
+      if (savedSnow === "off") {
+        setSnowOn(false);
+      }
+    });
 
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -83,6 +88,24 @@ export function Navbar() {
     }
   };
 
+  const startLogoHold = () => {
+    // Inside React Native WebView, native bridge handles 700ms long-press without double navigation
+    if (typeof window !== "undefined" && "ReactNativeWebView" in window) return;
+    logoHeldRef.current = false;
+    if (logoHoldTimerRef.current) clearTimeout(logoHoldTimerRef.current);
+    logoHoldTimerRef.current = setTimeout(() => {
+      logoHeldRef.current = true;
+      router.push("/admin");
+    }, 700);
+  };
+
+  const cancelLogoHold = () => {
+    if (logoHoldTimerRef.current) {
+      clearTimeout(logoHoldTimerRef.current);
+      logoHoldTimerRef.current = null;
+    }
+  };
+
   return (
     <>
       <header
@@ -93,8 +116,22 @@ export function Navbar() {
         }`}
       >
         <div className="container mx-auto px-4 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
-          {/* Left: Logo */}
-          <Link className="relative inline-flex items-center gap-2 shrink-0 py-1" href="/">
+          {/* Left: Logo (long-press 700ms opens Admin panel) */}
+          <Link
+            className="relative inline-flex items-center gap-2 shrink-0 py-1 select-none"
+            href="/"
+            onPointerDown={startLogoHold}
+            onPointerUp={cancelLogoHold}
+            onPointerCancel={cancelLogoHold}
+            onPointerLeave={cancelLogoHold}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => {
+              if (logoHeldRef.current) {
+                e.preventDefault();
+                logoHeldRef.current = false;
+              }
+            }}
+          >
             <SantaHat className="absolute -top-3.5 -right-2.5 sm:-top-5 sm:-right-4 w-11 h-10 sm:w-16 sm:h-14 rotate-12 z-10" />
             <img
               src={logoSrc}

@@ -85,11 +85,38 @@ jobs:
             echo "Play Store keystore secrets not set; using debug signing for preview APK testing."
           fi
 
-      - name: Build standalone Release APK & Play Store AAB
+      - name: Optimize release APK & Play Store AAB size (R8 + ShrinkResources + ABIs)
+        working-directory: mobile/android
+        run: |
+          node -e '
+            const fs = require("fs");
+            let p = fs.readFileSync("gradle.properties", "utf8");
+            const updates = {
+              "android.enableMinifyInReleaseBuilds": "true",
+              "android.enableShrinkResourcesInReleaseBuilds": "true",
+              "android.enablePngCrunchInReleaseBuilds": "true",
+              "expo.gif.enabled": "false",
+              "expo.webp.enabled": "false",
+              "reactNativeArchitectures": "arm64-v8a,armeabi-v7a"
+            };
+            for (const [k, v] of Object.entries(updates)) {
+              const re = new RegExp("^" + k.replace(/\./g, "\\.") + "=.*$", "m");
+              if (re.test(p)) {
+                p = p.replace(re, `${k}=${v}`);
+              } else {
+                p += `\n${k}=${v}`;
+              }
+            }
+            fs.writeFileSync("gradle.properties", p.trimEnd() + "\n");
+          '
+
+      - name: Build Play Store AAB (arm64-v8a + armeabi-v7a) & compact APK (arm64-v8a)
         working-directory: mobile/android
         env:
           EXPO_PUBLIC_SITE_URL: ${{ github.event.inputs.site_url || 'https://itparktermiz.duckdns.org' }}
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        run: |
+          ./gradlew bundleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a -Pexpo.useLegacyPackaging=true
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4

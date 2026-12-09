@@ -225,7 +225,7 @@ export function Footer() {
               {t("footer_privacy")}
             </Link>
             <Link
-              href="/contact"
+              href="/terms"
               className="text-slate-400 hover:text-primary text-xs sm:text-sm font-medium transition-colors"
             >
               {t("footer_terms")}

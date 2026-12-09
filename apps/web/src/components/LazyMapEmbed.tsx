@@ -17,7 +17,7 @@ export function LazyMapEmbed({ src, className = "" }: LazyMapEmbedProps) {
     if (!el || shouldLoad) return;
 
     if (typeof IntersectionObserver === "undefined") {
-      setShouldLoad(true);
+      queueMicrotask(() => setShouldLoad(true));
       return;
     }
 

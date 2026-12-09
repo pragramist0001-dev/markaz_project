@@ -60,7 +60,7 @@ export function WinterSnowOverlay() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("itc_snow");
-      if (saved === "off") setEnabled(false);
+      if (saved === "off") queueMicrotask(() => setEnabled(false));
     } catch {}
 
     const onToggle = (e: Event) => {
