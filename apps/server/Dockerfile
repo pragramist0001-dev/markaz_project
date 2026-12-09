@@ -7,10 +7,9 @@ RUN apk add --no-cache openssl
 COPY package.json package-lock.json ./
 COPY apps/server/package.json ./apps/server/package.json
 COPY apps/web/package.json ./apps/web/package.json
+COPY apps/server/prisma ./apps/server/prisma
 
 RUN npm ci --workspace=apps/server --include-workspace-root
-
-COPY apps/server/prisma ./apps/server/prisma
 RUN npx prisma generate --schema=apps/server/prisma/schema.prisma
 
 COPY apps/server/tsconfig.json ./apps/server/tsconfig.json
