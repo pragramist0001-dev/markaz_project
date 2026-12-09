@@ -37,7 +37,17 @@ jobs:
 
       - name: Install mobile dependencies
         working-directory: mobile
-        run: npm ci
+        run: |
+          npm ci
+          node -e '
+            const fs = require("fs");
+            const p = "node_modules/@react-native/gradle-plugin/settings.gradle.kts";
+            if (fs.existsSync(p)) {
+              let s = fs.readFileSync(p, "utf8");
+              s = s.replace(/plugins\s*\{\s*id\(["']org\.gradle\.toolchains\.foojay-resolver-convention["']\)[^}]*\}/g, "// foojay-resolver disabled on CI (JDK 17 already provisioned by setup-java)");
+              fs.writeFileSync(p, s);
+            }
+          '
 
       - name: Run TypeScript check
         working-directory: mobile
@@ -97,7 +107,8 @@ jobs:
               "android.enablePngCrunchInReleaseBuilds": "true",
               "expo.gif.enabled": "false",
               "expo.webp.enabled": "false",
-              "reactNativeArchitectures": "arm64-v8a,armeabi-v7a"
+              "reactNativeArchitectures": "arm64-v8a,armeabi-v7a",
+              "org.gradle.java.installations.auto-download": "false"
             };
             for (const [k, v] of Object.entries(updates)) {
               const re = new RegExp("^" + k.replace(/\./g, "\\.") + "=.*$", "m");
